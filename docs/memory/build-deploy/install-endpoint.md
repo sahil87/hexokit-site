@@ -1,6 +1,6 @@
 ---
 type: memory
-description: "The `/install` endpoint: hexokit.com serves a deploy-time copy of `sahil87/shll`'s `scripts/install.sh` (a missing script fails the deploy) with a site-owned epilogue composed onto its last-line `main \"$@\"` anchor by `scripts/compose-install.mjs` — product-first default `hexokit` (no shll probe), subshell + hint on the default path only, tool args passed through; fail-loud on a changed anchor or HTML body; a frozen fixture pins the upstream so CI never fetches it."
+description: "The `/install` endpoint: hexokit.com serves `sahil87/shll`'s `scripts/install.sh` verbatim, fetched and checked at deploy time; the bare one-liner installs the whole roster plus shell and agent setup, `sh -s -- …` selects a subset, and no hint is printed. `scripts/check-install.mjs` fails the deploy on an empty or HTML body or a missing final `main \"$@\"` anchor without modifying the file; a frozen fixture keeps CI offline."
 ---
 # Install Endpoint
 
@@ -8,7 +8,7 @@ description: "The `/install` endpoint: hexokit.com serves a deploy-time copy of 
 
 ## Overview
 
-`https://hexokit.com/install` serves the shell installer the site's one-liners pipe into `sh`. The canonical script lives upstream in `sahil87/shll` (`scripts/install.sh` on `main`, versioned next to the CLI it bootstraps); this repo fetches it at deploy time and serves a copy with a site-owned product-first default composed onto its last line. The upstream is not edited from this repo, and nothing generated is committed — `sites/*/public/install` is gitignored (d11j).
+`https://hexokit.com/install` serves the shell installer the site's one-liners pipe into `sh`. The canonical script lives upstream in `sahil87/shll` (`scripts/install.sh` on `main`, versioned next to the CLI it bootstraps). This repo fetches it at deploy time and serves it verbatim. No build step rewrites `public/install`; the upstream is not edited from this repo, and nothing generated is committed — `sites/*/public/install` is gitignored (d11j).
 
 ## Requirements
 
@@ -20,62 +20,49 @@ The deploy workflow's build job fetches `https://raw.githubusercontent.com/sahil
 - **WHEN** the deploy build job runs the fetch step
 - **THEN** `curl -f` exits non-zero and the deploy fails before any build
 
-### Requirement: The product-first default is composed onto the last line
-Immediately after the fetch, the build job runs `node scripts/compose-install.mjs public/install` (step order: fetch → compose → build), rewriting the file in place. `composeInstall(source, epilogue)` — a pure exported function in `sites/astro-starlight-terminal1/scripts/compose-install.mjs`, dependency-free (Constitution VI) — returns `source` with its last non-empty line replaced by the epilogue and leaves every other byte untouched. The anchor is the upstream's last line, exactly `main "$@"` after trimming trailing whitespace — upstream's truncated-download safety design (the body is all functions; the single `main` call is last so a truncated download defines nothing callable). The anchor match is deliberately strict: a changed anchor means the composition assumptions need a human re-check, and a failed deploy beats a served installer with two `main` calls or none. The CLI prints `compose-install:`-prefixed errors to stderr (exit 1), prints usage on a missing argument (exit 2), reads the epilogue relative to its own location, and runs nothing when imported (the module-is-main guard, so the test suite can import `composeInstall`).
+### Requirement: A read-only check validates the fetched script
+Immediately after the fetch, the build job runs `node scripts/check-install.mjs public/install` (step order: fetch → check → build). The fetched file passes through the check unchanged and is the file served at `hexokit.com/install`.
 
-### Requirement: The epilogue (`scripts/install-epilogue.sh`)
-The site-owned fragment that replaces `main "$@"`:
+`checkInstall(source)` — a pure exported function in `sites/astro-starlight-terminal1/scripts/check-install.mjs`, dependency-free (Constitution VI) — validates its input and returns nothing. The CLI reads the target path and never writes it, prints `check-install:`-prefixed errors to stderr (exit 1), prints usage on a missing argument (exit 2), exits silently on success, and runs nothing when imported (the module-is-main guard, so the test suite can import `checkInstall`).
 
-- With no arguments it defaults to `hexokit` (the roster/formula name) and records that the default fired. It never invokes `shll`: the upstream bootstrap (shll `scripts/install.sh` ≥ `a8f11e2`, shll v0.1.36) runs `brew upgrade sahil87/tap/shll` on an already brew-installed shll before `shll install`, so the shll that parses the argument always knows `hexokit`; a fresh box gets the current shll from the bootstrap's install.
-- It runs `( main "$@" )` in a subshell — `main` ends in `exec shll update`, which would replace the process before the hint could print; `set -e` still propagates a failure out of the subshell (non-zero exit, no hint).
-- After a successful `main` it prints the toolkit hint only when the default fired.
-- Tool arguments pass through to `main` unchanged (no hint).
+The anchor is the upstream's last non-empty line, exactly `main "$@"` after trimming trailing whitespace. Upstream's truncated-download safety design puts the body in functions and the single `main` call last, so a truncated download defines nothing runnable. The strict anchor match makes an upstream shape change or partial fetch stop the deploy for a human re-check.
 
-The hint names only `shll install`, `rk`, and `https://hexokit.com/toolkit/` — every command exists in `help/shll.json` / `help/hexokit.json` (the `vn39` rule holds). `rk-desktop` is not part of the default; the desktop app is its own opt-in (`rk desktop install`). The prose (comments, hint) says HexoKit, and the epilogue never names `run-kit`. The fragment opens with a comment block stating that everything above it is `sahil87/shll scripts/install.sh` fetched verbatim and that the default is composed at deploy by `sahil87/hexokit-site`.
+### Requirement: The bare invocation installs everything; arguments select a subset
+With no arguments, the upstream script runs `shll install` with no arguments, installing the whole roster — `hexokit`, `rk-desktop`, `fab-kit`, `wt`, `idea`, `tu`, and `hop` — plus the shell-setup and agent-setup steps at the end of every install. Arguments after `sh -s --` pass through to select a subset. The served script prints no post-install hint on any path.
 
 #### Scenario: Served behaviour
 
-| Invocation | `shll install` receives | `shll update` receives | Hint |
-|------------|-------------------------|------------------------|------|
-| `curl -fsSL https://hexokit.com/install \| sh` | `hexokit` | same | printed after the update pass |
-| `curl … \| sh -s -- fab-kit wt` | `fab-kit wt` | `fab-kit wt` | not printed (user chose explicitly) |
-| `curl … \| sh -s -- run-kit --no-agent-setup` | `run-kit --no-agent-setup` | `run-kit` (upstream strips `-*` flags) | not printed |
-| any failure inside `main` | — | — | not printed; script exits non-zero |
+| Invocation | `shll install` receives | `shll update` receives |
+|------------|-------------------------|------------------------|
+| `curl -fsSL https://hexokit.com/install \| sh` | *(no args — whole roster, plus shell + agent setup)* | *(no args)* |
+| `curl … \| sh -s -- hexokit` | `hexokit` | `hexokit` |
+| `curl … \| sh -s -- hop wt` | `hop wt` | `hop wt` |
+| `curl … \| sh -s -- hexokit --no-agent-setup` | `hexokit --no-agent-setup` | `hexokit` (upstream strips `-*` flags) |
 
-### Requirement: Fail-loud composition
-`composeInstall` throws — failing the deploy — when the fetched file is empty/whitespace-only or its first non-whitespace character is `<` (a Pages 404 HTML body saved by a mis-fetch), or when the last non-empty line is not exactly `main "$@"` (the error names the expected anchor and quotes the line found). The CLI leaves the target file unchanged on any failure.
+### Requirement: Fail-loud validation
+`checkInstall` throws — failing the deploy — when the fetched file is empty/whitespace-only or its first non-whitespace character is `<` (a Pages 404 HTML body saved by a mis-fetch), or when the last non-empty line is not exactly `main "$@"`. The anchor error names the expected anchor and quotes the line found. The CLI leaves the target file unchanged on success and failure.
 
 ### Requirement: A frozen fixture pins the upstream; CI stays offline
-`scripts/compose-install.test.mjs` (native `node --test`, no network, discovered by CI's existing `node --test scripts/*.test.mjs` glob) covers every behaviour above using `scripts/fixtures/install-upstream.sh` — a byte-for-byte copy of `sahil87/shll/scripts/install.sh` at shll commit `a8f11e2` (2026-09-29 — the bootstrap that upgrades an installed shll before `shll install`) — plus stub scripts written to `os.tmpdir()`. Behavioural cases spawn `sh` and `t.skip()` when `sh` is not on PATH. No test fetches the live upstream: the deploy step is the drift gate (the same posture as `-f` on the curl) (d11j).
+`scripts/check-install.test.mjs` (native `node --test`, no network, discovered by CI's existing `node --test scripts/*.test.mjs` glob) uses `scripts/fixtures/install-upstream.sh` — a byte-for-byte copy of `sahil87/shll/scripts/install.sh` at shll commit `a8f11e2` (2026-09-29). The suite covers the fixture passing validation, POSIX parsing with `sh -n` (`t.skip()` when `sh` is absent), a changed anchor, HTML and empty bodies, all three CLI exit codes, and byte-identical files after CLI checks. No test fetches the live upstream: the deploy fetch and validator are the drift gates (d11j).
 
 ## The two-domain window and downstream consumers
 
-Until X2 the two domains diverge by design: `shll.ai/install` serves the upstream with its everything-default (no args installs the whole roster); `hexokit.com/install` serves the composed product-first copy (`shll` + HexoKit). X2's shll.ai stub byte-copies the composed `hexokit.com/install`, converging both domains onto the file this repo produces.
+The two-domain window is closed at the source: `shll.ai/install` and `hexokit.com/install` serve the same bytes because hexokit.com applies no override to the upstream default. X2's shll.ai byte-copy stub serves the identical file without needing a convergence rewrite.
 
-The site's hand-authored install surfaces describe the composed behaviour: `InstallOneLiner.astro` (see [tool-page-rubric](/conventions/tool-page-rubric.md)) and `src/content/docs/toolkit/install.md` both quote `https://hexokit.com/install`. The Policy B patch note for the shll repo's `install-composition` standard (applied by shll change `ttoa`, C1) lives at [`docs/findings/install-composition-policy-b-patch.md`](../../findings/install-composition-policy-b-patch.md).
+The site's hand-authored install surfaces describe the whole-toolkit default: `InstallOneLiner.astro` (see [tool-page-rubric](/conventions/tool-page-rubric.md)) and `src/content/docs/toolkit/install.md` both quote `https://hexokit.com/install`.
+
+The pulled shll tree (`content/shll/README.md`, `content/shll/site/*.md`) teaches the two-step install and renders at `/shll/readme/`, `/shll/install/`, and `/shll/workflows/`. Those files are canonical upstream prose owned by plan step X1 in `sahil87/shll`; the next `refresh-readme.yml` run pulls that correction automatically. The site does not hand-edit the pulled tree.
 
 ## Design Decisions
 
-### Compose the default at deploy time in hexokit-site, not upstream
-**Decision**: Fetch the canonical script unchanged and replace its last line `main "$@"` with a site-owned epilogue in the deploy job.
-**Why**: Both domains fetch the same upstream `main`; an upstream default change would flip `shll.ai/install` before X2 and before the READMEs that quote it are updated. The last-line `main "$@"` is upstream's documented truncated-download design, so it is a stable, intentional anchor.
-**Rejected**: Editing upstream (cross-repo, flips shll.ai early); committing a site copy or a run-time curl wrapper (abandons the canonical-source design, adds a second hop and a raw.githubusercontent dependency at the user's shell).
-*Introduced by*: 260911-d11j-hexokit-install-script
+### Serve the canonical installer verbatim instead of composing a product-first default
+**Decision**: Delete `install-epilogue.sh` and the composition step; `hexokit.com/install` serves the fetched `sahil87/shll` `scripts/install.sh` unchanged, so a bare one-liner installs the whole roster plus shell and agent setup.
+**Why**: The two-step install people kept failing was a site-owned override, not upstream behaviour — upstream's no-arg path already converges the whole roster and runs `shll setup shell` / `shll setup agent --yes` at the end of `shll install`. Machines set up with the bare one-liner were left without `wt`, so `rk riff` failed on a box that looked fully installed. Removing the override is the entire fix, and it closes the hexokit.com/shll.ai divergence at the source.
+**Rejected**: Keeping the epilogue with an everything-default (leaves a composition step whose only remaining job is a hint that is pointless once everything is installed, plus the subshell that existed only so the hint could print after `main`'s `exec shll update`).
+*Introduced by*: 261202-yzp0-bare-one-liner-full-toolkit
 
-### Run `main` in a subshell so the hint prints after the install
-**Decision**: `( main "$@" )` followed by the hint, instead of patching `main`'s `exec shll update` line.
-**Why**: `main` ends in `exec`, which replaces the process; a subshell contains the exec, and `set -e` still propagates a failure (no hint, non-zero exit). One anchor instead of two keeps the composition coupling minimal.
-**Rejected**: A pre-install banner (the hint is most useful after the install finishes); a second `sed` anchor on the `exec` line (fragile coupling to upstream internals).
-*Introduced by*: 260911-d11j-hexokit-install-script
-
-### Hint only on the default path
-**Decision**: Print the toolkit hint only when the epilogue supplied the default.
-**Why**: A user who named tools made a choice; the hint exists to tell the product-only installer that more exists.
-**Rejected**: Always printing (noise for subset installs).
-*Introduced by*: 260911-d11j-hexokit-install-script
-
-### No shll probe on the default path — the upstream upgrades a stale shll
-**Decision**: The no-arg path is plain `set -- hexokit`; the epilogue never invokes `shll`.
-**Why**: shll ≤ v0.1.33's roster predates the rename and rejects `hexokit`, but the upstream bootstrap (shll `a8f11e2`, v0.1.36) upgrades an already brew-installed shll before `shll install`, and the deploy fetches `install.sh` from shll `main`, so a stale brew shll never parses the default. The only escape is a non-brew shll on PATH (a `just install` dev build), which the upstream deliberately leaves alone — maintainer-only.
-**Rejected**: A `shll install --dry-run hexokit` capability probe with a `run-kit` fallback (an extra shll call per run guarding a case the upstream now prevents); plain `run-kit` (keeps naming the old tool, and current shll prints a rename note).
-*Introduced by*: 260929-x2a2-hexokit-t2b-install-versions-cleanup
+### Keep the anchor and body checks as a read-only deploy guard
+**Decision**: Rename `compose-install.mjs` → `check-install.mjs` with `checkInstall(source)`; it validates and never writes.
+**Why**: The checks still earn their place once the composition they protected is gone — the anchor proves the fetched file is the complete upstream script (upstream puts its single `main` call last precisely so a truncated download defines nothing runnable), and the `<` check catches a Pages 404 body. A failed deploy still beats serving a broken installer. The rename follows `scripts/check-shll-ai-redirects.mjs`, the repo's existing check-only build script, and keeps the test file inside CI's `node --test scripts/*.test.mjs` glob.
+**Rejected**: Keeping the `compose-install` name (a composer that composes nothing misleads the next reader); inlining a `tail -1` grep into the workflow (loses the unit tests the brief requires keeping, and the HTML-body check).
+*Introduced by*: 261202-yzp0-bare-one-liner-full-toolkit
