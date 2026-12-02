@@ -1,32 +1,29 @@
 ---
 title: Install everything
-description: Two steps, the whole toolkit.
+description: One command, the whole toolkit.
 ---
 
 ```bash
-curl -fsSL https://hexokit.com/install | sh     # shll + HexoKit
-shll install                                     # the six companions: fab-kit, wt, idea, tu, hop
+curl -fsSL https://hexokit.com/install | sh
 ```
 
-The one-liner bootstraps `shll` (trusts + brew-installs its formula), installs HexoKit, and prints how to add the rest. `shll install` with no arguments then trusts and installs every roster tool you're missing. Requires [Homebrew](https://brew.sh) — the script bootstraps it headlessly when it's absent. (Only want some of the tools? See [Per-tool install](#per-tool-install).)
+The one-liner bootstraps `shll` (trusts + brew-installs its formula), installs every roster tool, and wires your shell and agent setup. Requires [Homebrew](https://brew.sh) — the script bootstraps it headlessly when it's absent. (Only want some of the tools? See [Per-tool install](#per-tool-install).)
 
-Then wire your shell:
+The install runs the equivalent of `shll setup shell` and `shll setup agent --yes` itself. If you manage your dotfiles or agent configuration separately, opt out with `--no-shell-setup` or `--no-agent-setup`. Then reload your shell:
 
 ```bash
-shll setup shell                        # wire your shell integration
-shll setup agent                        # optional, once per machine: agent context + HexoKit dashboard state
-exec $SHELL                             # reload so the shell integration takes effect
+exec $SHELL
 ```
 
 ## What the one-liner runs
 
-The script is [a few dozen auditable lines](https://github.com/sahil87/shll/blob/main/scripts/install.sh); hexokit.com serves [a copy](https://hexokit.com/install) with the product-first default appended at deploy time. Together they are equivalent to:
+The script is [a few dozen auditable lines](https://github.com/sahil87/shll/blob/main/scripts/install.sh); hexokit.com serves [an unmodified copy](https://hexokit.com/install) at deploy time. Together they are equivalent to:
 
 ```bash
 brew trust --formula sahil87/tap/shll   # bootstrap: trust shll's formula
 brew install sahil87/tap/shll           # bootstrap: install shll itself
-shll install hexokit                    # install HexoKit
-shll update hexokit                     # bring it current
+shll install                            # install the whole toolkit
+shll update                             # bring it current
 ```
 
 The first two lines are a one-time **bootstrap**: shll can't trust its own formula before it exists, so you trust-and-install `shll` directly with brew. From there, `shll install` owns trust for the other tools — it runs `brew trust --formula sahil87/tap/<formula>` before each install (drop it with `--no-trust` if you manage trust yourself).
@@ -45,14 +42,15 @@ shll version
 
 ## Optional: HexoKit agent state
 
-The `shll setup agent` line above is optional and once per machine — it writes the toolkit's agent-context stanza into your installed agent harnesses (v1: Claude Code), teaching agents the `shll skill` two-step. It also **delegates** HexoKit's hook installation to `rk agent setup` (now hooks-only), which is what lights up live agent state in [HexoKit](/docs/)'s dashboard: **active** / **waiting** / **idle** for every pane running a coding agent. Details on the dashboard and the hooks it installs are in the [install guide](/docs/install/).
+Agent setup runs by default. It writes the toolkit's agent-context stanza into your installed agent harnesses (v1: Claude Code), teaching agents how to load guidance with `shll skill`. It also **delegates** HexoKit's hook installation to `rk agent setup` (now hooks-only), which is what lights up live agent state in [HexoKit](/docs/)'s dashboard: **active** / **waiting** / **idle** for every pane running a coding agent. Details on the dashboard and the hooks it installs are in the [install guide](/docs/install/). Use `--no-agent-setup` if you prefer to configure this yourself.
 
 ## Per-tool install
 
 If you only want a subset of the tools, pass their names to the one-liner (this also installs `shll`, which handles the trust ceremony for you):
 
 ```bash
-curl -fsSL https://hexokit.com/install | sh -s -- hop wt
+curl -fsSL https://hexokit.com/install | sh -s -- hexokit   # HexoKit only
+curl -fsSL https://hexokit.com/install | sh -s -- hop wt    # any subset
 ```
 
 Or skip the meta-installer entirely — every tool has its own brew formula and you opt in piece by piece:

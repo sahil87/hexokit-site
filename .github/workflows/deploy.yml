@@ -43,23 +43,22 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # The canonical script lives in sahil87/shll (versioned next to the CLI
-      # it bootstraps); the site serves a deploy-time COPY of it at
-      # hexokit.com/install, with the product-first default composed onto its
-      # last line by the next step. -f is deliberate: if the script is missing
-      # upstream, fail the deploy rather than ship a site whose documented
-      # one-liner 404s.
+      # it bootstraps); the site serves an unmodified deploy-time copy of it at
+      # hexokit.com/install. -f is deliberate: if the script is missing upstream,
+      # fail the deploy rather than ship a site whose documented one-liner 404s.
       - name: Fetch install script (served at hexokit.com/install)
         working-directory: ${{ env.SITE_DIR }}
         run: curl -fsSL https://raw.githubusercontent.com/sahil87/shll/main/scripts/install.sh -o public/install
 
-      # hexokit.com serves a deploy-time COPY of the canonical script with a
-      # product-first default composed onto its last line (no args → shll +
-      # HexoKit; tool args pass through). The composer fails the deploy if the
-      # upstream no longer ends in `main "$@"` — a served installer must never
-      # be half-composed. See docs/memory/build-deploy/install-endpoint.md.
-      - name: Compose the product-first default onto the install script
+      # hexokit.com serves the canonical script verbatim: with no tool
+      # arguments it installs the whole shll roster (plus shell and agent
+      # setup); `sh -s -- <tool>` installs a subset. This step only VALIDATES
+      # the fetched copy — it fails the deploy if the file is not the complete
+      # upstream script (empty, an HTML 404 body, or no longer ending in
+      # `main "$@"`). See docs/memory/build-deploy/install-endpoint.md.
+      - name: Check the fetched install script
         working-directory: ${{ env.SITE_DIR }}
-        run: node scripts/compose-install.mjs public/install
+        run: node scripts/check-install.mjs public/install
 
       - name: Build with Astro
         working-directory: ${{ env.SITE_DIR }}

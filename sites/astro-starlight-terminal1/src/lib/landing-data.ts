@@ -120,9 +120,7 @@ export const HERO = {
 };
 
 /**
- * The two install lines (D10 target state). The `hexokit.com/install`
- * product-first default and the `hexokit` formula land in later changes; the
- * site is unannounced until then, so printing the target state is deliberate.
+ * Line 1 bootstraps the whole toolkit; line 2 installs HexoKit alone.
  */
 export const INSTALL_LINES = [
   'curl -fsSL hexokit.com/install | sh',

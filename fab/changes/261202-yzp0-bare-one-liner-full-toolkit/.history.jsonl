@@ -1,0 +1,16 @@
+{"action":"enter","driver":"fab-new","event":"stage-transition","stage":"intake","ts":"2026-12-02T06:37:07Z"}
+{"args":"Execute step S1 (Bare one-liner installs the full toolkit) of the plan at /Users/sahil/code/sahil87/hexokit/fab/plans/sahil/26-12-02-install-and-autostart-fixes.md","cmd":"fab-new","event":"command","ts":"2026-12-02T06:37:07Z"}
+{"delta":"+4.5","event":"confidence","score":4.5,"trigger":"calc-score","ts":"2026-12-02T06:40:21Z"}
+{"cmd":"fab-fff","event":"command","ts":"2026-12-02T06:46:01Z"}
+{"action":"enter","driver":"fab-fff","event":"stage-transition","stage":"apply","ts":"2026-12-02T06:48:46Z"}
+{"action":"enter","driver":"fab-fff","event":"stage-transition","stage":"review","ts":"2026-12-02T06:56:03Z"}
+{"event":"review","result":"failed","ts":"2026-12-02T07:00:21Z"}
+{"action":"re-entry","driver":"fab-fff","event":"stage-transition","stage":"apply","ts":"2026-12-02T07:00:21Z"}
+{"action":"re-entry","driver":"fab-fff","event":"stage-transition","stage":"review","ts":"2026-12-02T07:03:48Z"}
+{"event":"review","result":"failed","ts":"2026-12-02T07:07:51Z"}
+{"action":"re-entry","driver":"fab-fff","event":"stage-transition","stage":"apply","ts":"2026-12-02T07:07:51Z"}
+{"action":"re-entry","driver":"fab-fff","event":"stage-transition","stage":"review","ts":"2026-12-02T07:10:08Z"}
+{"action":"enter","driver":"fab-fff","event":"stage-transition","stage":"hydrate","ts":"2026-12-02T07:13:08Z"}
+{"event":"review","result":"passed","ts":"2026-12-02T07:13:08Z"}
+{"cmd":"fab-continue","event":"command","ts":"2026-12-02T07:14:34Z"}
+{"action":"enter","driver":"fab-fff","event":"stage-transition","stage":"ship","ts":"2026-12-02T07:16:20Z"}
