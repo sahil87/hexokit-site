@@ -7,13 +7,16 @@ How to install HexoKit, keep it up to date, check your runtime, set up a develop
 Install via the [shll toolkit](https://shll.ai) bootstrap:
 
 ```bash
-curl -fsSL https://hexokit.com/install | sh -s -- hexokit
+curl -fsSL https://hexokit.com/install | sh
 ```
 
-This installs HexoKit (plus the shll meta-CLI) via Homebrew, handling tap trust automatically, and puts the `hexokit` binary on your `PATH`. The formula also installs `rk` as a fully interchangeable short alias, so every command below works the same whether you type `hexokit` or `rk`. The legacy `sh -s -- run-kit` bootstrap argument still works — shll ≥ v0.1.34 resolves `run-kit` as an alias for `hexokit`, and shll ≤ v0.1.33 knows `run-kit` natively. From there, a clean install to a working dashboard with one agent running is:
+This installs the whole toolkit — HexoKit, its sibling tools (`wt` for the riff worktree flow, fab-kit, and the rest), and the shll meta-CLI — via Homebrew, handling tap trust automatically, then wires shell completion and agent hooks. It puts the `hexokit` binary on your `PATH`; the formula also installs `rk` as a fully interchangeable short alias, so every command below works the same whether you type `hexokit` or `rk`. To install only HexoKit and shll, run `curl -fsSL https://hexokit.com/install | sh -s -- hexokit` instead (add siblings later with `shll install <tool>`).
+
+Install your agent CLI (Claude Code, Codex, …) before HexoKit, or run `rk agent setup` after installing one — the install wires dashboard hooks only for agent CLIs already on your `PATH`.
+
+From there, a clean install to a working dashboard with one agent running is:
 
 ```bash
-shll setup agent                # optional, once per machine: agent busy/waiting/idle in the dashboard
 rk daemon start                 # start the dashboard daemon on :6123
 open http://localhost:6123      # open the dashboard in your browser
 
@@ -23,13 +26,13 @@ rk riff                         # spawn an agent workspace (--skill /name picks 
 
 The daemon listens on port **6123** by default. To move it durably, set `port: 4000` in `~/.config/hexokit/config.yaml` and run `rk daemon restart` — `RK_PORT` still wins when set (precedence: default 6123 < config.yaml < `RK_PORT`). Re-point any Tailscale Serve mapping or bookmarks after a move.
 
-Nothing starts the daemon again after a reboot unless you ask for it — see [Start at boot or login](#start-at-boot-or-login).
+Nothing starts the daemon again after a reboot unless you ask for it — see [Start at boot](#start-at-boot).
 
 > **Upgrading from before the HexoKit rename?** Your install keeps its pinned port — the one-time home migration wrote `port: 3000` into `~/.config/hexokit/config.yaml`, so nothing you pointed at it breaks. `rk doctor` shows a `port pin` row while you're pinned, with the steps to move to 6123 whenever you choose.
 
 On macOS and Linux, the [desktop app](#desktop-app) is an alternative front door: `rk desktop install`, then open the app — its welcome page starts the daemon for you (one **Start & connect** click) and can also connect to HexoKit on other machines over SSH or a URL, so the `daemon start` and `open` steps above collapse into opening the app.
 
-The last step also needs [`wt`](https://github.com/sahil87/wt) and your agent CLI on `PATH` — see [Prerequisites](#prerequisites) below.
+The last step also needs your agent CLI on `PATH` — see [Prerequisites](#prerequisites) below.
 
 `shll setup agent` (which delegates to `rk agent setup`, and runs automatically at the end of a toolkit install) installs agent-harness hooks into your user-global agent configs — Claude Code, Codex, Gemini CLI, GitHub Copilot CLI, Kimi Code, OpenCode, and Antigravity CLI, each wired when its binary is on `PATH` — so windows running an agent report live **active/waiting/idle** state in the dashboard. It shows the diff and asks before writing; re-running is idempotent, and `rk agent setup --uninstall` removes exactly the HexoKit-owned entries. Codex additionally needs its native trust review (`/hooks` inside `codex`) before its hooks run. Until the setup has run (and agent sessions are restarted so new sessions pick up the hooks), agent state shows `—`. The same setup places the `/operator` skill (`~/.agents/skills/operator/`, plus `~/.claude/skills/operator/` when `claude` is on `PATH`) — a pointer to `rk skill operator` that `rk operator` types into the operator agent. See the [agent hook integrations](agent-hooks.md) page for the per-harness capability matrix and [Agent state in the README](https://github.com/sahil87/hexokit/blob/main/README.md#agent-state) for how the hooks work.
 
@@ -49,29 +52,29 @@ Two caveats:
 - **PATH order matters.** On Linux, `brew shellenv` must put Homebrew's bin **before** `/usr/bin`, or the distro tmux keeps winning and the runtime check keeps warning — it probes the `tmux` your `PATH` actually resolves, which is exactly the binary HexoKit uses.
 - **Upgrades are latent.** An upgraded binary takes effect only at the next `tmux kill-server` — the running tmux server keeps its old binary, and the upgrade itself never kills your sessions.
 
-## Start at boot or login
+## Start at boot
 
 By default the daemon runs only when you start it, so after a reboot it stays down until you run `rk daemon start` — and until then your scheduled `rk cron` prompts (reminders, the operator's ticks) don't fire. Autostart hands the start to your OS's per-user service manager:
 
 ```bash
-rk daemon autostart on          # register; the daemon starts at the next boot or login
+rk daemon autostart on          # Linux: boot; macOS: login only (not boot)
 rk daemon autostart on --now    # register and start it now too (a no-op if it is already running)
-rk daemon autostart status      # registered? enabled? boot or login only? last start result
-rk daemon autostart off         # remove the registration; the running daemon keeps running
+rk daemon autostart status      # registered? enabled? actual boot readiness and last start result
+rk daemon autostart off         # remove the registration; the running daemon and Linux lingering stay on
 ```
 
 - **Started once, never supervised.** The OS starts the daemon once and never restarts it. A daemon that crashes stays down until `rk daemon start`, the same as without autostart.
 - **Off by default.** Nothing is registered until you run `autostart on`. Every verb is idempotent and takes `--json`.
-- **Linux** — a systemd user unit, `~/.config/systemd/user/hexokit-daemon.service`. It starts at **boot** only when lingering is enabled for your user, a one-time privileged step that `autostart on` never takes for you:
+- **Linux** — a systemd user unit, `~/.config/systemd/user/hexokit-daemon.service`, plus lingering for your user. `autostart on` first runs your login shell with a clean, service-like environment and fails before installing anything if `tmux` does not resolve there. After installing and enabling the unit it tries `loginctl enable-linger <user>` unprivileged, then `sudo loginctl enable-linger <user>` with a password prompt on a TTY or `sudo -n` without one. It verifies `Linger=yes` after each attempt. If lingering cannot be enabled, it disables and removes the unit and exits non-zero with the reason and this manual fix:
 
   ```bash
   sudo loginctl enable-linger "$USER"
   ```
 
-  Without lingering, the unit runs at your first login, and the daemon is torn down when your last session logs out. `autostart status` and `rk doctor` say `on (login only — enable lingering for boot)` until you enable it (or `on (login)` when lingering can't be read). A machine without a systemd user manager gets an error naming that requirement.
-- **macOS** — a LaunchAgent, `~/Library/LaunchAgents/ai.shll.hexokit.daemon.plist`, which starts the daemon at **login** (a boot-time job would have to run as root). Its output goes to `~/.local/state/hexokit/logs/autostart.log`.
-- **Your login profile is the environment.** The daemon is started through your login shell, and every agent HexoKit spawns later inherits that environment. A login shell reads `~/.zprofile` (zsh) or `~/.bash_profile` / `~/.profile` (bash), **not** `~/.zshrc` or `~/.bashrc`, so keep `PATH`, credentials and any `TMUX_TMPDIR` export in the login profile.
-- **Where it shows.** `rk daemon autostart status` prints `Autostart: on (boot)`, `on (login)`, `on (login only — enable lingering for boot)`, `registered but disabled` or `off`, plus hints (a stale registration after you moved `rk` or changed your shell — re-run `on` to refresh it). `rk doctor` has a `daemon autostart` row, and the Host page's HexoKit card shows the same line. Both are read-only: turning autostart on or off is always the CLI. The [desktop app](#desktop-app) doesn't toggle autostart either, and having both start the daemon still ends with one daemon.
+  `autostart off` removes the unit but **leaves lingering alone**, because other services may rely on it. A machine without a systemd user manager gets an error naming that requirement.
+- **macOS** — a LaunchAgent, `~/Library/LaunchAgents/ai.shll.hexokit.daemon.plist`, which starts the daemon at **login only (not boot)**. Its output goes to `~/.local/state/hexokit/logs/autostart.log`.
+- **Your login profile is the environment.** The daemon is started through your login shell, and every agent HexoKit spawns later inherits that environment. A login shell reads `~/.zprofile` (zsh) or `~/.bash_profile` / `~/.profile` (bash), **not** `~/.zshrc` or `~/.bashrc`, so keep `PATH`, credentials and any `TMUX_TMPDIR` export in the login profile. For Homebrew on Linux, add `eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"` there if the tmux preflight fails.
+- **Where it shows.** `rk daemon autostart status` prints `Autostart: on (boot)` only for actual boot readiness. Other values are `login only (not boot)` on macOS, `off (lingering is off)`, `off (lingering unknown)`, `off (registered but disabled)`, or plain `off`. Hints cover stale registrations and the lingering fix. `rk doctor` has a `daemon autostart` row, and the Host page's HexoKit card shows the same line with the enable command after every off-prefixed reason. **Settings → General** shows it too, with the on and off commands ready to copy into a terminal on that host. Those surfaces are read-only; the stopped-local [desktop app](#desktop-app) recover page offers an explicit **Start at boot** checkbox on Linux only. Having both the app and service manager start the daemon still ends with one daemon.
 
 ## Upgrade
 
@@ -100,8 +103,8 @@ The CLI path is the primary one for a reason. On macOS the DMGs are ad-hoc signe
 On Linux the recommended path is the toolkit installer followed by the CLI:
 
 ```bash
-curl -fsSL https://hexokit.com/install | sh -s -- hexokit   # installs the CLI
-rk desktop install                                          # installs the app
+curl -fsSL https://hexokit.com/install | sh   # installs the toolkit, including the CLI
+rk desktop install                            # installs the app
 ```
 
 `rk desktop install` downloads the AppImage for your architecture, verifies its release digest (a release without one is refused), extracts it once into `~/.local/state/hexokit/desktop/<version>/` with an atomically-flipped `current` symlink, and writes a launcher entry, the icon, and a `hexokit-desktop` symlink in `~/.local/bin`. Updates arrive via `rk desktop update` or the app's **Restart to Update** menu item — the running app is quit gracefully, swapped, and relaunched. `rk desktop uninstall` removes the install and its desktop integration (your app settings under `~/.config/HexoKit` are kept).
@@ -123,7 +126,7 @@ It binds loopback-only on `RK_PORT+2`; set `RK_CODE_SERVER_PORT` only to point H
 `rk riff` requires:
 
 - A running tmux session (`$TMUX` set).
-- [`wt`](https://github.com/sahil87/wt) on your `PATH` — included with the [full-toolkit install](https://shll.ai), or `shll install wt`.
+- [`wt`](https://github.com/sahil87/wt) on your `PATH` — included with the [toolkit one-liner](https://shll.ai); after a minimal HexoKit-only install, add it with `shll install wt`.
 - The launcher (default `claude --dangerously-skip-permissions`) available.
 - Optional — the GUI tile (the host's desktop in the dashboard) needs a VNC X server and a window manager: `sudo apt install --no-install-recommends tigervnc-standalone-server icewm` on Debian/Ubuntu; `rk gui status` prints the line for your package manager. Desktops, resolution, and troubleshooting: the [GUI guide](gui.md). See the [GUI guide](gui.md).
 
@@ -192,7 +195,15 @@ tailscale serve off
 
 Serve HexoKit under a stable hostname like `runner1.<tailnet>.ts.net` instead of the machine name — the URL survives moving HexoKit to another host.
 
-Services need a tagged node. Do these in order:
+Services need a tagged node — any tag works; `tag:server` is just the one steps 1–2 create. Check whether the node already has one: its row in the [machines console](https://login.tailscale.com/admin/machines) lists its tags, or run:
+
+```sh
+tailscale status --json | jq .Self.Tags
+```
+
+**Already tagged** (for example `tag:dev`): keep that tag, skip steps 1–2, and start at step 3. The operator step under Prerequisites above still applies.
+
+**Untagged:** do these in order:
 
 1. **Define the `tag:server` tag.** In [Access controls](https://login.tailscale.com/admin/acls), Visual editor → **Tags** → add a tag named `server`. Owners can be left empty.
 
@@ -201,6 +212,8 @@ Services need a tagged node. Do these in order:
    ```sh
    sudo tailscale up --advertise-tags=tag:server --operator=$USER
    ```
+
+   > **Warning:** Don't run this on a node that already has a tag. `--advertise-tags` replaces the node's tags, so ACL grants that name the old tag stop matching it. And `tailscale up` treats its flags as the complete set of settings: it errors if any setting you don't restate would change, and with `--reset` it silently reverts those settings to their defaults.
 
 3. **Add the HTTPS endpoint.** In the [machines console](https://login.tailscale.com/admin/machines), open the `svc:runner1` service and add `tcp:443`. Skip this and you'll get "required ports are missing" even while the service advertises.
 
@@ -214,9 +227,9 @@ Services need a tagged node. Do these in order:
 
 HexoKit is now at `https://runner1.<tailnet>.ts.net`.
 
-> **Note:** Tagging a node drops its user-identity association — user-based ACL grants stop applying. Make sure your ACLs grant the tag what it needs.
+> **Note:** On the untagged path, tagging the node in step 2 drops its user-identity association — user-based ACL grants stop applying. Make sure your ACLs grant the tag what it needs.
 
-> **Tip:** If you advertise services often, you can skip the manual approval in step 5. In the [Access controls](https://login.tailscale.com/admin/acls) **JSON editor**, add an `autoApprovers` block as a top-level key (there's no Visual editor control for service approval), then save — leave the existing `grants` block untouched:
+> **Tip:** If you advertise services often, you can skip the manual approval in step 5. In the [Access controls](https://login.tailscale.com/admin/acls) **JSON editor**, add an `autoApprovers` block as a top-level key (there's no Visual editor control for service approval), then save — leave the existing `grants` block untouched. List the service host's own tag: `tag:server` if you followed steps 1–2, or the node's existing tag (for example `tag:dev`):
 >
 > ```jsonc
 > "autoApprovers": {
@@ -235,3 +248,5 @@ tailscale funnel --bg http://localhost:6123
 ```
 
 > **Warning:** Funnel makes your terminal relay publicly accessible. Only use this if you understand the security implications.
+
+> **Warning:** A HexoKit URL is a shell. HexoKit has no login: anyone who can reach the dashboard gets a terminal on the host as the daemon's user, the same as an SSH session. This holds for the Serve endpoint and the `svc:` service on your tailnet too, so every ACL grant that reaches them hands out that shell. Grant them only to devices you trust at least as much as the host, never to a less-trusted device or tag. With Funnel, that set is everyone on the internet.

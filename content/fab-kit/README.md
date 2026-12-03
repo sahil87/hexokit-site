@@ -114,6 +114,8 @@ This generates `fab/project/constitution.md` and other project configuration fil
 
 Once setup completes, run `/fab-discuss` to load project context and orient before your first change (or `/fab-incognito` to rethink the fab process itself without loading project memory).
 
+**Choosing which agent runs what.** fab asks `gig` which agent CLI, model and effort plays each role (`session`, `worker`, `review`, `quick`) and launches what it returns — `fab dispatch` and `fab batch` go through it, and `fab dispatch resolve <stage> -o yaml` reports gig's answer plus how a stage will be dispatched. Start an agent with `gig start [role]` and pick presets with `gig preset` (`gig models` lists models). Without `gig` installed every role falls back to Claude Code with its default model, after a one-line notice. The old `agent.*`, `agent_presets` and `clis` config keys were removed — `fab config upgrade` deletes them and moves your machine config from `~/.fab-kit/config.yaml` to `~/.config/fab-kit/config.yaml`.
+
 #### Onboarding an existing repo with prior docs
 
 If your project already has documentation (Notion pages, Linear specs, READMEs, design docs), bootstrap memory from them before your first change:
@@ -396,7 +398,7 @@ Grades aggregate into a **confidence score** that gates `/fab-ff`. If ambiguity 
 | `/fab-clarify` | Refine the current artifact — resolve gaps without advancing |
 | `/fab-adopt` | Adopt an off-pipeline change — reconstruct intake + plan from an open PR's branch diff, then run review, hydrate, and PR decoration retroactively |
 | `/fab-archive` | Archive a completed change (or restore an archived one) |
-| `/fab-proceed` | Context-aware orchestrator — detects state, runs setup steps, then delegates to `/fab-fff` |
+| `/fab-proceed` | Context-aware entry point — detects state, runs setup steps, then delegates to `/fab-fff` |
 
 ### Setup & Status
 

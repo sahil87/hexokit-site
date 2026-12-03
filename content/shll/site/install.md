@@ -8,45 +8,60 @@ The deep guide to getting `shll` and the rest of the [HexoKit toolkit](https://h
 
 ## Bootstrap via Homebrew
 
-The recommended path is the one-liner — it bootstraps `shll` itself, then hands off to `shll install` and finishes with `shll update`, so what it installs converges to *complete and current*: missing tools are installed, and already-installed tools are upgraded. hexokit.com's copy is **product-first**: with no tool arguments it installs `shll` and HexoKit (`hexokit`) and prints the one command for the rest of the toolkit; name tools after `sh -s --` to pick exactly what you want. It needs curl to download: minimal Ubuntu/Debian images ship without it, so there run `sudo apt-get install -y curl` first.
+The one-liner bootstraps `shll`, runs `shll install` to install tools and wire the machine, then runs `shll update` to repair any remaining gaps and upgrade installed tools. On Ubuntu or Debian images without curl, run `sudo apt-get install -y curl` first.
 
 ```sh
-curl -fsSL https://hexokit.com/install | sh     # shll + HexoKit
-shll install                                    # the rest of the toolkit
+curl -fsSL https://hexokit.com/install | sh     # the whole toolkit
 ```
 
-Install a subset by naming tools after `sh -s --`:
+The script preflights the machine before touching Homebrew — it probes git (on macOS via `xcode-select -p`, the real Command Line Tools check; the `/usr/bin/git` shim false-positives when the CLT is absent), curl, and on macOS tmux, then reports every problem at once with its fix command. Missing curl (or missing git on Linux without Homebrew) is fatal; missing tmux on macOS is a warning with its install hint, never a block. On Linux tmux isn't checked at all: HexoKit's formula brings a current tmux (apt's can be too old — 3.3a on Debian 12).
+
+On **Linux without Homebrew** the preflight adds two checks:
+
+- **Homebrew's prerequisites.** On Debian/Ubuntu (machines with `apt-get`) it checks `build-essential`, `procps`, `file`, `git` and `curl`. When sudo is passwordless it installs the missing ones itself (`apt-get update`, then `apt-get install -y`); otherwise it prints one `sudo apt-get install -y <missing>` line. Missing git or curl stays fatal; the rest only warn. Other distros get per-tool hints for git and curl.
+- **sudo.** Homebrew installs to `/home/linuxbrew/.linuxbrew`, and its headless installer creates that folder with `sudo -n` — it can't prompt for a password. So unless sudo is passwordless or that folder already exists and is writable by you, the script stops before Homebrew (within seconds, exit 1) and prints both ways out with your user filled in. It never prompts for a password itself. Either allow passwordless sudo for the install:
+
+  ```sh
+  echo "$(id -un) ALL=(ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/hexokit-install >/dev/null
+  sudo chmod 0440 /etc/sudoers.d/hexokit-install
+  # after the install: sudo rm /etc/sudoers.d/hexokit-install
+  ```
+
+  or create Homebrew's folder yourself, owned by you:
+
+  ```sh
+  sudo mkdir -p /home/linuxbrew/.linuxbrew
+  sudo chown -R "$(id -un):$(id -gn)" /home/linuxbrew
+  sudo chmod 755 /home/linuxbrew
+  ```
+
+  Then re-run the one-liner.
+
+When Homebrew is absent the script **bootstraps it headlessly** — the official installer with `NONINTERACTIVE=1` (on macOS this also installs the Command Line Tools via `softwareupdate`; on Linux the preflight has already guaranteed git and the sudo access the installer needs). A fresh Homebrew isn't on `PATH` in the current shell, so the script evals `brew shellenv` itself before handing off, and persists it for your future shells. It writes the line into a startup file that runs before the toolkit's own shell blocks: `${ZDOTDIR:-$HOME}/.zshenv` for zsh on Linux, `${ZDOTDIR:-$HOME}/.zprofile` for zsh on macOS (Homebrew's documented spot), and `~/.bashrc` (Linux) or `~/.bash_profile` (macOS) for bash. When the file already holds a shll or rk tmux-guard block, the line goes above it. Order matters twice over: the shll block calls `shll`, which needs brew on `PATH`, and `brew shellenv` always prepends brew's bin, so running it after rk's tmux guard would put brew's `tmux` back in front of the guard shim. A missing file is created — except `~/.bash_profile` on macOS, which would shadow `~/.profile`. A file that already mentions `brew shellenv` is left alone. For any other shell, a missing `~/.bash_profile`, or a file it can't write, the script prints the line for you to add instead:
 
 ```sh
-curl -fsSL https://hexokit.com/install | sh -s -- hop wt
-```
-
-The script preflights the machine before touching Homebrew — it probes git (on macOS via `xcode-select -p`, the real Command Line Tools check; the `/usr/bin/git` shim false-positives when the CLT is absent), curl, and tmux, then reports every miss at once with its per-platform fix command. Missing curl (or missing git on Linux without Homebrew) is fatal; missing tmux is a warning with its install hint, never a block.
-
-When Homebrew is absent the script **bootstraps it headlessly** — the official installer with `NONINTERACTIVE=1` (on macOS this also installs the Command Line Tools via `softwareupdate`; on Linux the preflight has already guaranteed git). A fresh Homebrew isn't on `PATH` in the current shell, so the script evals `brew shellenv` itself before handing off, and adds the same line where your next shell reads it — `~/.zprofile` for zsh on macOS (created if needed), otherwise your zsh or bash rc file, ahead of shll's own shell integration — so new shells find brew and the tools. For other shells, or when the rc file doesn't exist, it prints the line for you to add:
-
-```sh
+# Homebrew (added by the shll installer)
 eval "$(/opt/homebrew/bin/brew shellenv)"   # Apple Silicon; /usr/local/bin/brew on Intel, /home/linuxbrew/.linuxbrew/bin/brew on Linux
 ```
 
-An existing Homebrew is used as-is (≥ 6.0.4 — on 6.0.0–6.0.3, run `brew update` first), and the script is idempotent — safe to re-run: a re-run fills any gaps and brings the installed tools current. An already brew-installed `shll` is upgraded first (`brew upgrade sahil87/tap/shll`), so an out-of-date shll never runs the install.
+The installer reuses an existing Homebrew installation. When Homebrew supports `brew trust`, the script refreshes an existing `sahil87/tap` or clones it on first use. It records trust for shll and its direct dependencies from that tap, then installs or upgrades shll with auto-update disabled so Homebrew uses the formula metadata it just checked.
 
-The script hands off install-then-update: `shll install` with every arg verbatim, then `exec shll update` with the tool names. That has two consequences worth knowing:
+The script hands off to `shll install`, then `shll update` after a successful install. The bootstrap forwards flags to `shll install` and invokes `shll update` without arguments.
 
-- **Updating installed tools runs their update contracts** — each tool's own `update` side effects included (e.g. hexokit restarts its daemon). Freshly installed tools are cheap no-op updates. A failed install stops the bootstrap, so the update pass never runs over a broken install.
-- **The shell integration and agent-harness steps below run automatically** at the end of every bootstrap (they belong to `shll install`) — **best-effort**: a step that fails warns and prints its manual nudge instead, never failing the install — and the opt-out flags ride the same argument passthrough (`curl -fsSL https://hexokit.com/install | sh -s -- --no-agent-setup`). Tool names ride **both** verbs (`sh -s -- hop` installs *and updates* only hop); flags reach `shll install` only — they are filtered out of the update pass.
+- **The closing update pass installs anything still missing and runs each previously present tool's update.** This preserves steps such as HexoKit's daemon restart. Tools installed during the closing pass are already current and are left out of its update phase. The closing pass runs after a successful `shll install`.
+- **Shell integration and agent setup run automatically** at the end of `shll install`. If either step fails, shll prints a warning and the manual command. To opt out of agent setup during bootstrap, run `curl -fsSL https://hexokit.com/install | sh -s -- --no-agent-setup`.
 
 > **A failed download exits 0.** If the download itself fails, `curl -fsSL … | sh` still **exits 0 silently** — `sh` reads the empty input and succeeds — so an `&&`-chained next step proceeds as if the install worked. Curl's error does appear on stderr (that's the `-S`), but the pipeline's exit code cannot be trusted. (The script's `main()` wrapper protects against *partial* execution of a truncated download, not against a *failed* one.) After a run that seemed to do nothing, check `command -v shll` — or re-read stderr — before chaining on.
 
 > **Always tap-qualify formula names.** homebrew/core now carries an **unrelated** `run-kit` formula — a bare `brew install run-kit` installs someone else's software. Every toolkit formula is `sahil87/tap/<formula>` (`sahil87/tap/hexokit`, `sahil87/tap/shll`, …).
 
-If you'd rather bootstrap by hand, the manual equivalent is trust-then-install for `shll` itself:
+To bootstrap by hand, establish per-formula trust for shll and any of its direct dependencies from the same tap before installing it. The one-liner handles this automatically. For a shll formula with no tap dependencies, the commands are:
 
 ```sh
 brew trust --formula sahil87/tap/shll && brew install sahil87/tap/shll
 ```
 
-The `brew trust` is required: shll's tap formula downloads a binary and runs a sandboxed `def install` (not a bottle pour), and that sandboxed step re-checks trust against a real persisted trust record — so naming the formula on the CLI alone is refused on Homebrew 6.0+ (see [Tap-trust troubleshooting](#tap-trust-troubleshooting) for the load-gate vs. sandboxed-install-gate detail). shll can't trust its *own* formula before it exists, which is why this one-time bootstrap uses `brew trust` directly; from there `shll install` owns trust for the other six roster tools.
+The bootstrap records trust explicitly for Homebrew's third-party formula checks. See [Tap-trust troubleshooting](#tap-trust-troubleshooting) for dependency trust.
 
 ## `shll install` — bootstrap the missing roster tools
 
@@ -54,9 +69,9 @@ The `brew trust` is required: shll's tap formula downloads a binary and runs a s
 shll install
 ```
 
-Iterates the hardcoded roster — `hexokit`, `rk-desktop`, `fab-kit`, `wt`, `idea`, `tu`, `hop` — and, for each brew-managed tool you don't already have, records per-formula Homebrew trust (`brew trust --formula sahil87/tap/<formula>`) **before** running `brew install sahil87/tap/<formula>`. On Homebrew 6.0+ trust is a hard install requirement, so trusting first is what lets the install proceed; `brew trust` is idempotent, so re-runs stay clean. Already-installed tools are skipped silently. It is **idempotent** — safe to re-run; a second run picks up only tools added since the first.
+Iterates the hardcoded roster — `hexokit`, `rk-desktop`, `fab-kit`, `gig`, `wt`, `idea`, `tu`, `hop` — and, for each brew-managed tool you don't already have, records per-formula Homebrew trust (`brew trust --formula sahil87/tap/<formula>`) **before** running `brew install sahil87/tap/<formula>`. On Homebrew 6.0+ trust is a hard install requirement, so trusting first is what lets the install proceed; `brew trust` is idempotent, so re-runs stay clean. Already-installed tools are skipped silently. It is **idempotent** — safe to re-run; a second run picks up only tools added since the first.
 
-`rk-desktop` (the HexoKit desktop viewer shell) is the roster's one non-brew entry: there is no formula, so there is no trust step — `shll install` delegates to `rk desktop install` instead. It is actionable only when `rk` (hexokit) is installed and the platform supports the desktop app; on an unsupported platform (or with `rk` missing) it is **skipped with a note**, never a failure — and a targeted `shll install rk-desktop` prints the refusal explicitly. In a whole-roster run it is processed right after hexokit, and if hexokit's install failed that run, rk-desktop is skipped too.
+`shll install` delegates the HexoKit desktop app to `rk desktop install` after the Homebrew installs. It checks that `rk` is available and that the platform supports the desktop app. If either check fails, it prints a skip note.
 
 This is Homebrew's recommended **per-formula** trust granularity for third-party taps — shll knows its exact roster, so it trusts only what it actually manages (not the whole tap).
 
@@ -80,9 +95,7 @@ shll install --no-agent-setup   # skip the agent-harness wiring
 
 Both halves are re-runnable any time via `shll setup` (or individually as `shll setup shell` / `shll setup agent`) — e.g. after installing a new shell or a new agent harness.
 
-`shll install` does **not** upgrade — it only installs what's missing. Use [`shll update`](workflows.md#day-to-day-shll-update) for upgrades. It also runs no `brew update --quiet` first: `brew install` resolves the formula via the tap directly, so the metadata refresh that `shll update` performs is intentionally absent here.
-
-You can also target a subset by name: `shll install hop wt` installs just those two (in roster order, regardless of arg order). `shll` itself is not a valid install target — you can't `brew install` the running orchestrator (it's the one-time bootstrap above).
+`shll install` repairs missing roster tools and reruns machine wiring using the Homebrew metadata already on disk. For day-to-day maintenance, use [`shll update`](workflows.md#day-to-day-shll-update) to refresh Homebrew metadata, repair missing tools, and upgrade tools already present.
 
 Requires Homebrew. If `brew` isn't on `PATH`, `shll install` prints `shll install requires Homebrew. Install from https://brew.sh` and exits 1.
 
@@ -94,7 +107,7 @@ cd shll
 just install
 ```
 
-`just install` builds the binary and copies it to `~/.local/bin/shll`. Make sure that directory is on your `$PATH`. A from-source build participates in `shll shell-init` and `shll version` exactly like a brew install — install detection is by binary-on-PATH, not by brew. One caveat: a non-brew `shll` is **not** self-upgraded by `shll update` (there's no brew formula to upgrade), and it reports its own version as whatever the build stamped (`dev` for an unstamped local build).
+`just install` builds the binary and copies it to `~/.local/bin/shll`. Make sure that directory is on your `$PATH`. A from-source build participates in `shll shell-init` and `shll version` exactly like a brew install — install detection is by binary-on-PATH, not by brew. With a from-source shll, `shll update` still installs and upgrades roster tools. Rebuild shll from source to upgrade the manager itself. The reported shll version comes from the build stamp, or `dev` for an unstamped local build.
 
 ## `shll setup shell` — wire the rc file (recommended)
 
@@ -151,41 +164,30 @@ eval "$(shll shell-init zsh)"   # in ~/.zshrc
 eval "$(shll shell-init bash)"  # in ~/.bashrc
 ```
 
-The output is the concatenation, in roster order (`hexokit`, `rk-desktop`, `fab-kit`, `wt`, `idea`, `tu`, `hop`), of every installed shll tool's own `shell-init`. What each tool contributes:
+The output is the concatenation, in roster order (`hexokit`, `rk-desktop`, `fab-kit`, `gig`, `wt`, `idea`, `tu`, `hop`), of every installed shll tool's own `shell-init`. What each tool contributes:
 
 | Tool | What it adds to your shell |
 |------|----------------------------|
-| `hexokit` | completion |
+| `hexokit` | completion; keeps the tmux guard shim (`~/.local/share/rk/shims`) first on `PATH` |
 | `rk-desktop` | — (no shell integration; the desktop app) |
 | `fab-kit` | completion |
+| `gig` | — (no shell integration) |
 | `wt`  | `wt` shell function wrapper (so the "Open here" menu option can `cd` your shell), completion |
 | `idea` | completion |
 | `tu`  | completion |
 | `hop` | `hop` shell function (bare-name `cd`, verb dispatch, tool-form), `h` / `hi` aliases, completion |
 
-`hop` and `wt` are the only tools that ship *shell functions* — those need eval-time installation because a function defined inside a binary can't escape into the parent shell. Everything else is completion, sourced lazily on tab. The output is always eval-safe: a tool that isn't installed is silently omitted, and a tool whose `shell-init` errors has its output dropped (the error goes to stderr only) — so a broken sub-tool never corrupts your shell. See [Composing shell-init](workflows.md#composing-shell-init) for the composition mechanics.
+`hop` and `wt` are the only tools that ship *shell functions* — those need eval-time installation because a function defined inside a binary can't escape into the parent shell. `hexokit` also moves the tmux guard shim to the front of `PATH`, which must happen at startup, after any `brew shellenv` prepend. Everything else is completion, sourced lazily on tab. The output is always eval-safe: a tool that isn't installed is silently omitted, and a tool whose `shell-init` errors has its output dropped (the error goes to stderr only) — so a broken sub-tool never corrupts your shell. See [Composing shell-init](workflows.md#composing-shell-init) for the composition mechanics.
 
 ## Tap-trust troubleshooting
 
-On **Homebrew 6.0+**, trusting `sahil87/tap` is a **hard install requirement** — not the advisory "allowed by default" warning older Homebrew printed. Homebrew now defaults `HOMEBREW_REQUIRE_TAP_TRUST=1`, so `brew install sahil87/tap/<formula>` is **refused** until a real trust record exists. If you skip the bootstrap, brew refuses the install — often as an opaque sandbox build failure rather than a clear "untrusted tap" message.
+Homebrew checks trust when it loads third-party formulas. On Homebrew 7.0.19, installing a fully qualified formula records trust for the named formula, but a dependency referenced by that formula needs its own trust record. A missing record can stop a shll install or upgrade before Homebrew changes any formulas.
 
-**Why naming the formula on the CLI isn't enough — the two trust gates.** Trust is checked in two places:
-
-1. At **formula-load** time, *outside* the sandbox — here naming the fully-qualified formula (`sahil87/tap/shll`) on the command line is explicitly allowed.
-2. Again during the **sandboxed `install`** — and that in-sandbox re-check sees the formula's *path*, not the qualified name you typed, so CLI-naming does **not** satisfy it. A persisted trust record (tap- or formula-level) is genuinely required.
-
-shll's tap formulae download a binary and run a sandboxed `def install` — they are **not** `bottle do` bottles (a true bottle *pour* runs no sandboxed install and would need no pre-trust). So the second, sandboxed gate always fires for these formulae, which is exactly why the bootstrap `brew trust` line is required.
-
-**The fix — bootstrap, then let `shll install` handle the rest:**
-
-```sh
-brew trust --formula sahil87/tap/shll && brew install sahil87/tap/shll   # one-time bootstrap for shll itself
-shll install                                                             # trusts each remaining formula, then installs
-```
+Run the [bootstrap](#bootstrap-via-homebrew) to trust shll and any of its tap dependencies before installing or upgrading the formula.
 
 `shll install` runs `brew trust --formula sahil87/tap/<formula>` before each install (per-formula — Homebrew's recommended granularity for third-party taps). `brew trust` is idempotent, so re-running any of this is safe. Pass `shll install --no-trust` if you'd rather manage trust yourself.
 
-**Already installed but a later `brew upgrade` / `shll update` is refused?** A tool installed outside `shll install` (manually, or before this feature) may be untrusted, and Homebrew 6.0+ refuses its next upgrade. `shll doctor` flags any installed-but-untrusted tool with `WARN` (read-only, via `brew trust --json=v1`); re-run `shll install` (idempotent) or `brew trust --formula sahil87/tap/<x>` to fix it.
+If upgrading shll is refused, rerun the bootstrap so it can refresh the tap and trust the current formula's dependencies. `shll doctor` flags installed tools with missing trust. To repair trust for an individual formula, run `brew trust --formula sahil87/tap/<formula>`.
 
 **Homebrew version floor.** Requires **Homebrew ≥ 6.0.4** — 6.0.0–6.0.3 on Linux had a bubblewrap-sandbox bug that broke trusted installs (the sandbox couldn't read the trust file), fixed in 6.0.4. On an earlier 6.0.x, run `brew update` first.
 

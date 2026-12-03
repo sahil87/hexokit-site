@@ -19,11 +19,12 @@ shape; this tells you *which* command to reach for and how the pieces compose.
   workflow; the actual editing is still your job, driven by the skills fab deploys.
 - Do **not** invoke fab in a repo with no `fab/` directory for project-state commands: they
   fail closed with `ERROR: fab/ directory not found`. Config-free commands still work —
-  `fab agent`, `fab agent models`, `fab agent presets`, `fab resolve-agent`, `fab config show` and `fab config explain`
+  `fab dispatch resolve`, `fab config show` and `fab config explain`
   resolve the **project-free cascade** there (`env > system > built-in defaults`, project tier dropped),
-  so a machine-wide `~/.fab-kit/config.yaml` still applies. Bare `config` writes stay
+  so a machine-wide `~/.config/fab-kit/config.yaml` still applies; agent choice itself comes from `gig`
+  (`gig who`, `gig start`, `gig preset`, `gig models`). Bare `config` writes stay
   project-gated, while the `--system` forms of `set`, `unset`, `init`, and `upgrade`
-  target `~/.fab-kit/config.yaml` without requiring a fab repo. `upgrade --all` still
+  target `~/.config/fab-kit/config.yaml` without requiring a fab repo. `upgrade --all` still
   requires a project because it reconciles both tiers.
 
 ## Capabilities map
@@ -40,15 +41,15 @@ One line per capability, keyed to its command:
   gate score from `intake.md`.
 - **Resolution** — `fab resolve [--id|--folder|--dir|--status|--pane] [--or-none] [<change>]`
   converts a change reference to canonical output (`--or-none`: no change resolves → prints
-  `(none)`, exit 0 — the probe form; real errors still fail); `fab agent <stage> -o yaml`
-  resolves the structured per-stage profile. Deprecated `fab resolve-agent <stage>` keeps its
-  compatibility line projection.
-- **Dispatch** — `fab dispatch {start,open,ready,deliver,restart,status,wait,logs,kill,reap,clean}`
+  `(none)`, exit 0 — the probe form; real errors still fail); `fab dispatch resolve <stage> -o yaml`
+  asks `gig` for the stage's agent and prints its answer plus fab's dispatch rung (the structured
+  query pipeline skills run before every dispatch).
+- **Dispatch** — `fab dispatch {resolve,start,open,ready,deliver,restart,status,wait,logs,kill,reap,clean}`
   runs a stage as a worker (the cross-harness CLI adapter), in two modes with two entries:
   `start` launches a detached, tmux-independent one, while a watchable tmux-pane worker is
   `open`ed, gated with `ready` (can it accept typed input?), then handed its prompt by
   `deliver`. `restart` relaunches a non-running stage from its persisted prompt, `wait`
-  blocks until the stage's state leaves `running` so an orchestrator is woken by a change
+  blocks until the stage's state leaves `running` so the caller is woken by a change
   instead of polling for one, and `reap` reclaims a done pane worker's pane (a reported
   no-op for every other dispatch).
 - **Panes / operator** — `fab pane {map,capture,process,open,ready,deliver,kill}` inspects and
