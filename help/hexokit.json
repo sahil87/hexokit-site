@@ -1,14 +1,14 @@
 {
   "tool": "hexokit",
-  "version": "v3.25.4",
-  "captured_at": "2026-12-04T15:55:00Z",
+  "version": "v3.26.3",
+  "captured_at": "2026-12-05T16:20:10Z",
   "schema_version": 1,
   "root": {
     "name": "hexokit",
     "path": "hexokit",
     "short": "hexokit — tmux session manager with web UI",
     "usage": "hexokit [flags]",
-    "text": "Usage:\n  hexokit [flags]\n  hexokit [command]\n\nAvailable Commands:\n  agent       Agent instrumentation (state hooks setup and reporting)\n  board       List boards and pin/unpin/reorder windows on them (needs rk serve up)\n  code        Run VS Code commands in the code lens editor from the shell\n  code-server Manage the rk-owned code-server install (the /code lens editor)\n  completion  Generate the autocompletion script for the specified shell\n  cron        Scheduled agent prompts (add, edit, list, rm, mute, pin, tick)\n  daemon      Manage the background run-kit daemon (tmux-managed run-kit serve)\n  desktop     Install and update the HexoKit desktop app (macOS, Linux)\n  doctor      Check runtime dependencies\n  gui         Manage the host GUI surface (the rk-gui desktop session)\n  help        Help about any command\n  mcp         Serve run-kit's MCP tools over stdio (connector command: ssh <box> rk mcp)\n  mux         Tmux substrate operations (server create, messaging, pane capture/kill/process, pane/session enumeration, janitor, recovery, config scaffold, tmux guard)\n  notify      Send a Web Push notification to subscribed devices\n  openai-mcp  Manage the ChatGPT connector's tunnel-client (OpenAI Secure MCP Tunnel)\n  operator    Open the operator — the server-wide orchestrator agent tab (singleton)\n  ports       Print the run-kit port policy (reserved blocks, defaults, collisions)\n  present     Show a file, directory, port, or URL to the user as a web tile\n  remote      Use SSH-only machines as run-kit hosts (bootstrap, tunnel, connect)\n  riff        Create a worktree, tmux window, and Claude Code session\n  role        Mark or unmark the current window as the server's operator\n  serve       Start the HTTP server (foreground)\n  skill       Print run-kit's agent skill bundle (static usage briefing)\n  status      Show tmux session summary\n  tab         Drive a tab's UI state — layout, web tabs, code root, signals — from the shell\n  tutorial    Open the guided tour — an agent-run tutorial tab in this session\n  update      Update the run-kit CLI and desktop app to the latest version\n  url         Print the run-kit server URL (env → tmux option → default)\n\nFlags:\n      --quiet   Suppress progress/decoration/chatter (data and errors still print)\n\nUse \"hexokit [command] --help\" for more information about a command.\n",
+    "text": "Usage:\n  hexokit [flags]\n  hexokit [command]\n\nAvailable Commands:\n  agent       Agent instrumentation (state hooks setup and reporting)\n  board       List boards and pin/unpin/reorder windows on them (needs rk serve up)\n  code        Run VS Code commands in the code lens editor from the shell\n  code-server Manage the rk-owned code-server install (the /code lens editor)\n  completion  Generate the autocompletion script for the specified shell\n  context     Save, load, and list private agent handoff notes\n  cron        Scheduled agent prompts (add, edit, list, rm, mute, pin, tick)\n  daemon      Manage the background run-kit daemon (tmux-managed run-kit serve)\n  desktop     Install and update the HexoKit desktop app (macOS, Linux)\n  doctor      Check runtime dependencies\n  gui         Manage the host GUI surface (the rk-gui desktop session)\n  help        Help about any command\n  mcp         Serve run-kit's MCP tools over stdio (connector command: ssh <box> rk mcp)\n  mux         Tmux substrate operations (server create, messaging, pane capture/kill/process, pane/session enumeration, janitor, recovery, config scaffold, tmux guard)\n  notify      Send a Web Push notification to subscribed devices\n  openai-mcp  Manage the ChatGPT connector's tunnel-client (OpenAI Secure MCP Tunnel)\n  operator    Open the operator — the server-wide orchestrator agent tab (singleton)\n  ports       Print the run-kit port policy (reserved blocks, defaults, collisions)\n  present     Show a file, directory, port, or URL to the user as a web tile\n  remote      Use SSH-only machines as run-kit hosts (bootstrap, tunnel, connect)\n  riff        Create a worktree, tmux window, and Claude Code session\n  role        Mark or unmark the current window as the server's operator\n  serve       Start the HTTP server (foreground)\n  skill       Print run-kit's agent skill bundle (static usage briefing)\n  status      Show tmux session summary\n  tab         Drive a tab's UI state — layout, web tabs, code root, signals — from the shell\n  telemetry   Control anonymous usage telemetry\n  tutorial    Open the guided tour — an agent-run tutorial tab in this session\n  update      Update the run-kit CLI and desktop app to the latest version\n  url         Print the run-kit server URL (env → tmux option → default)\n\nFlags:\n      --quiet   Suppress progress/decoration/chatter (data and errors still print)\n\nUse \"hexokit [command] --help\" for more information about a command.\n",
     "commands": [
       {
         "name": "agent",
@@ -146,6 +146,39 @@
             "short": "Update the managed code-server to the latest release",
             "usage": "hexokit code-server update",
             "text": "Usage:\n  hexokit code-server update [flags]\n\nGlobal Flags:\n      --quiet   Suppress progress/decoration/chatter (data and errors still print)\n",
+            "commands": []
+          }
+        ]
+      },
+      {
+        "name": "context",
+        "path": "hexokit context",
+        "short": "Save, load, and list private agent handoff notes",
+        "usage": "hexokit context",
+        "text": "Usage:\n  hexokit context [flags]\n  hexokit context [command]\n\nAvailable Commands:\n  list        List saved agent handoff notes, newest first\n  load        Print a saved Markdown handoff note by id or name\n  save        Save a Markdown handoff summary from stdin\n\nGlobal Flags:\n      --quiet   Suppress progress/decoration/chatter (data and errors still print)\n\nUse \"hexokit context [command] --help\" for more information about a command.\n",
+        "commands": [
+          {
+            "name": "list",
+            "path": "hexokit context list",
+            "short": "List saved agent handoff notes, newest first",
+            "usage": "hexokit context list [--name <name>] [--all] [--json] [flags]",
+            "text": "Usage:\n  hexokit context list [--name <name>] [--all] [--json] [flags]\n\nExamples:\n  rk context list\n  rk context list --name auth-refactor --json\n\nFlags:\n      --all           Show all rows in the table\n      --json          Output all matching records as JSON\n      --name string   Filter by exact context name\n\nGlobal Flags:\n      --quiet   Suppress progress/decoration/chatter (data and errors still print)\n",
+            "commands": []
+          },
+          {
+            "name": "load",
+            "path": "hexokit context load",
+            "short": "Print a saved Markdown handoff note by id or name",
+            "usage": "hexokit context load <id-or-name>",
+            "text": "Usage:\n  hexokit context load <id-or-name> [flags]\n\nExamples:\n  rk context load 261205-k7q2\n  rk context load auth-refactor\n\nGlobal Flags:\n      --quiet   Suppress progress/decoration/chatter (data and errors still print)\n",
+            "commands": []
+          },
+          {
+            "name": "save",
+            "path": "hexokit context save",
+            "short": "Save a Markdown handoff summary from stdin",
+            "usage": "hexokit context save [--name <name>] [--json] [flags]",
+            "text": "Usage:\n  hexokit context save [--name <name>] [--json] [flags]\n\nExamples:\n  rk context save --name auth-refactor < note.md\n  rk context save --json < note.md\n\nFlags:\n      --json          Output a JSON receipt\n      --name string   Optional name (may be reused)\n\nGlobal Flags:\n      --quiet   Suppress progress/decoration/chatter (data and errors still print)\n",
             "commands": []
           }
         ]
@@ -1191,11 +1224,44 @@
         ]
       },
       {
+        "name": "telemetry",
+        "path": "hexokit telemetry",
+        "short": "Control anonymous usage telemetry",
+        "usage": "hexokit telemetry",
+        "text": "Usage:\n  hexokit telemetry [command]\n\nExamples:\n  rk telemetry status --json\n  rk telemetry disable\n  rk telemetry enable\n\nAvailable Commands:\n  disable     Stop anonymous usage reporting and forget this installation's ID\n  enable      Allow this installation to send anonymous usage pings\n  status      Show effective telemetry status and local send history\n\nGlobal Flags:\n      --quiet   Suppress progress/decoration/chatter (data and errors still print)\n\nUse \"hexokit telemetry [command] --help\" for more information about a command.\n",
+        "commands": [
+          {
+            "name": "disable",
+            "path": "hexokit telemetry disable",
+            "short": "Stop anonymous usage reporting and forget this installation's ID",
+            "usage": "hexokit telemetry disable",
+            "text": "Usage:\n  hexokit telemetry disable [flags]\n\nGlobal Flags:\n      --quiet   Suppress progress/decoration/chatter (data and errors still print)\n",
+            "commands": []
+          },
+          {
+            "name": "enable",
+            "path": "hexokit telemetry enable",
+            "short": "Allow this installation to send anonymous usage pings",
+            "usage": "hexokit telemetry enable",
+            "text": "Usage:\n  hexokit telemetry enable [flags]\n\nGlobal Flags:\n      --quiet   Suppress progress/decoration/chatter (data and errors still print)\n",
+            "commands": []
+          },
+          {
+            "name": "status",
+            "path": "hexokit telemetry status",
+            "short": "Show effective telemetry status and local send history",
+            "usage": "hexokit telemetry status [flags]",
+            "text": "Usage:\n  hexokit telemetry status [flags]\n\nExamples:\n  rk telemetry status --json\n\nFlags:\n      --json   Emit machine-readable status in the JSON result envelope\n\nGlobal Flags:\n      --quiet   Suppress progress/decoration/chatter (data and errors still print)\n",
+            "commands": []
+          }
+        ]
+      },
+      {
         "name": "tutorial",
         "path": "hexokit tutorial",
         "short": "Open the guided tour — an agent-run tutorial tab in this session",
         "usage": "hexokit tutorial [--role <role>] [flags]",
-        "text": "Usage:\n  hexokit tutorial [--role <role>] [flags]\n\nFlags:\n      --role string   gig role the tour agent's launcher resolves from (default \"quick\")\n\nGlobal Flags:\n      --quiet   Suppress progress/decoration/chatter (data and errors still print)\n",
+        "text": "Usage:\n  hexokit tutorial [--role <role>] [flags]\n\nFlags:\n      --role string   gig role the tour agent's launcher resolves from (default \"fast\")\n\nGlobal Flags:\n      --quiet   Suppress progress/decoration/chatter (data and errors still print)\n",
         "commands": []
       },
       {

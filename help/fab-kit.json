@@ -1,23 +1,15 @@
 {
   "tool": "fab",
-  "version": "2.24.9",
-  "captured_at": "2026-12-04T15:55:00Z",
+  "version": "2.33.1",
+  "captured_at": "2026-12-05T16:20:10Z",
   "schema_version": 1,
   "root": {
     "name": "fab",
     "path": "fab",
     "short": "Fab workflow engine — single binary replacement for kit shell scripts",
     "usage": "fab",
-    "text": "Usage:\n  fab [command]\n\nAvailable Commands:\n  agent         Launch (or --print) the resolved agent session command in the current shell\n  batch         Multi-target batch operations\n  change        Change lifecycle management\n  completion    Generate the autocompletion script for the specified shell\n  config        Inspect, modify, and maintain fab configuration\n  dispatch      Process manager for CLI-dispatched pipeline stages (headless or tmux-pane worker)\n  docs-index    Deterministically regenerate configured documentation indexes\n  fab-help      Show fab workflow overview and available commands\n  help          Help about any command\n  impact        Compute git diff line counts (added/deleted/net) between two refs\n  kit-path      Print the resolved kit directory path\n  log           Append-only JSON logging to .history.jsonl\n  memory-index  Deprecated alias for docs-index docs/memory\n  operator      Launch operator in a dedicated tmux tab (singleton)\n  pane          Tmux pane operations\n  pr-meta       Render the `## Meta` block of a fab-generated PR as final markdown\n  preflight     Validate project state and output structured YAML\n  resolve       Resolve a change reference to a canonical output\n  resolve-agent Resolve a pipeline stage (or agent role) to its {provider, model, effort} agent profile\n  score         Compute confidence score from Assumptions table\n  setup         Set up and diagnose the fab environment\n  shell-init    Emit shell completion script for sourcing (alias for 'completion <shell>')\n  skill         Print the fab agent skill bundle (offline, embedded, static)\n  status        Manage workflow stages, states, and .status.yaml\n\nUse \"fab [command] --help\" for more information about a command.\n",
+    "text": "Usage:\n  fab [command]\n\nAvailable Commands:\n  batch         Multi-target batch operations\n  change        Change lifecycle management\n  completion    Generate the autocompletion script for the specified shell\n  config        Inspect, modify, and maintain fab configuration\n  dispatch      Process manager for CLI-dispatched pipeline stages (headless or tmux-pane worker)\n  docs-index    Deterministically regenerate configured documentation indexes\n  fab-help      Show fab workflow overview and available commands\n  help          Help about any command\n  impact        Compute git diff line counts (added/deleted/net) between two refs\n  kit-path      Print the resolved kit directory path\n  log           Append-only JSON logging to .history.jsonl\n  memory-index  Deprecated alias for docs-index docs/memory\n  pane          Tmux pane operations\n  pr-meta       Render the `## Meta` block of a fab-generated PR as final markdown\n  pr-sync       Refresh the marker-delimited `## Meta` block of the branch's open PR\n  preflight     Validate project state and output structured YAML\n  resolve       Resolve a change reference or query a branch name\n  score         Compute confidence score from Assumptions table\n  setup         Set up and diagnose the fab environment\n  shell-init    Emit shell completion script for sourcing (alias for 'completion <shell>')\n  skill         Print the fab agent skill bundle (offline, embedded, static)\n  status        Manage workflow stages, states, and .status.yaml\n\nUse \"fab [command] --help\" for more information about a command.\n",
     "commands": [
-      {
-        "name": "agent",
-        "path": "fab agent",
-        "short": "Launch (or --print) the resolved agent session command in the current shell",
-        "usage": "fab agent [role|stage] [-- <agent-args>...] [flags]",
-        "text": "Usage:\n  fab agent [role|stage] [-- <agent-args>...] [flags]\n\nFlags:\n      --effort string     final effort override (empty: on the bare --provider form the effort token is dropped)\n      --headless          resolve the provider's headless_command instead of interactive_command (print-family modes only)\n      --model string      final model override (empty: on the bare --provider form the provider command's model token is dropped, so its CLI default applies)\n  -o, --output string     print the resolution as a structured document; only \"yaml\" is accepted\n  -p, --print             print the fully-resolved command instead of executing it\n      --provider string   provider override: with a [role|stage] selector, re-resolve from that provider's fills; alone, address the provider directly (bypasses role resolution)\n      --repo string       repo root to read the config from (default: current repo)\n  -t, --template          print the selected provider's command template un-substituted (placeholders intact); implies --print\n      --workers string    set FAB_AGENT_WORKERS for the launched agent session\n",
-        "commands": []
-      },
       {
         "name": "batch",
         "path": "fab batch",
@@ -38,7 +30,7 @@
             "path": "fab batch new",
             "short": "Create worktree tabs from backlog items",
             "usage": "fab batch new [backlog-id...] [flags]",
-            "text": "Usage:\n  fab batch new [backlog-id...] [flags]\n\nFlags:\n      --all              Open tabs for all pending backlog items\n      --list             Show pending backlog items and their IDs\n      --workers string   set FAB_AGENT_WORKERS in each launched tab\n",
+            "text": "Usage:\n  fab batch new [backlog-id...] [flags]\n\nFlags:\n      --all    Open tabs for all pending backlog items\n      --list   Show pending backlog items and their IDs\n",
             "commands": []
           },
           {
@@ -46,7 +38,7 @@
             "path": "fab batch switch",
             "short": "Open tmux tabs in worktrees for one or more changes",
             "usage": "fab batch switch [change...] [flags]",
-            "text": "Usage:\n  fab batch switch [change...] [flags]\n\nExamples:\n  # Show available changes\n  fab batch switch --list\n\n  # Open tmux tabs in worktrees for two changes\n  fab batch switch b91h ptwh\n\n  # Open tabs for all changes\n  fab batch switch --all\n\nFlags:\n      --all              Open tabs for all changes\n      --list             Show available changes\n  -q, --quiet            Suppress per-change progress output\n      --workers string   set FAB_AGENT_WORKERS in each launched tab\n",
+            "text": "Usage:\n  fab batch switch [change...] [flags]\n\nExamples:\n  # Show available changes\n  fab batch switch --list\n\n  # Open tmux tabs in worktrees for two changes\n  fab batch switch b91h ptwh\n\n  # Open tabs for all changes\n  fab batch switch --all\n\nFlags:\n      --all     Open tabs for all changes\n      --list    Show available changes\n  -q, --quiet   Suppress per-change progress output\n",
             "commands": []
           }
         ]
@@ -56,14 +48,14 @@
         "path": "fab change",
         "short": "Change lifecycle management",
         "usage": "fab change",
-        "text": "Usage:\n  fab change [command]\n\nAvailable Commands:\n  archive      Archive a change\n  archive-list List archived changes\n  list         List changes with stage info\n  new          Create a new change directory\n  rename       Rename a change folder's slug\n  resolve      Resolve a change name\n  restore      Restore an archived change\n  switch       Switch the active change\n\nUse \"fab change [command] --help\" for more information about a command.\n",
+        "text": "Usage:\n  fab change [command]\n\nAvailable Commands:\n  archive      Stage a change folder deletion and record it in the archive ledger\n  archive-list List archived changes\n  list         List changes with stage info\n  new          Create a new change directory\n  rename       Rename a change folder's slug\n  resolve      Resolve a change name\n  restore      Restore an archived change from Git history and stage it\n  switch       Switch the active change\n\nUse \"fab change [command] --help\" for more information about a command.\n",
         "commands": [
           {
             "name": "archive",
             "path": "fab change archive",
-            "short": "Archive a change",
-            "usage": "fab change archive <change> [flags]",
-            "text": "Usage:\n  fab change archive <change> [flags]\n\nFlags:\n      --description string   Description for archive index (optional; defaults to intake title)\n",
+            "short": "Stage a change folder deletion and record it in the archive ledger",
+            "usage": "fab change archive <change> | archive --migrate-legacy [flags]",
+            "text": "Usage:\n  fab change archive <change> | archive --migrate-legacy [flags]\n\nFlags:\n      --description string   Title for the archive ledger (optional; defaults to intake title)\n      --migrate-legacy       Convert the legacy archive tree to the ledger and stage clean folder deletions\n      --report               Print a human-readable report instead of YAML\n",
             "commands": []
           },
           {
@@ -79,7 +71,7 @@
             "path": "fab change list",
             "short": "List changes with stage info",
             "usage": "fab change list [flags]",
-            "text": "Usage:\n  fab change list [flags]\n\nFlags:\n      --archive      List archived changes\n      --show-stats   Append true_impact net column\n",
+            "text": "Usage:\n  fab change list [flags]\n\nFlags:\n      --archive      List archived change names from the ledger\n      --show-stats   Append true_impact net column for active changes\n",
             "commands": []
           },
           {
@@ -87,7 +79,7 @@
             "path": "fab change new",
             "short": "Create a new change directory",
             "usage": "fab change new [flags]",
-            "text": "Usage:\n  fab change new [flags]\n\nFlags:\n      --change-id string   Explicit 4-char ID (optional)\n      --log-args string    Description for logman (optional)\n      --slug string        Folder name suffix (required)\n",
+            "text": "Usage:\n  fab change new [flags]\n\nFlags:\n      --change-id string   Explicit 4-char ID (optional)\n      --log-args string    Text recorded with the command-log entry\n      --skill string       Creating skill recorded as the intake driver and command name (default \"fab-new\")\n      --slug string        Folder name suffix (required)\n",
             "commands": []
           },
           {
@@ -109,9 +101,9 @@
           {
             "name": "restore",
             "path": "fab change restore",
-            "short": "Restore an archived change",
+            "short": "Restore an archived change from Git history and stage it",
             "usage": "fab change restore <change> [flags]",
-            "text": "Usage:\n  fab change restore <change> [flags]\n\nFlags:\n      --switch   Activate the restored change\n",
+            "text": "Usage:\n  fab change restore <change> [flags]\n\nFlags:\n      --report   Print a human-readable report instead of YAML\n      --switch   Activate the restored change\n",
             "commands": []
           },
           {
@@ -136,7 +128,7 @@
             "path": "fab config explain",
             "short": "Explain available config keys",
             "usage": "fab config explain [key] [flags]",
-            "text": "Usage:\n  fab config explain [key] [flags]\n\nAliases:\n  explain, reference\n\nExamples:\n  fab config explain\n  fab config explain agent.workers\n  fab config explain providers.codex.interactive_command --json\n\nFlags:\n      --json   Emit the field metadata table as a JSON array (instead of commented YAML)\n",
+            "text": "Usage:\n  fab config explain [key] [flags]\n\nAliases:\n  explain, reference\n\nExamples:\n  fab config explain\n  fab config explain dispatch.mode\n  fab config explain stage_hooks --json\n\nFlags:\n      --json   Emit the field metadata table as a JSON array (instead of commented YAML)\n",
             "commands": []
           },
           {
@@ -144,7 +136,7 @@
             "path": "fab config init",
             "short": "Generate a project config, or a system scaffold with --system",
             "usage": "fab config init [--system] [flags]",
-            "text": "Usage:\n  fab config init [--system] [flags]\n\nExamples:\n  # Write the ~/.fab-kit/config.yaml system-layer scaffold\n  fab config init --system\n\n  # Generate fab/project/config.yaml from the field registry\n  fab config init --project --name my-app --description \"My application\"\n\n  # Seed source/test paths (repeatable flags)\n  fab config init --project --name my-app --source-path src/ --test-path '**/*_test.go'\n\nFlags:\n      --description string        Project description (--project seed)\n      --force                     Overwrite an existing target file (refused by default)\n      --name string               Project name (--project seed)\n      --print                     Print the exact file init would write to stdout without writing anything (never blocked by an existing file)\n      --project                   Generate fab/project/config.yaml from the registry (identity fields + fence)\n      --source-path stringArray   Source path (--project seed; repeatable)\n      --system                    Write the ~/.fab-kit/config.yaml system-layer scaffold\n      --test-path stringArray     Test path pattern (--project seed; repeatable)\n",
+            "text": "Usage:\n  fab config init [--system] [flags]\n\nExamples:\n  # Write the ~/.config/fab-kit/config.yaml system-layer scaffold\n  fab config init --system\n\n  # Generate fab/project/config.yaml from the field registry\n  fab config init --project --name my-app --description \"My application\"\n\n  # Seed source/test paths (repeatable flags)\n  fab config init --project --name my-app --source-path src/ --test-path '**/*_test.go'\n\nFlags:\n      --description string        Project description (--project seed)\n      --force                     Overwrite an existing target file (refused by default)\n      --name string               Project name (--project seed)\n      --print                     Print the exact file init would write to stdout without writing anything (never blocked by an existing file)\n      --project                   Generate fab/project/config.yaml from the registry (identity fields + fence)\n      --source-path stringArray   Source path (--project seed; repeatable)\n      --system                    Write the ~/.config/fab-kit/config.yaml system-layer scaffold\n      --test-path stringArray     Test path pattern (--project seed; repeatable)\n",
             "commands": []
           },
           {
@@ -152,7 +144,7 @@
             "path": "fab config set",
             "short": "Set one config override without rewriting comments",
             "usage": "fab config set <key> <value> [flags]",
-            "text": "Usage:\n  fab config set <key> <value> [flags]\n\nExamples:\n  fab config set agent.workers codex\n  fab config set dispatch.column_width 42\n  fab config set agent.session codex --system\n\nFlags:\n      --system   Write ~/.fab-kit/config.yaml instead of the project config\n",
+            "text": "Usage:\n  fab config set <key> <value> [flags]\n\nExamples:\n  fab config set dispatch.column_width 42\n  fab config set dispatch.mode pane --system\n\nFlags:\n      --system   Write ~/.config/fab-kit/config.yaml instead of the project config\n",
             "commands": []
           },
           {
@@ -160,7 +152,7 @@
             "path": "fab config show",
             "short": "Print the effective (post-cascade) config, optionally with per-field provenance",
             "usage": "fab config show [key] [flags]",
-            "text": "Usage:\n  fab config show [key] [flags]\n\nExamples:\n  # Print the fully composed effective config (built-in defaults included)\n  fab config show\n\n  # Annotate each field with its provenance (environment / system / project / default)\n  fab config show --origin\n\n  # Inspect one effective value\n  fab config show agent.workers\n\n  # List every tier that defines one key, winner first\n  fab config show agent.workers --origin\n\nFlags:\n      --origin   Annotate each field with its provenance; with a key, list every tier that defines it\n",
+            "text": "Usage:\n  fab config show [key] [flags]\n\nExamples:\n  # Print the fully composed effective config (built-in defaults included)\n  fab config show\n\n  # Annotate each field with its provenance (environment / system / project / default)\n  fab config show --origin\n\n  # Inspect one effective value\n  fab config show dispatch.mode\n\n  # List every tier that defines one key, winner first\n  fab config show dispatch.mode --origin\n\n  # Machine-readable provenance, one typed row per leaf\n  fab config show --origin --json\n\nFlags:\n      --json     Print machine-readable JSON instead of YAML/text (typed values; one row per leaf with --origin)\n      --origin   Annotate each field with its provenance; with a key, list every tier that defines it\n",
             "commands": []
           },
           {
@@ -168,7 +160,7 @@
             "path": "fab config unset",
             "short": "Remove one override and restore inheritance",
             "usage": "fab config unset <key> [flags]",
-            "text": "Usage:\n  fab config unset <key> [flags]\n\nExamples:\n  fab config unset agent.workers\n  fab config unset agent.session --system\n\nFlags:\n      --system   Write ~/.fab-kit/config.yaml instead of the project config\n",
+            "text": "Usage:\n  fab config unset <key> [flags]\n\nExamples:\n  fab config unset dispatch.mode\n  fab config unset dispatch.column_width --system\n\nFlags:\n      --system   Write ~/.config/fab-kit/config.yaml instead of the project config\n",
             "commands": []
           },
           {
@@ -176,7 +168,7 @@
             "path": "fab config upgrade",
             "short": "Reconcile project or system config against the current field registry",
             "usage": "fab config upgrade [flags]",
-            "text": "Usage:\n  fab config upgrade [flags]\n\nExamples:\n  fab config upgrade\n  fab config upgrade --system\n  fab config upgrade --system --check\n  fab config upgrade --all --check\n\nFlags:\n      --all       Reconcile both project and system config (requires a fab repo)\n      --check     Report what an upgrade would change without writing; exit non-zero when the file has drifted\n      --project   Reconcile fab/project/config.yaml (the default; requires a fab repo)\n      --system    Reconcile ~/.fab-kit/config.yaml without requiring a fab repo\n",
+            "text": "Usage:\n  fab config upgrade [flags]\n\nExamples:\n  fab config upgrade\n  fab config upgrade --system\n  fab config upgrade --system --check\n  fab config upgrade --all --check\n\nFlags:\n      --all       Reconcile both project and system config (requires a fab repo)\n      --check     Report what an upgrade would change without writing; exit non-zero when the file has drifted\n      --project   Reconcile fab/project/config.yaml (the default; requires a fab repo)\n      --system    Reconcile ~/.config/fab-kit/config.yaml (moving a legacy ~/.fab-kit/config.yaml there first) without requiring a fab repo\n",
             "commands": []
           }
         ]
@@ -186,7 +178,7 @@
         "path": "fab dispatch",
         "short": "Process manager for CLI-dispatched pipeline stages (headless or tmux-pane worker)",
         "usage": "fab dispatch",
-        "text": "Usage:\n  fab dispatch [command]\n\nAvailable Commands:\n  clean       Remove dispatch state dirs — named change, all, or orphaned (--orphans)\n  deliver     Hand an opened pane worker its prompt, verifying every step\n  kill        Kill the dispatch — the process group (headless) or the tmux pane (pane dispatch); idempotent\n  logs        Print the dispatch log (combined stdout+stderr)\n  open        Spawn a pane-mode stage worker WITHOUT delivering its prompt (pane mode's entry)\n  ready       Probe whether an opened pane worker can accept typed input (ready / booting / parked)\n  reap        Reclaim a DONE pane worker's tmux pane; a reported no-op for every other dispatch\n  restart     Relaunch a non-running dispatch from its persisted prompt using start's dispatch.mode descent ladder\n  start       Launch a HEADLESS stage worker (pane mode's entry is `fab dispatch open`)\n  status      Report the dispatch state: running / done / failed / failed (no-result) / orphaned\n  wait        Block until the dispatch leaves `running`, then report its state\n\nUse \"fab dispatch [command] --help\" for more information about a command.\n",
+        "text": "Usage:\n  fab dispatch [command]\n\nAvailable Commands:\n  clean       Remove dispatch state dirs — named change, all, or orphaned (--orphans)\n  deliver     Hand an opened pane worker its prompt, verifying every step\n  kill        Kill the dispatch — the process group (headless) or the tmux pane (pane dispatch); idempotent\n  logs        Print the dispatch log (combined stdout+stderr)\n  open        Open or reuse a pane-mode stage worker without delivering its prompt\n  ready       Probe whether an opened pane worker can accept typed input (ready / booting / parked)\n  reap        Reclaim the tmux pane named by a done dispatch record\n  resolve     Resolve a stage (or gig role) to gig's agent answer and the dispatch rung (pure query)\n  restart     Relaunch a non-running dispatch from its persisted prompt using start's dispatch.mode descent ladder\n  start       Launch a HEADLESS stage worker (pane mode's entry is `fab dispatch open`)\n  status      Report the dispatch state: running / done / failed / failed (no-result) / orphaned\n  wait        Block until the dispatch leaves `running`, then report its state\n\nUse \"fab dispatch [command] --help\" for more information about a command.\n",
         "commands": [
           {
             "name": "clean",
@@ -223,9 +215,9 @@
           {
             "name": "open",
             "path": "fab dispatch open",
-            "short": "Spawn a pane-mode stage worker WITHOUT delivering its prompt (pane mode's entry)",
-            "usage": "fab dispatch open <change> <stage> [flags]",
-            "text": "Usage:\n  fab dispatch open <change> <stage> [flags]\n\nExamples:\n  # Open the worker, gate it, then deliver its prompt\n  fab dispatch open b91h apply < prompt.md\n  fab dispatch ready b91h apply\n  fab dispatch deliver b91h apply\n\n  # Target a specific tmux socket (works from outside tmux)\n  fab dispatch open b91h review --server work < prompt.md\n\nFlags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket\n",
+            "short": "Open or reuse a pane-mode stage worker without delivering its prompt",
+            "usage": "fab dispatch open <change> <stage> [--server <name> | --reuse-pane <from-stage>] [flags]",
+            "text": "Usage:\n  fab dispatch open <change> <stage> [--server <name> | --reuse-pane <from-stage>] [flags]\n\nExamples:\n  # Open the worker, gate it, then deliver its prompt\n  fab dispatch open b91h apply < prompt.md\n  fab dispatch ready b91h apply\n  fab dispatch deliver b91h apply\n\n  # Target a specific tmux socket (works from outside tmux)\n  fab dispatch open b91h review --server work < prompt.md\n\n  # Hand hydrate to the completed apply worker's pane\n  fab dispatch open b91h hydrate --reuse-pane apply < hydrate-prompt.md\n  fab dispatch deliver b91h hydrate\n\nFlags:\n      --reuse-pane from-stage   Reuse the live pane of a completed from-stage in this change\n  -L, --server string           Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket\n",
             "commands": []
           },
           {
@@ -239,9 +231,17 @@
           {
             "name": "reap",
             "path": "fab dispatch reap",
-            "short": "Reclaim a DONE pane worker's tmux pane; a reported no-op for every other dispatch",
+            "short": "Reclaim the tmux pane named by a done dispatch record",
             "usage": "fab dispatch reap <change> <stage>",
             "text": "Usage:\n  fab dispatch reap <change> <stage>\n",
+            "commands": []
+          },
+          {
+            "name": "resolve",
+            "path": "fab dispatch resolve",
+            "short": "Resolve a stage (or gig role) to gig's agent answer and the dispatch rung (pure query)",
+            "usage": "fab dispatch resolve <stage|role> [-o yaml] [flags]",
+            "text": "Usage:\n  fab dispatch resolve <stage|role> [-o yaml] [flags]\n\nExamples:\n  fab dispatch resolve apply -o yaml\n  fab dispatch resolve review --model opus\n  fab dispatch resolve session\n\nFlags:\n      --cli string      CLI override, forwarded to gig (re-derives model, effort and the rung from that CLI)\n      --effort string   effort override, forwarded to gig\n      --model string    model override, forwarded to gig (an explicitly empty value is forwarded too)\n  -o, --output string   print the resolution as a structured document; only \"yaml\" is accepted\n",
             "commands": []
           },
           {
@@ -249,7 +249,7 @@
             "path": "fab dispatch restart",
             "short": "Relaunch a non-running dispatch from its persisted prompt using start's dispatch.mode descent ladder",
             "usage": "fab dispatch restart <change> <stage> [flags]",
-            "text": "Usage:\n  fab dispatch restart <change> <stage> [flags]\n\nExamples:\n  # Recover an orphaned dispatch (mode re-resolves from config and environment)\n  fab dispatch restart b91h apply\n\n  # Force the relaunched worker headless even inside tmux\n  fab dispatch restart b91h apply --headless\n\n  # Relaunch into a watchable tmux pane\n  fab dispatch restart b91h review --pane\n\nFlags:\n      --headless                 Force a detached headless worker, overriding dispatch.mode for this launch\n      --pane                     Force an interactive tmux worker — a pane split into your own window, or a new window when you are not in one (requires a reachable tmux server)\n  -L, --server string            Target tmux socket label (passed as 'tmux -L <name>'); implies pane mode. Defaults to $TMUX / tmux default socket; ignored in headless mode\n      --timeout timeout <secs>   Enforce a POSIX timeout <secs> inside the launch wrapper (0 = none); implies --headless\n",
+            "text": "Usage:\n  fab dispatch restart <change> <stage> [flags]\n\nExamples:\n  # Recover an orphaned dispatch (mode re-resolves from config and environment)\n  fab dispatch restart b91h apply\n\n  # Force the relaunched worker headless even inside tmux\n  fab dispatch restart b91h apply --headless\n\n  # Relaunch into a watchable tmux pane\n  fab dispatch restart b91h review --pane\n\nFlags:\n      --headless        Force a detached headless worker, overriding dispatch.mode for this launch\n      --pane            Force an interactive tmux worker — a pane split into your own window, or a new window when you are not in one (requires a reachable tmux server)\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'); implies pane mode. Defaults to $TMUX / tmux default socket; ignored in headless mode\n      --timeout secs    Kill the headless worker after secs seconds (timeout -s HUP inside the launch wrapper; 0 = none); implies --headless\n",
             "commands": []
           },
           {
@@ -257,7 +257,7 @@
             "path": "fab dispatch start",
             "short": "Launch a HEADLESS stage worker (pane mode's entry is `fab dispatch open`)",
             "usage": "fab dispatch start <change> <stage> [flags]",
-            "text": "Usage:\n  fab dispatch start <change> <stage> [flags]\n\nExamples:\n  # Resolve automatically from dispatch.mode and provider capability\n  fab dispatch start b91h apply < prompt.md\n\n  # Force headless for an unattended run that happens to live inside a tmux tab\n  fab dispatch start b91h apply --headless < prompt.md\n\n  # Enforce a 30-minute POSIX timeout (implies headless)\n  fab dispatch start --timeout 1800 b91h apply < prompt.md\n\nFlags:\n      --headless                 Force a detached headless worker, overriding dispatch.mode for this launch\n      --timeout timeout <secs>   Enforce a POSIX timeout <secs> inside the launch wrapper (0 = none); implies --headless\n",
+            "text": "Usage:\n  fab dispatch start <change> <stage> [flags]\n\nExamples:\n  # Resolve automatically from dispatch.mode and CLI capability\n  fab dispatch start b91h apply < prompt.md\n\n  # Force headless for an unattended run that happens to live inside a tmux tab\n  fab dispatch start b91h apply --headless < prompt.md\n\n  # Enforce a 30-minute timeout (implies headless)\n  fab dispatch start --timeout 1800 b91h apply < prompt.md\n\nFlags:\n      --headless       Force a detached headless worker, overriding dispatch.mode for this launch\n      --timeout secs   Kill the headless worker after secs seconds (timeout -s HUP inside the launch wrapper; 0 = none); implies --headless\n",
             "commands": []
           },
           {
@@ -315,7 +315,7 @@
         "path": "fab log",
         "short": "Append-only JSON logging to .history.jsonl",
         "usage": "fab log",
-        "text": "Usage:\n  fab log [command]\n\nAvailable Commands:\n  command     Log a skill invocation\n  confidence  Log a confidence score change\n  review      Log a review outcome\n  transition  Log a stage transition\n\nUse \"fab log [command] --help\" for more information about a command.\n",
+        "text": "Usage:\n  fab log [command]\n\nAvailable Commands:\n  command     Log a skill invocation\n  confidence  Log a confidence score change\n  dispatch    Log a native worker run's start or end\n  review      Log a review outcome\n  transition  Log a stage transition\n\nUse \"fab log [command] --help\" for more information about a command.\n",
         "commands": [
           {
             "name": "command",
@@ -331,6 +331,14 @@
             "short": "Log a confidence score change",
             "usage": "fab log confidence <change> <score> <delta> <trigger>",
             "text": "Usage:\n  fab log confidence <change> <score> <delta> <trigger>\n",
+            "commands": []
+          },
+          {
+            "name": "dispatch",
+            "path": "fab log dispatch",
+            "short": "Log a native worker run's start or end",
+            "usage": "fab log dispatch <change> <stage> <start|end> [flags]",
+            "text": "Usage:\n  fab log dispatch <change> <stage> <start|end> [flags]\n\nExamples:\n  fab log dispatch b91h review start --kind fresh\n  fab log dispatch b91h review end --state done\n\nFlags:\n      --cli string      Resolved worker CLI for start\n      --effort string   Resolved worker effort for start\n      --kind string     Run kind for start (fresh or continuation) (default \"fresh\")\n      --model string    Resolved worker model for start\n      --rung string     Dispatch rung (native only) (default \"native\")\n      --state string    Native worker outcome (done or failed, required for end)\n",
             "commands": []
           },
           {
@@ -360,240 +368,11 @@
         "commands": []
       },
       {
-        "name": "operator",
-        "path": "fab operator",
-        "short": "Launch operator in a dedicated tmux tab (singleton)",
-        "usage": "fab operator [flags]",
-        "text": "Usage:\n  fab operator [flags]\n  fab operator [command]\n\nAvailable Commands:\n  autopilot   Manage the operator autopilot queue\n  branch-map  Manage the operator state file's branch_map\n  enroll      Create (or replace) a monitored entry and record its branch_map pair\n  note        Manage narrative-state notes in the operator state file\n  remove      Remove a monitored entry (its branch_map entry is retained)\n  state       Print the operator state file (creates the empty skeleton when missing)\n  tick-start  Increment tick_count and record last_tick_at in the server-keyed operator state file\n  time        Print current time and optionally next-tick time\n  update      Mutate per-tick observed fields of a monitored entry\n  watch       Manage watches in the operator state file\n\nFlags:\n      --workers string   set FAB_AGENT_WORKERS in the launched operator tab\n\nUse \"fab operator [command] --help\" for more information about a command.\n",
-        "commands": [
-          {
-            "name": "autopilot",
-            "path": "fab operator autopilot",
-            "short": "Manage the operator autopilot queue",
-            "usage": "fab operator autopilot",
-            "text": "Usage:\n  fab operator autopilot [command]\n\nAvailable Commands:\n  advance     Complete (or --skip) the current change and promote the next queue entry\n  pause       Pause the active autopilot queue\n  resume      Resume a paused autopilot queue\n  start       Start an autopilot queue (--queue id,id,...)\n  stop        Clear the autopilot block entirely\n\nUse \"fab operator autopilot [command] --help\" for more information about a command.\n",
-            "commands": [
-              {
-                "name": "advance",
-                "path": "fab operator autopilot advance",
-                "short": "Complete (or --skip) the current change and promote the next queue entry",
-                "usage": "fab operator autopilot advance [flags]",
-                "text": "Usage:\n  fab operator autopilot advance [flags]\n\nFlags:\n      --skip   drop the current change without recording it as completed\n",
-                "commands": []
-              },
-              {
-                "name": "pause",
-                "path": "fab operator autopilot pause",
-                "short": "Pause the active autopilot queue",
-                "usage": "fab operator autopilot pause",
-                "text": "Usage:\n  fab operator autopilot pause\n",
-                "commands": []
-              },
-              {
-                "name": "resume",
-                "path": "fab operator autopilot resume",
-                "short": "Resume a paused autopilot queue",
-                "usage": "fab operator autopilot resume",
-                "text": "Usage:\n  fab operator autopilot resume\n",
-                "commands": []
-              },
-              {
-                "name": "start",
-                "path": "fab operator autopilot start",
-                "short": "Start an autopilot queue (--queue id,id,...)",
-                "usage": "fab operator autopilot start [flags]",
-                "text": "Usage:\n  fab operator autopilot start [flags]\n\nFlags:\n      --mode string     merge mode: cherry-pick-ladder | merge-auto | stacked-prs (default: autopilot.merge_mode config, else cherry-pick-ladder) (default \"cherry-pick-ladder\")\n      --queue strings   comma-separated change IDs, in order (required)\n",
-                "commands": []
-              },
-              {
-                "name": "stop",
-                "path": "fab operator autopilot stop",
-                "short": "Clear the autopilot block entirely",
-                "usage": "fab operator autopilot stop",
-                "text": "Usage:\n  fab operator autopilot stop\n",
-                "commands": []
-              }
-            ]
-          },
-          {
-            "name": "branch-map",
-            "path": "fab operator branch-map",
-            "short": "Manage the operator state file's branch_map",
-            "usage": "fab operator branch-map",
-            "text": "Usage:\n  fab operator branch-map [command]\n\nAvailable Commands:\n  rm          Remove a branch_map entry (or all with --all)\n\nUse \"fab operator branch-map [command] --help\" for more information about a command.\n",
-            "commands": [
-              {
-                "name": "rm",
-                "path": "fab operator branch-map rm",
-                "short": "Remove a branch_map entry (or all with --all)",
-                "usage": "fab operator branch-map rm [<change-id>] [flags]",
-                "text": "Usage:\n  fab operator branch-map rm [<change-id>] [flags]\n\nFlags:\n      --all   clear the entire branch_map\n",
-                "commands": []
-              }
-            ]
-          },
-          {
-            "name": "enroll",
-            "path": "fab operator enroll",
-            "short": "Create (or replace) a monitored entry and record its branch_map pair",
-            "usage": "fab operator enroll <change-id> [flags]",
-            "text": "Usage:\n  fab operator enroll <change-id> [flags]\n\nFlags:\n      --agent string         last-known agent state (passed through verbatim)\n      --branch string        the change's branch name (required)\n      --depends-on strings   comma-separated change IDs this change depends on\n      --pane string          pane ID the agent runs in (required)\n      --repo string          absolute main-worktree root of the agent's repo (required)\n      --session string       tmux session the agent's window lives in (required)\n      --spawned-by string    watch name if spawned by a watch\n      --stage string         current pipeline stage\n      --stop-stage string    stage to park at (default: full pipeline)\n",
-            "commands": []
-          },
-          {
-            "name": "note",
-            "path": "fab operator note",
-            "short": "Manage narrative-state notes in the operator state file",
-            "usage": "fab operator note",
-            "text": "Usage:\n  fab operator note [command]\n\nAvailable Commands:\n  add         Create a note (binary-assigned n<N> id from the persisted notes_seq)\n  list        List notes (open by default; --all includes resolved)\n  resolve     Mark a note resolved (idempotent; prunes resolved notes past the 50-cap, oldest-first)\n  update      Replace a note's text in place (refreshes updated_at)\n\nUse \"fab operator note [command] --help\" for more information about a command.\n",
-            "commands": [
-              {
-                "name": "add",
-                "path": "fab operator note add",
-                "short": "Create a note (binary-assigned n<N> id from the persisted notes_seq)",
-                "usage": "fab operator note add <text> [flags]",
-                "text": "Usage:\n  fab operator note add <text> [flags]\n\nFlags:\n      --kind string       note kind: dependency_wait|phase_plan|coordination|correction (required)\n      --ref stringArray   reference (change id / repo); repeatable\n",
-                "commands": []
-              },
-              {
-                "name": "list",
-                "path": "fab operator note list",
-                "short": "List notes (open by default; --all includes resolved)",
-                "usage": "fab operator note list [flags]",
-                "text": "Usage:\n  fab operator note list [flags]\n\nFlags:\n      --all    include resolved notes\n      --json   emit the notes as JSON\n      --open   list open notes only (the default)\n",
-                "commands": []
-              },
-              {
-                "name": "resolve",
-                "path": "fab operator note resolve",
-                "short": "Mark a note resolved (idempotent; prunes resolved notes past the 50-cap, oldest-first)",
-                "usage": "fab operator note resolve <id>",
-                "text": "Usage:\n  fab operator note resolve <id>\n",
-                "commands": []
-              },
-              {
-                "name": "update",
-                "path": "fab operator note update",
-                "short": "Replace a note's text in place (refreshes updated_at)",
-                "usage": "fab operator note update <id> <text>",
-                "text": "Usage:\n  fab operator note update <id> <text>\n",
-                "commands": []
-              }
-            ]
-          },
-          {
-            "name": "remove",
-            "path": "fab operator remove",
-            "short": "Remove a monitored entry (its branch_map entry is retained)",
-            "usage": "fab operator remove <change-id>",
-            "text": "Usage:\n  fab operator remove <change-id>\n",
-            "commands": []
-          },
-          {
-            "name": "state",
-            "path": "fab operator state",
-            "short": "Print the operator state file (creates the empty skeleton when missing)",
-            "usage": "fab operator state [flags]",
-            "text": "Usage:\n  fab operator state [flags]\n\nFlags:\n      --all    include resolved notes in the notes list (excluded by default)\n      --json   print the state as JSON instead of YAML\n",
-            "commands": []
-          },
-          {
-            "name": "tick-start",
-            "path": "fab operator tick-start",
-            "short": "Increment tick_count and record last_tick_at in the server-keyed operator state file",
-            "usage": "fab operator tick-start [flags]",
-            "text": "Usage:\n  fab operator tick-start [flags]\n\nFlags:\n      --diff    also diff a pane snapshot against the monitored baseline: emit deltas/candidates/fleet blocks and update the baseline in the same write\n      --quiet   with --diff: on a no-delta tick that is not every 10th, replace the fleet: block with a fleet_summary: count block\n",
-            "commands": []
-          },
-          {
-            "name": "time",
-            "path": "fab operator time",
-            "short": "Print current time and optionally next-tick time",
-            "usage": "fab operator time [flags]",
-            "text": "Usage:\n  fab operator time [flags]\n\nFlags:\n      --interval string   Duration until next tick (e.g. 3m). If given, outputs next: HH:MM\n",
-            "commands": []
-          },
-          {
-            "name": "update",
-            "path": "fab operator update",
-            "short": "Mutate per-tick observed fields of a monitored entry",
-            "usage": "fab operator update <change-id> [flags]",
-            "text": "Usage:\n  fab operator update <change-id> [flags]\n\nFlags:\n      --agent string        last-known agent state (passed through verbatim)\n      --stage string        current pipeline stage\n      --stop-stage string   stage to park at (empty string clears)\n",
-            "commands": []
-          },
-          {
-            "name": "watch",
-            "path": "fab operator watch",
-            "short": "Manage watches in the operator state file",
-            "usage": "fab operator watch",
-            "text": "Usage:\n  fab operator watch [command]\n\nAvailable Commands:\n  add         Create a watch (enabled, empty known/completed, null bookkeeping)\n  checked     Record a watch check: last_checked = now; set --error or clear it when absent\n  complete    Move an item from a watch's known list to completed\n  rm          Delete a watch\n  seen        Append an item to a watch's known list (idempotent; 200-cap, oldest pruned first)\n  toggle      Flip (or force with --on/--off) a watch's enabled flag\n  update      Mutate a watch's target-repo, stop-stage, instructions, or query\n\nUse \"fab operator watch [command] --help\" for more information about a command.\n",
-            "commands": [
-              {
-                "name": "add",
-                "path": "fab operator watch add",
-                "short": "Create a watch (enabled, empty known/completed, null bookkeeping)",
-                "usage": "fab operator watch add <name> [flags]",
-                "text": "Usage:\n  fab operator watch add <name> [flags]\n\nFlags:\n      --instructions string   free-form spawn instructions\n      --query string          query as a JSON object string (stored as the YAML query map)\n      --source string         watch source: linear|slack (required)\n      --stop-stage string     stage a spawned change parks at\n      --target-repo string    absolute path of the repo spawned changes land in (required)\n",
-                "commands": []
-              },
-              {
-                "name": "checked",
-                "path": "fab operator watch checked",
-                "short": "Record a watch check: last_checked = now; set --error or clear it when absent",
-                "usage": "fab operator watch checked <name> [flags]",
-                "text": "Usage:\n  fab operator watch checked <name> [flags]\n\nFlags:\n      --error string   error message from the check (absent clears last_error)\n",
-                "commands": []
-              },
-              {
-                "name": "complete",
-                "path": "fab operator watch complete",
-                "short": "Move an item from a watch's known list to completed",
-                "usage": "fab operator watch complete <name> <item-id>",
-                "text": "Usage:\n  fab operator watch complete <name> <item-id>\n",
-                "commands": []
-              },
-              {
-                "name": "rm",
-                "path": "fab operator watch rm",
-                "short": "Delete a watch",
-                "usage": "fab operator watch rm <name>",
-                "text": "Usage:\n  fab operator watch rm <name>\n",
-                "commands": []
-              },
-              {
-                "name": "seen",
-                "path": "fab operator watch seen",
-                "short": "Append an item to a watch's known list (idempotent; 200-cap, oldest pruned first)",
-                "usage": "fab operator watch seen <name> <item-id>",
-                "text": "Usage:\n  fab operator watch seen <name> <item-id>\n",
-                "commands": []
-              },
-              {
-                "name": "toggle",
-                "path": "fab operator watch toggle",
-                "short": "Flip (or force with --on/--off) a watch's enabled flag",
-                "usage": "fab operator watch toggle <name> [flags]",
-                "text": "Usage:\n  fab operator watch toggle <name> [flags]\n\nFlags:\n      --off   force enabled: false\n      --on    force enabled: true\n",
-                "commands": []
-              },
-              {
-                "name": "update",
-                "path": "fab operator watch update",
-                "short": "Mutate a watch's target-repo, stop-stage, instructions, or query",
-                "usage": "fab operator watch update <name> [flags]",
-                "text": "Usage:\n  fab operator watch update <name> [flags]\n\nFlags:\n      --instructions string   free-form spawn instructions (replaces the stored text)\n      --query string          query as a JSON object string (replaces the stored query)\n      --stop-stage string     stage a spawned change parks at (empty string clears)\n      --target-repo string    absolute path of the repo spawned changes land in\n",
-                "commands": []
-              }
-            ]
-          }
-        ]
-      },
-      {
         "name": "pane",
         "path": "fab pane",
         "short": "Tmux pane operations",
         "usage": "fab pane",
-        "text": "Usage:\n  fab pane [command]\n\nAvailable Commands:\n  capture     Capture terminal content from a tmux pane with fab context enrichment\n  deliver     Type a prompt into a tmux pane, verifying every step\n  kill        Kill a tmux pane\n  map         Show tmux pane-to-worktree mapping with fab pipeline state\n  open        Spawn a provider's interactive command in a tmux pane (no dispatch record)\n  process     Detect the process tree running in a tmux pane\n  questions   Sweep candidate panes for pending questions/prompts\n  ready       Probe whether a tmux pane can accept typed input (ready / booting / parked)\n  window-name Window-name prefix operations\n\nFlags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n\nUse \"fab pane [command] --help\" for more information about a command.\n",
+        "text": "Usage:\n  fab pane [command]\n\nAvailable Commands:\n  capture     Capture terminal content from a tmux pane with fab context enrichment\n  deliver     Type a prompt into a tmux pane, verifying every step\n  kill        Kill a tmux pane\n  map         Show tmux pane-to-worktree mapping with fab pipeline state\n  open        Spawn a CLI's interactive command in a tmux pane (no dispatch record)\n  process     Detect the process tree running in a tmux pane\n  ready       Probe whether a tmux pane can accept typed input (ready / booting / parked)\n\nFlags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n\nUse \"fab pane [command] --help\" for more information about a command.\n",
         "commands": [
           {
             "name": "capture",
@@ -630,9 +409,9 @@
           {
             "name": "open",
             "path": "fab pane open",
-            "short": "Spawn a provider's interactive command in a tmux pane (no dispatch record)",
-            "usage": "fab pane open --provider <name> [flags]",
-            "text": "Usage:\n  fab pane open --provider <name> [flags]\n\nExamples:\n  fab pane open --provider kimi\n  fab pane open --provider claude --role fast -c /path/to/repo\n  fab pane open --provider kimi --server work --json\n\nFlags:\n  -c, --cwd string        working directory for the new pane (default: current directory)\n      --json              Emit structured JSON output\n      --provider string   provider whose interactive_command is spawned (required)\n      --role string       role whose {model}/{effort} fills apply (default \"default\")\n\nGlobal Flags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n",
+            "short": "Spawn a CLI's interactive command in a tmux pane (no dispatch record)",
+            "usage": "fab pane open --cli <name> [flags]",
+            "text": "Usage:\n  fab pane open --cli <name> [flags]\n\nExamples:\n  fab pane open --cli kimi\n  fab pane open --cli claude --role fast -c /path/to/repo\n  fab pane open --cli kimi --server work --json\n\nFlags:\n      --cli string    CLI whose gig start command is spawned (required)\n  -c, --cwd string    working directory for the new pane (default: current directory)\n      --json          Emit structured JSON output\n      --role string   role whose model/effort gig fills in (a pipeline stage or one of gig's roles: session, worker, review, fast) (default \"session\")\n\nGlobal Flags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n",
             "commands": []
           },
           {
@@ -644,45 +423,12 @@
             "commands": []
           },
           {
-            "name": "questions",
-            "path": "fab pane questions",
-            "short": "Sweep candidate panes for pending questions/prompts",
-            "usage": "fab pane questions [flags]",
-            "text": "Usage:\n  fab pane questions [flags]\n\nFlags:\n      --all-sessions    Sweep candidate panes across all tmux sessions\n      --json            Output as JSON\n      --panes strings   Explicit pane IDs to sweep (repeatable or comma-separated)\n\nGlobal Flags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n",
-            "commands": []
-          },
-          {
             "name": "ready",
             "path": "fab pane ready",
             "short": "Probe whether a tmux pane can accept typed input (ready / booting / parked)",
             "usage": "fab pane ready <pane> [flags]",
             "text": "Usage:\n  fab pane ready <pane> [flags]\n\nExamples:\n  fab pane ready %12\n  fab pane ready %3 --server work --json\n\nFlags:\n      --json   Emit structured JSON output\n\nGlobal Flags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n",
             "commands": []
-          },
-          {
-            "name": "window-name",
-            "path": "fab pane window-name",
-            "short": "Window-name prefix operations",
-            "usage": "fab pane window-name",
-            "text": "Usage:\n  fab pane window-name [command]\n\nAvailable Commands:\n  ensure-prefix  Idempotently prepend <char> to the tmux window name\n  replace-prefix Atomically replace a literal prefix <from> with <to> on the tmux window name\n\nGlobal Flags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n\nUse \"fab pane window-name [command] --help\" for more information about a command.\n",
-            "commands": [
-              {
-                "name": "ensure-prefix",
-                "path": "fab pane window-name ensure-prefix",
-                "short": "Idempotently prepend <char> to the tmux window name",
-                "usage": "fab pane window-name ensure-prefix <pane> <char> [flags]",
-                "text": "Usage:\n  fab pane window-name ensure-prefix <pane> <char> [flags]\n\nFlags:\n      --json   Emit structured JSON output\n\nGlobal Flags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n",
-                "commands": []
-              },
-              {
-                "name": "replace-prefix",
-                "path": "fab pane window-name replace-prefix",
-                "short": "Atomically replace a literal prefix <from> with <to> on the tmux window name",
-                "usage": "fab pane window-name replace-prefix <pane> <from> <to> [flags]",
-                "text": "Usage:\n  fab pane window-name replace-prefix <pane> <from> <to> [flags]\n\nFlags:\n      --json   Emit structured JSON output\n\nGlobal Flags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n",
-                "commands": []
-              }
-            ]
           }
         ]
       },
@@ -692,6 +438,14 @@
         "short": "Render the `## Meta` block of a fab-generated PR as final markdown",
         "usage": "fab pr-meta <change> [flags]",
         "text": "Usage:\n  fab pr-meta <change> [flags]\n\nFlags:\n      --issues string   Space-joined issue IDs (e.g. \"DEV-1 DEV-2\") — optional\n      --type string     Resolved PR type (feat|fix|refactor|docs|test|ci|chore) — required\n",
+        "commands": []
+      },
+      {
+        "name": "pr-sync",
+        "path": "fab pr-sync",
+        "short": "Refresh the marker-delimited `## Meta` block of the branch's open PR",
+        "usage": "fab pr-sync <change> [flags]",
+        "text": "Usage:\n  fab pr-sync <change> [flags]\n\nFlags:\n      --issues string   Space-joined issue IDs (e.g. \"DEV-1 DEV-2\") — optional\n      --type string     Resolved PR type (feat|fix|refactor|docs|test|ci|chore) — required\n",
         "commands": []
       },
       {
@@ -705,17 +459,9 @@
       {
         "name": "resolve",
         "path": "fab resolve",
-        "short": "Resolve a change reference to a canonical output",
-        "usage": "fab resolve [change] [flags]",
-        "text": "Usage:\n  fab resolve [change] [flags]\n\nExamples:\n  # 4-char ID of the active change (default output)\n  fab resolve\n\n  # Full folder name for a change reference\n  fab resolve --folder b91h\n\n  # Path to the change's .status.yaml\n  fab resolve --status b91h\n\n  # tmux pane ID, targeting a specific tmux socket\n  fab resolve --pane -L work b91h\n\n  # probe form: absence is data — prints \"(none)\", exit 0\n  fab resolve --folder --or-none\n\nFlags:\n      --dir             Output directory path\n      --folder          Output full folder name\n      --id              Output 4-char change ID (default)\n      --or-none         Print \"(none)\" and exit 0 when no change resolves (not-found always; ambiguous only without <change>); real errors still fail\n      --pane            Output tmux pane ID\n  -L, --server string   Target tmux socket label for --pane (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n      --status          Output .status.yaml path\n",
-        "commands": []
-      },
-      {
-        "name": "resolve-agent",
-        "path": "fab resolve-agent",
-        "short": "Resolve a pipeline stage (or agent role) to its {provider, model, effort} agent profile",
-        "usage": "fab resolve-agent <stage|role> [flags]",
-        "text": "Usage:\n  fab resolve-agent <stage|role> [flags]\n\nFlags:\n      --alias             emit the Claude-Code short model alias (opus/sonnet/haiku/fable) on the model= line instead of the full ID (Agent-tool adapter)\n      --effort string     override the resolved effort (valid without --provider — a within-role override)\n      --model string      override the resolved model (valid without --provider — a within-role override)\n      --provider string   override the resolved provider (re-derives dispatch= from that provider; unoverridden model/effort refill from its per-role fills, then empty)\n",
+        "short": "Resolve a change reference or query a branch name",
+        "usage": "fab resolve [<change>] [flags]",
+        "text": "Usage:\n  fab resolve [<change>] [flags]\n\nExamples:\n  # 4-char ID of the active change (default output)\n  fab resolve\n\n  # Full folder name for a change reference\n  fab resolve --folder b91h\n\n  # Path to the change's .status.yaml\n  fab resolve --status b91h\n\n  # tmux pane ID, targeting a specific tmux socket\n  fab resolve --pane -L work b91h\n\n  # Base branch of a change, as a plain branch name\n  fab resolve --base-branch b91h\n\n  # Default branch of the current Git worktree\n  fab resolve --default-branch\n\n  # probe form: absence is data — prints \"(none)\", exit 0\n  fab resolve --folder --or-none\n\nFlags:\n      --base-branch      Output the change's base branch name\n      --default-branch   Output the current Git worktree's default branch name (takes no change argument)\n      --dir              Output directory path\n      --folder           Output full folder name\n      --id               Output 4-char change ID (default)\n      --or-none          Print \"(none)\" and exit 0 when no change resolves (not-found always; ambiguous only without <change>); real errors still fail\n      --pane             Output tmux pane ID\n  -L, --server string    Target tmux socket label for --pane (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n      --status           Output .status.yaml path\n",
         "commands": []
       },
       {
@@ -731,12 +477,12 @@
         "path": "fab setup",
         "short": "Set up and diagnose the fab environment",
         "usage": "fab setup [flags]",
-        "text": "Usage:\n  fab setup [flags]\n  fab setup [command]\n\nAvailable Commands:\n  check       Read-only environment doctor — probe providers, config viability, and version skew\n\nFlags:\n      --defaults   Accept every question's default (the current effective value) non-interactively\n      --project    Write to fab/project/config.yaml instead of the system tier (~/.fab-kit/config.yaml)\n\nUse \"fab setup [command] --help\" for more information about a command.\n",
+        "text": "Usage:\n  fab setup [flags]\n  fab setup [command]\n\nAvailable Commands:\n  check       Read-only environment doctor — probe CLIs, config viability, and version skew\n\nFlags:\n      --defaults   Accept every question's default (the current effective value) non-interactively\n      --project    Write to fab/project/config.yaml instead of the system tier (~/.config/fab-kit/config.yaml)\n\nUse \"fab setup [command] --help\" for more information about a command.\n",
         "commands": [
           {
             "name": "check",
             "path": "fab setup check",
-            "short": "Read-only environment doctor — probe providers, config viability, and version skew",
+            "short": "Read-only environment doctor — probe CLIs, config viability, and version skew",
             "usage": "fab setup check",
             "text": "Usage:\n  fab setup check\n\nExamples:\n  fab setup check\n  fab setup check || echo 'real problems found'  # CI gate: exit 1 only on failures\n",
             "commands": []
@@ -764,7 +510,7 @@
         "path": "fab status",
         "short": "Manage workflow stages, states, and .status.yaml",
         "usage": "fab status",
-        "text": "Usage:\n  fab status [command]\n\nAvailable Commands:\n  add-issue            Append issue ID (idempotent)\n  add-pr               Append PR URL (idempotent)\n  advance              active → ready\n  all-stages           List all stage IDs in order\n  confidence           Extract confidence fields\n  current-stage        Detect active stage\n  display-stage        Display stage as stage:state\n  fail                 active → failed (review/review-pr only)\n  finish               {active,ready} → done (+auto-activate next)\n  get-issues           List issue IDs\n  get-prs              List PR URLs\n  get-summary          Print the per-change log summary\n  plan                 Extract plan fields\n  progress-line        Single-line visual progress\n  progress-map         Extract stage:state pairs\n  refresh              Recompute change_type/confidence (intake.md) + plan counts (plan.md) from artifacts\n  reset                {done,ready,skipped} → active (+cascade)\n  set-acceptance       Update plan field\n  set-change-type      Set change_type\n  set-confidence       Replace confidence block\n  set-confidence-fuzzy Replace confidence block with dimensions\n  set-summary          Set the per-change log summary\n  skip                 {pending,active} → skipped (+cascade)\n  start                {pending,failed} → active\n  validate-status-file Validate .status.yaml against schema\n\nUse \"fab status [command] --help\" for more information about a command.\n",
+        "text": "Usage:\n  fab status [command]\n\nAvailable Commands:\n  add-issue            Append issue ID (idempotent)\n  add-pr               Append PR URL (idempotent)\n  advance              active → ready\n  all-stages           List all stage IDs in order\n  confidence           Extract confidence fields\n  current-stage        Detect active stage\n  display-stage        Display stage as stage:state\n  fail                 active → failed (review/review-pr only)\n  finish               {active,ready} → done (+auto-activate next)\n  get-base-branch      Print the per-change base branch\n  get-issues           List issue IDs\n  get-prs              List PR URLs\n  get-summary          Print the per-change log summary\n  plan                 Extract plan fields\n  progress-line        Single-line visual progress\n  progress-map         Extract stage:state pairs\n  refresh              Recompute change_type/confidence (intake.md) + plan counts (plan.md) from artifacts\n  reset                {done,ready,skipped} → active (+cascade)\n  set-acceptance       Update plan field\n  set-base-branch      Set the per-change base branch\n  set-change-type      Set change_type\n  set-confidence       Replace confidence block\n  set-confidence-fuzzy Replace confidence block with dimensions\n  set-summary          Set the per-change log summary\n  skip                 {pending,active} → skipped (+cascade)\n  start                {pending,failed} → active\n  validate-status-file Validate .status.yaml against schema\n\nUse \"fab status [command] --help\" for more information about a command.\n",
         "commands": [
           {
             "name": "add-issue",
@@ -839,6 +585,14 @@
             "commands": []
           },
           {
+            "name": "get-base-branch",
+            "path": "fab status get-base-branch",
+            "short": "Print the per-change base branch",
+            "usage": "fab status get-base-branch <change> [flags]",
+            "text": "Usage:\n  fab status get-base-branch <change> [flags]\n\nFlags:\n      --json   Output as JSON\n",
+            "commands": []
+          },
+          {
             "name": "get-issues",
             "path": "fab status get-issues",
             "short": "List issue IDs",
@@ -908,6 +662,14 @@
             "short": "Update plan field",
             "usage": "fab status set-acceptance <change> <field> <value>",
             "text": "Usage:\n  fab status set-acceptance <change> <field> <value>\n",
+            "commands": []
+          },
+          {
+            "name": "set-base-branch",
+            "path": "fab status set-base-branch",
+            "short": "Set the per-change base branch",
+            "usage": "fab status set-base-branch <change> <branch>",
+            "text": "Usage:\n  fab status set-base-branch <change> <branch>\n",
             "commands": []
           },
           {
