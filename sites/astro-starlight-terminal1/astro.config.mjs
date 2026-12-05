@@ -2,15 +2,71 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import mdx from '@astrojs/mdx';
-import { toolSidebarItems } from './src/lib/docs-site-sidebar.mjs';
+import { toolSidebarItems, toolSidebarSection } from './src/lib/docs-site-sidebar.mjs';
 import { siteRedirects } from './src/lib/site-redirects.mjs';
 import { TOOL_ROSTER } from './src/lib/tool-roster.mjs';
+import { SITE_SECTIONS } from './src/lib/sidebar-map.mjs';
 
 // The single site-authored roster (slug/label/mount/repo/formula/binary —
 // change it5d) lives in src/lib/tool-roster.mjs and is imported directly here:
 // astro.config.mjs is evaluated at config-load time, which loads .mjs cleanly.
 // No config-eval copy — the copy is exactly the drift the roster removes.
 const COMPANIONS = TOOL_ROSTER.filter((t) => t.slug !== 'hexokit');
+
+/** Sidebar items per site section (SITE_SECTIONS label → items); see the
+ *  `sidebar:` config below. */
+const SECTION_ITEMS = {
+  // HexoKit's own pages, grouped by reader intent (Get started · Guides ·
+  // Concepts · For agents · Reference) by the site-authored map in
+  // src/lib/sidebar-map.mjs — the hand-authored Overview/Readme/Commands
+  // plus the pulled docs/site tree (content/hexokit/site/**). A pulled page
+  // the map does not know lands under "More" with a build ::warning::.
+  Docs: toolSidebarItems('hexokit'),
+  Toolkit: [
+    {
+      label: 'Start here',
+      items: [
+        { label: 'Overview', slug: 'toolkit' },
+        { label: 'Install everything', slug: 'toolkit/install' },
+        { label: 'Philosophy', slug: 'toolkit/philosophy' },
+      ],
+    },
+    {
+      label: 'Workflows',
+      items: [
+        { label: 'Daily flow', slug: 'toolkit/daily-flow' },
+        { label: 'Start a new change', slug: 'toolkit/new-change' },
+      ],
+    },
+    {
+      label: 'Tools',
+      items: [
+        // The product's pages are the Docs section; this entry crosses over.
+        { label: 'HexoKit', link: '/docs/' },
+        ...COMPANIONS.map((t) => ({
+          label: t.label,
+          collapsed: true,
+          // Fixed order for every companion (Overview · Install · Workflows ·
+          // tool-specific pages · Agent skill · Commands · README), from the
+          // site-authored map in src/lib/sidebar-map.mjs.
+          items: toolSidebarItems(t.slug),
+        })),
+      ],
+    },
+    {
+      label: 'Reference',
+      items: [{ label: 'Command index', slug: 'reference/command-index' }],
+    },
+    {
+      // The toolkit standards are pulled from shll's docs/site tree (URLs
+      // stay /shll/standards/*) but apply to every tool, so they are listed
+      // here rather than inside shll's group.
+      label: 'For tool authors',
+      collapsed: true,
+      items: toolSidebarSection('shll', 'standards'),
+    },
+  ],
+};
 
 export default defineConfig({
   site: 'https://hexokit.com',
@@ -94,7 +150,7 @@ export default defineConfig({
         // this override renders the literal <script> instead — see Head.astro.
         Head: './src/components/Head.astro',
         // Override the SocialIcons slot with the header nav (Docs · Toolkit ·
-        // Desktop · GitHub) — Starlight has no nav-links config, and the slot is
+        // Install · GitHub) — Starlight has no nav-links config, and the slot is
         // its documented header-links seam (no Header.astro fork). The `social:`
         // array is deliberately absent — the override replaces it; Discord moved
         // to the footer row. See src/components/HeaderNav.astro.
@@ -105,46 +161,23 @@ export default defineConfig({
         // the seam for the terminal prompt's `theme` command and Starlight's
         // ThemeProvider sync — see src/components/ThemeSelect.astro.
         ThemeSelect: './src/components/ThemeSelect.astro',
+        // Override the sidebar to add a Docs | Toolkit section switcher on narrow
+        // viewports (where the header nav is hidden); renders Starlight's
+        // <Default /> sidebar below it — see src/components/Sidebar.astro.
+        Sidebar: './src/components/Sidebar.astro',
       },
-      sidebar: [
-        {
-          label: 'Docs',
-          // HexoKit's own pages, grouped by reader intent (Get started · Guides ·
-          // Concepts · For agents · Reference) by the site-authored map in
-          // src/lib/sidebar-map.mjs — the hand-authored Overview/Readme/Commands
-          // plus the pulled docs/site tree (content/hexokit/site/**). A pulled page
-          // the map does not know lands under "More" with a build ::warning::.
-          items: toolSidebarItems('hexokit'),
-        },
-        {
-          label: 'Toolkit',
-          items: [
-            { label: 'Overview', slug: 'toolkit' },
-            { label: 'Install', slug: 'toolkit/install' },
-            { label: 'Philosophy', slug: 'toolkit/philosophy' },
-            { label: 'Daily flow', slug: 'toolkit/daily-flow' },
-            { label: 'Start a new change', slug: 'toolkit/new-change' },
-            { label: 'Desktop app', slug: 'desktop' },
-          ],
-        },
-        {
-          label: 'Tools',
-          items: COMPANIONS.map((t) => ({
-            label: t.label,
-            collapsed: true,
-            // Fixed order for every companion (Overview · Install · Workflows ·
-            // tool-specific pages · Agent skill · Commands · README), from the
-            // site-authored map in src/lib/sidebar-map.mjs.
-            items: toolSidebarItems(t.slug),
-          })),
-        },
-        {
-          label: 'Reference',
-          items: [
-            { label: 'Command index', slug: 'reference/command-index' },
-          ],
-        },
-      ],
+      // Section-scoped sidebar (change lrsq): each page shows only the top-level
+      // group of its own site section (Docs or Toolkit — SITE_SECTIONS in
+      // src/lib/sidebar-map.mjs, whose labels must match the two groups below),
+      // with prev/next re-derived inside that section — see src/routeData.ts.
+      routeMiddleware: './src/routeData.ts',
+      // One top-level group per site section, built from SITE_SECTIONS so the
+      // group labels the route middleware scopes by (src/routeData.ts) cannot
+      // drift from the config (change lrsq).
+      sidebar: SITE_SECTIONS.map((section) => ({
+        label: section.label,
+        items: SECTION_ITEMS[section.label],
+      })),
     }),
     mdx(),
   ],

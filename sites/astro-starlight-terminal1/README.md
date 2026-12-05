@@ -42,12 +42,16 @@ src/
 │   ├── tools/<tool>/    # per-tool: overview, install, commands, workflows
 │   └── desktop.md       # the macOS app page
 ├── content.config.ts    # Starlight docs loader + schema
+├── routeData.ts         # route middleware: one sidebar per site section
 ├── components/
-│   ├── HeaderNav.astro      # header nav (SocialIcons slot override)
+│   ├── HeaderNav.astro      # header nav: Docs · Toolkit · Install · GitHub (SocialIcons slot)
+│   ├── Sidebar.astro        # Sidebar override: phone-only Docs | Toolkit switcher
 │   ├── ToolkitHexagon.astro # landing: brand mark + six edge links
 │   └── Diagram.astro        # theme-aware SVG <img> swap
 ├── lib/
 │   ├── tool-roster.mjs  # the single tool roster (slug/mount/repo/formula)
+│   ├── sidebar-map.mjs  # sidebar placement per tool + the two site sections
+│   ├── scope-sidebar.ts # narrow the sidebar to one section; prev/next inside it
 │   └── landing-data.ts  # the landing page's copy, links and assets
 ├── assets/
 │   └── logo.svg         # site logo (HexoKit hexagon)
