@@ -24,17 +24,17 @@ const { TOOLS, stripToolPrefix, renderCommandTree, flattenMdx, absolutize } = aw
   '../src/lib/llms.ts'
 );
 
-test('TOOLS lists the canonical seven tools', () => {
+test('TOOLS lists the canonical eight tools', () => {
   assert.deepEqual(
     [...TOOLS].sort(),
-    ['fab-kit', 'hexokit', 'hop', 'idea', 'shll', 'tu', 'wt'],
+    ['fab-kit', 'gig', 'hexokit', 'hop', 'idea', 'shll', 'tu', 'wt'],
   );
 });
 
 test('TOOLS follows the roster display order (product first)', () => {
   assert.deepEqual(
     [...TOOLS],
-    ['hexokit', 'fab-kit', 'wt', 'idea', 'tu', 'hop', 'shll'],
+    ['hexokit', 'fab-kit', 'wt', 'idea', 'tu', 'hop', 'gig', 'shll'],
   );
 });
 

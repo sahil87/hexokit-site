@@ -1,11 +1,11 @@
 ---
 title: The toolkit
-description: HexoKit and the six tools around it — what the toolkit is, who it's for, and how the pieces fit together.
+description: HexoKit and the tools around it — what the toolkit is, who it's for, and how the pieces fit together.
 ---
 
 import ToolsIndex from '../../../components/ToolsIndex.astro';
 
-The **HexoKit toolkit** is HexoKit plus the six small CLIs around it — independent, brew-installable tools that each do one job well and compose into a single workflow. Together they run the whole loop: from capturing an idea to a merged pull request, with the AI doing the typing and a plan in place before it starts. It's built for developers running multiple coding agents in parallel who want a plan and a paper trail, not a black box — every backlog, plan, and cost report is a plain file you can `cat`, `grep`, and `git diff`.
+The **HexoKit toolkit** is HexoKit plus the small CLIs around it — independent, brew-installable tools that each do one job well and compose into a single workflow. Together they run the whole loop: from capturing an idea to a merged pull request, with the AI doing the typing and a plan in place before it starts. It's built for developers running multiple coding agents in parallel who want a plan and a paper trail, not a black box — every backlog, plan, and cost report is a plain file you can `cat`, `grep`, and `git diff`.
 
 ## The shape
 
@@ -20,13 +20,14 @@ idea  →  fab-kit  →  wt        →  HexoKit
 
 The chain runs **[idea](/idea/)** → **[fab-kit](/fab-kit/)** → **[wt](/wt/)** → **[HexoKit](/docs/)**: a backlog item becomes a planned change, the change runs in its own worktree, and the dashboard watches every agent.
 
-## The six companions
+## The companions
 
 - **[fab-kit](/fab-kit/)** — the planning harness: a constitution and a plan before any agent writes code.
 - **[wt](/wt/)** — disposable git worktrees so each change works in isolation.
 - **[idea](/idea/)** — capture ideas and feed a backlog without breaking flow.
 - **[tu](/tu/)** — track what your AI coding sessions cost.
 - **[hop](/hop/)** — a personal directory of your git repos; jump anywhere, batch-update from anywhere.
+- **[gig](/gig/)** — pick which agent CLI, model and effort plays each role, and start it the same way everywhere.
 - **[shll](/shll/)** — the bootstrap that installs and updates the whole set.
 
 And **[Desktop](/desktop/)** — the native macOS shell around the HexoKit dashboard, for when the browser tab isn't enough.

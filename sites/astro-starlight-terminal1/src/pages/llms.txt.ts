@@ -43,8 +43,9 @@ interface LinkItem {
 
 const SUMMARY =
   'HexoKit is a remote console for your tmux — every session and pane as a live ' +
-  'terminal, in the browser and on your phone. The HexoKit toolkit adds six ' +
-  'companion CLIs for planning, worktrees, backlog, cost, and repo navigation.';
+  'terminal, in the browser and on your phone. The HexoKit toolkit adds ' +
+  'companion CLIs for planning, agent roles, worktrees, backlog, cost, and repo ' +
+  'navigation.';
 
 export const GET: APIRoute = async ({ site }) => {
   // `site` is guaranteed present — astro.config.mjs sets `site: 'https://hexokit.com'`.
@@ -90,7 +91,7 @@ export const GET: APIRoute = async ({ site }) => {
 
   // ── Toolkit section (the family pages + one bullet per companion) ────────
   const toolkitSection: LinkItem[] = [
-    { label: 'Overview', pathname: '/toolkit/', desc: 'HexoKit and the six tools around it' },
+    { label: 'Overview', pathname: '/toolkit/', desc: 'HexoKit and the tools around it' },
     { label: 'Install', pathname: '/toolkit/install/', desc: 'install the whole toolkit with one brew tap' },
     { label: 'Philosophy', pathname: '/toolkit/philosophy/', desc: 'the design principles behind the toolkit' },
     { label: 'Daily flow', pathname: '/toolkit/daily-flow/', desc: 'a typical day with the toolkit' },

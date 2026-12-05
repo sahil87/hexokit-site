@@ -6,5 +6,6 @@
   "tu": { "notify": "minor" },
   "wt": { "notify": "minor" },
   "idea": { "notify": "minor" },
-  "hop": { "notify": "minor" }
+  "hop": { "notify": "minor" },
+  "gig": { "notify": "minor" }
 }

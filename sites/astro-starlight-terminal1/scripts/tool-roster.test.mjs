@@ -22,10 +22,10 @@ const {
   isToolMount,
 } = await import('../src/lib/tool-roster.mjs');
 
-test('TOOL_ROSTER carries the seven tools in display order (product first)', () => {
+test('TOOL_ROSTER carries the eight tools in display order (product first)', () => {
   assert.deepEqual(
     TOOL_ROSTER.map((t) => t.slug),
-    ['hexokit', 'fab-kit', 'wt', 'idea', 'tu', 'hop', 'shll'],
+    ['hexokit', 'fab-kit', 'wt', 'idea', 'tu', 'hop', 'gig', 'shll'],
   );
 });
 

@@ -1,5 +1,5 @@
 /**
- * tool-roster — the SINGLE site-authored roster of the toolkit's seven tools
+ * tool-roster — the SINGLE site-authored roster of the toolkit's tools
  * (change it5d). Before this change "slug" did five jobs at once (help file,
  * content collector, URL segment, brew formula, GitHub repo) and the roster was
  * copied in ~8 places. HexoKit is the first tool whose slug ≠ URL mount ≠ repo,
@@ -33,7 +33,8 @@
  * `help/` or `content/`): the producer repos do not dictate the site's route map.
  *
  * Display order = the product first, then the companions in the hexagon order
- * (fab-kit, wt, idea, tu, hop), then shll. Every iterating surface (sidebar Tools
+ * (fab-kit, wt, idea, tu, hop), then the companions off the hexagon (gig), then
+ * shll. Every iterating surface (sidebar Tools
  * group, ToolsIndex, VersionTable, the llms endpoints) follows this order.
  */
 
@@ -55,6 +56,7 @@ export const TOOL_ROSTER = [
   { slug: 'idea',    label: 'idea',    mount: 'idea',    repo: 'idea',    formula: 'idea',    binary: 'idea' },
   { slug: 'tu',      label: 'tu',      mount: 'tu',      repo: 'tu',      formula: 'tu',      binary: 'tu' },
   { slug: 'hop',     label: 'hop',     mount: 'hop',     repo: 'hop',     formula: 'hop',     binary: 'hop' },
+  { slug: 'gig',     label: 'gig',     mount: 'gig',     repo: 'gig',     formula: 'gig',     binary: 'gig' },
   { slug: 'shll',    label: 'shll',    mount: 'shll',    repo: 'shll',    formula: 'shll',    binary: 'shll' },
 ];
 

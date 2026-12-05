@@ -6,7 +6,7 @@ description: 'The shape of every tool page on the live site: the site-authored o
 
 ## Overview
 
-Every tool lives at `src/content/docs/tools/<slug>/` on the live site (`sites/astro-starlight-terminal1`) as exactly three pages: `overview.mdx` (hand-authored), `readme.mdx` (the synced README slice), and `commands.mdx` (the generated command reference). All seven tools — `hexokit`, `fab-kit`, `wt`, `idea`, `tu`, `hop`, `shll` — carry that trio, and it is the expected shape for any new tool added to the toolkit.
+Every tool lives at `src/content/docs/tools/<slug>/` on the live site (`sites/astro-starlight-terminal1`) as exactly three pages: `overview.mdx` (hand-authored), `readme.mdx` (the synced README slice), and `commands.mdx` (the generated command reference). Every tool — `hexokit`, `fab-kit`, `wt`, `idea`, `tu`, `hop`, `gig`, `shll` — carries that trio, and it is the expected shape for any new tool added to the toolkit.
 
 The three pages are canonical at the site root under the tool's **mount** segment — `/<mount>`, `/<mount>/readme`, `/<mount>/commands` — via Starlight `slug:` frontmatter overrides. Slug and mount coincide for the six companions and diverge for the product (slug `hexokit`, mount `docs`), one instance of the four-name rule in [tool-roster](/conventions/tool-roster.md). Retired paths are static redirects; the routing details live under [Per-tool pages are canonical at the root namespace](#per-tool-pages-are-canonical-at-the-root-namespace--change-3ke3). A tool's pulled `docs/site/**` tree renders as additional pages beneath the same mount via the dynamic route — see [docs-site-tree](/conventions/docs-site-tree.md).
 
@@ -194,7 +194,7 @@ The three per-tool pages — the hand-authored `overview` and the two generated/
 
 ### Root-namespace reservation ("adding an 8th tool") — change `3ke3`
 
-Because tool mounts live at the site root, a future tool's mount MUST avoid colliding with an existing root route. **Reserved root names** a new tool mount must not use: `docs`, `toolkit`, `desktop`, `tools` (a redirect key), `reference`, `install` (the deploy-time script served at `/install`), `llms.txt`, `llms-full.txt`, `screenshots`, `diagrams`, plus any future root route. The 7 current mounts (`docs`, `fab-kit`, `wt`, `idea`, `tu`, `hop`, `shll`) are all clash-free.
+Because tool mounts live at the site root, a future tool's mount MUST avoid colliding with an existing root route. **Reserved root names** a new tool mount must not use: `docs`, `toolkit`, `desktop`, `tools` (a redirect key), `reference`, `install` (the deploy-time script served at `/install`), `llms.txt`, `llms-full.txt`, `screenshots`, `diagrams`, plus any future root route. The current mounts (`docs`, `fab-kit`, `wt`, `idea`, `tu`, `hop`, `gig`, `shll`) are all clash-free.
 
 - **No build-time slug-collision guard exists** — with the known clash-free mounts the constraint is **recorded, not enforced** — a guard is cheap to add later if an 8th tool appears. This is the lightest touch consistent with the site's other site-authored rosters.
 - **Adding an 8th tool** therefore means: pick a slug/mount outside the reserved set above, add one record to `TOOL_ROSTER` in `tool-roster.mjs`, add its three content stubs with `slug:` overrides, and add it to the homepage `index.mdx` `ls tools/` grid (see the [MAINTENANCE note](#tools-index-page--the-tools-directory-landing-change-pgox)). Optionally declare `legacyMounts` if an old URL was ever shared — the redirect enumeration picks it up.
