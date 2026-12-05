@@ -8,7 +8,7 @@ description: "The single site-authored tool roster (`src/lib/tool-roster.mjs`, p
 
 ## Overview
 
-`src/lib/tool-roster.mjs` is the **one** site-authored roster of the toolkit's seven tools. Every consumer that needs a tool's URL, repo, or label resolves it through this module — no consumer hardcodes `/<slug>/`, `sahil87/<slug>`, or a private roster array. The roster is deliberately site-authored (the `VersionTable` precedent: the producer repos do not dictate the site's route map), fixed, and dependency-free — no disk read (Constitution VI).
+`src/lib/tool-roster.mjs` is the **one** site-authored roster of the toolkit's tools. Every consumer that needs a tool's URL, repo, or label resolves it through this module — no consumer hardcodes `/<slug>/`, `sahil87/<slug>`, or a private roster array. The roster is deliberately site-authored (the `VersionTable` precedent: the producer repos do not dictate the site's route map), fixed, and dependency-free — no disk read (Constitution VI).
 
 It exists because "slug" previously did five jobs at once (help file, content collector, URL segment, brew formula, GitHub repo) and the roster was copied across ~8 places (`tool-slugs.ts`, a config-eval copy in `astro.config.mjs`, `llms.ts`, private `ROSTER` arrays in `ToolsIndex`/`VersionTable`, the bash tables in both cron workflows). HexoKit is the first tool whose slug ≠ URL mount ≠ repo, so the implicit equalities are now explicit fields on one shared record (it5d).
 
@@ -25,13 +25,13 @@ Each `ToolRecord` carries:
 | `formula` / `binary` | `brew install sahil87/tap/<formula>` then `<binary> help-dump` | `refresh-help.yml` (carried in the roster for the one-table-of-truth reading) |
 | `legacyMounts` | former URL segments that redirect to `mount` | the in-site redirect enumeration (`site-redirects.mjs`) and the cross-site map's `rules` (`run-kit` → `docs`; see [redirect-map](/conventions/redirect-map.md)) |
 
-HexoKit's record is `{ slug: 'hexokit', label: 'HexoKit', mount: 'docs', repo: 'hexokit', formula: 'hexokit', binary: 'hexokit', legacyMounts: ['run-kit'] }` — the product's pulled data is keyed `hexokit`, its source repo is `sahil87/hexokit`, its formula/binary are `hexokit`, and only its pages mount elsewhere (`/docs/`); `run-kit` survives only as the legacy mount. For the six companions slug == mount == repo; `fab-kit`'s binary is `fab`. Substrate identifiers (`rk`, `RK_*`, …) are never part of this table.
+HexoKit's record is `{ slug: 'hexokit', label: 'HexoKit', mount: 'docs', repo: 'hexokit', formula: 'hexokit', binary: 'hexokit', legacyMounts: ['run-kit'] }` — the product's pulled data is keyed `hexokit`, its source repo is `sahil87/hexokit`, its formula/binary are `hexokit`, and only its pages mount elsewhere (`/docs/`); `run-kit` survives only as the legacy mount. For the companions slug == mount == repo; `fab-kit`'s binary is `fab`. Substrate identifiers (`rk`, `RK_*`, …) are never part of this table.
 
 ## Helpers and display order
 
 Exports: `TOOL_ROSTER` (the records), `TOOL_SLUGS` (derived — never a second list), and the helpers `mountFor(slug)`, `slugForMount(segment)` (**null** when the segment is not a tool mount — `toolkit`, `reference`, `desktop`), `repoFor(slug)`, `labelFor(slug)`, `isToolSlug(slug)`, `isToolMount(segment)`.
 
-Display order is **the product first, then the companions in the hexagon order, then shll**: `hexokit, fab-kit, wt, idea, tu, hop, shll`. Every iterating surface (the sidebar Tools group, `ToolsIndex`, `VersionTable`, the llms endpoints) follows the roster order.
+Display order is **the product first, then the companions in the hexagon order, then the companions off the hexagon, then shll**: `hexokit, fab-kit, wt, idea, tu, hop, gig, shll`. `gig` is the one companion off the hexagon: its six edges are full (five tools plus `desktop`). Every iterating surface (the sidebar Tools group, `ToolsIndex`, `VersionTable`, the llms endpoints) follows the roster order.
 
 `tool-slugs.ts` is the typed re-export for the TS graph: it keeps its pre-roster export names (`TOOL_SLUGS`, `ToolSlug`, `isToolSlug`) so existing imports compile unchanged, adds the `ToolRecord` type, and re-exports the helpers. `astro.config.mjs` and `docs-site-sidebar.mjs` import the `.mjs` directly.
 

@@ -1,0 +1,235 @@
+{
+  "tool": "gig",
+  "version": "v0.5.1",
+  "captured_at": "2026-12-05T17:49:57Z",
+  "schema_version": 1,
+  "root": {
+    "name": "gig",
+    "path": "gig",
+    "short": "Agent CLI roster — which agent plays which role, and how to start it",
+    "usage": "gig [flags]",
+    "text": "Agent CLI roster — which agent plays which role, and how to start it.\n\nWith no arguments on a terminal at least 60 columns wide, gig opens a menu for\npicking the role to start. Otherwise, bare gig prints the roster, the same as\ngig who --all; on a terminal too small for the menu it first says what size\nthe menu needs.\n\nFor a known role, gig <role> starts its agent, the same as gig start <role>.\nCommand names take precedence. An unknown first word is a usage error.\n\ngig completion <shell> prints a script that completes commands, roles, presets,\nCLIs, models and efforts.\n\ngig doctor checks the local setup and explains which preset applies here.\n\ngig is the one place that answers \"which agent CLI, model and effort for this\nrole, here?\" so that tools (fab, hexokit) and people ask the same\nquestion the same way. This build can answer the question (who), start the\nagent for a role (start) or run it headless on a prompt (run), list the agent\nCLIs it knows (clis) and the models each offers (models), keep the presets\nthat assign them to roles (preset), let a tool register the roles it uses\n(role) and the context hooks that name a preset for where you are (hook).\n\nUsage:\n  gig [flags]\n  gig [command]\n\nAvailable Commands:\n  clis        List the agent CLI definitions and where each comes from\n  doctor      Check the local gig setup and explain which preset applies\n  hook        List, add and remove the context hooks that name a preset\n  models      List the models each agent CLI offers and the efforts each accepts\n  preset      List, show and edit presets: which CLI, model and effort each role gets\n  role        List, register and remove the roles tools define\n  run         Run the agent that plays a role here on a prompt\n  skill       Print the agent usage bundle (static markdown)\n  start       Start the agent that plays a role here, replacing this process\n  update      Self-update the gig binary via Homebrew\n  who         Print which agent CLI, model and effort plays a role here\n\nFlags:\n  -h, --help      help for gig\n  -v, --version   version for gig\n\nExamples:\n  gig\n  gig review\n  gig review --cli codex -- --resume\n  gig who --all\n\nUse \"gig [command] --help\" for more information about a command.",
+    "commands": [
+      {
+        "name": "clis",
+        "path": "gig clis",
+        "short": "List the agent CLI definitions and where each comes from",
+        "usage": "gig clis [flags]",
+        "text": "List every agent CLI definition, shipped and user, sorted by name. User files\nin ~/.config/gig/clis/ override a shipped definition of the same name or add a\nnew CLI. An invalid user file is skipped with a warning.\n\nINSTALLED is yes when the launch lookup finds the definition's start executable\non PATH or at its explicit path. Placeholders use the working directory name,\nthe session role and the definition's session model and effort.\n\nExit codes: 0 success, 1 no $HOME, 2 usage error.\n\nUsage:\n  gig clis [flags]\n  gig clis [command]\n\nAvailable Commands:\n  show        Show one agent CLI definition, flattened through extends\n\nFlags:\n  -h, --help   help for clis\n      --json   print the list as a schema-1 JSON envelope\n\nExamples:\n  gig clis\n  gig clis --json\n  gig clis show codex\n\nUse \"gig clis [command] --help\" for more information about a command.",
+        "commands": [
+          {
+            "name": "show",
+            "path": "gig clis show",
+            "short": "Show one agent CLI definition, flattened through extends",
+            "usage": "gig clis show <name> [flags]",
+            "text": "Show one agent CLI definition with extends resolved and its placeholders left\nunsubstituted, preceded by where it came from.\n\nExit codes: 0 success, 1 unknown name or no $HOME, 2 usage error.\n\nUsage:\n  gig clis show <name> [flags]\n\nFlags:\n  -h, --help   help for show\n      --json   print the definition as a schema-1 JSON envelope\n\nExamples:\n  gig clis show claude\n  gig clis show codex --json",
+            "commands": []
+          }
+        ]
+      },
+      {
+        "name": "doctor",
+        "path": "gig doctor",
+        "short": "Check the local gig setup and explain which preset applies",
+        "usage": "gig doctor [flags]",
+        "text": "Run read-only checks on agent executables, environment references and gig\nconfiguration. The Here section shows how gig selected the session preset.\nIf the working directory is unavailable, doctor reports the failure alongside\nthe checks that can run without it.\n\nExit codes: 0 when no check fails, 1 when any check fails, 2 for a usage error.\nBoth text and JSON include the full report when a check fails.\n\nUsage:\n  gig doctor [flags]\n\nFlags:\n  -h, --help   help for doctor\n      --json   print the report as a schema-1 JSON envelope\n\nExamples:\n  gig doctor\n  gig doctor --json",
+        "commands": []
+      },
+      {
+        "name": "hook",
+        "path": "gig hook",
+        "short": "List, add and remove the context hooks that name a preset",
+        "usage": "gig hook [flags]",
+        "text": "List, add and remove context hooks. A hook is a command a tool registers that\ngig runs on every lookup without --preset (gig who, start and run) to ask which\npreset applies here. It is how a caller such as hexokit says \"this tab uses\npreset X\" without gig knowing anything about the caller.\n\nA hook lives in ~/.config/gig/hooks.d/<name>.yaml as argv: [command, args...].\ngig runs it directly (no shell, found on PATH) in the current directory with\nyour environment, and writes {\"role\": \"<role>\", \"cwd\": \"<directory>\"} and a\nnewline on its stdin. The hook prints one JSON object on stdout:\n{\"preset\": \"<name>\", \"source\": \"<one line for gig who>\"}; printing nothing, or\nno preset, means it has nothing to say. A hook that fails, prints something\nelse, names a preset that is not defined or takes longer than 300 ms is skipped\nwith a warning. Hooks run in name order and the first usable answer wins.\n\nExit codes: 0 success, 1 not found, 2 usage error.\n\nUsage:\n  gig hook [flags]\n  gig hook [command]\n\nAvailable Commands:\n  add         Register a hook, replacing one of the same name\n  ls          List the registered hooks in the order they run\n  rm          Remove a hook\n\nFlags:\n  -h, --help   help for hook\n\nExamples:\n  gig hook ls\n  gig hook add hexokit -- xk gig-context\n  gig hook rm hexokit\n\nUse \"gig hook [command] --help\" for more information about a command.",
+        "commands": [
+          {
+            "name": "add",
+            "path": "gig hook add",
+            "short": "Register a hook, replacing one of the same name",
+            "usage": "gig hook add <name> -- <command> [args...] [flags]",
+            "text": "Register a hook: write ~/.config/gig/hooks.d/<name>.yaml, replacing a hook of\nthe same name. Everything after -- is the command and its arguments, stored as\ngiven (flags after -- are the hook's, not gig's). gig does not check that the\ncommand exists: a missing one is a warning when a lookup tries to run it.\n\nA hook may print {\"builtin\": true, \"source\": \"…\"} to name the built-in preset.\n\nExit codes: 0 success, 1 no $HOME, 2 usage error (no name, no command after\n--, an invalid name).\n\nUsage:\n  gig hook add <name> -- <command> [args...] [flags]\n\nFlags:\n  -h, --help   help for add\n      --json   print the result as a schema-1 JSON envelope\n\nExamples:\n  gig hook add hexokit -- xk gig-context\n  gig hook add mine -- /path/to/script --verbose --json",
+            "commands": []
+          },
+          {
+            "name": "ls",
+            "path": "gig hook ls",
+            "short": "List the registered hooks in the order they run",
+            "usage": "gig hook ls [flags]",
+            "text": "List the registered hooks in name order, which is the order they run, with the\ncommand each one starts. A file that cannot be read is skipped with a warning.\n\nExit codes: 0 success, 1 no $HOME, 2 usage error.\n\nUsage:\n  gig hook ls [flags]\n\nFlags:\n  -h, --help   help for ls\n      --json   print the list as a schema-1 JSON envelope\n\nExamples:\n  gig hook ls\n  gig hook ls --json",
+            "commands": []
+          },
+          {
+            "name": "rm",
+            "path": "gig hook rm",
+            "short": "Remove a hook",
+            "usage": "gig hook rm <name> [flags]",
+            "text": "Remove a hook: delete ~/.config/gig/hooks.d/<name>.yaml.\n\nExit codes: 0 success, 1 no such hook or no $HOME, 2 usage error.\n\nUsage:\n  gig hook rm <name> [flags]\n\nFlags:\n  -h, --help   help for rm\n      --json   print the result as a schema-1 JSON envelope\n\nExamples:\n  gig hook rm hexokit\n  gig hook rm hexokit --json",
+            "commands": []
+          }
+        ]
+      },
+      {
+        "name": "models",
+        "path": "gig models",
+        "short": "List the models each agent CLI offers and the efforts each accepts",
+        "usage": "gig models [cli] [flags]",
+        "text": "List the models each agent CLI offers and the efforts each model accepts, so a\nsettings page or a script can offer them as choices. With no argument gig\nprints one summary row per CLI, shipped and user, sorted by name: how many\nmodels it lists, the model it defaults to and where the answer came from.\nName a CLI to list its models and the efforts each accepts. --json always\ncarries every model of every CLI asked about.\n\nA CLI is asked for its models as its definition's discover key says (see gig\nclis show). The answer is cached for 24 hours in $XDG_STATE_HOME/gig/ (default\n~/.local/state/gig/), one file per CLI, and --refresh asks again. The models\nnamed in a definition's roles are always listed too. A CLI with no discover\nkey lists just those; one whose discovery fails is listed the same way, with\na warning, so one broken CLI never blanks the rest. gig who, start or run\nnever discover and never read the cache.\n\n--cached skips discovery and serves a fresh entry as cache, an older entry as\nstale-cache, or the CLI's definition as definition when no entry matches.\n--cached and --refresh cannot be combined.\n\nExit codes: 0 when at least one CLI answered, 1 when none did, an unknown CLI\nor no $HOME, 2 usage error.\n\nUsage:\n  gig models [cli] [flags]\n\nFlags:\n      --cached    list models from the cache and definitions without running discovery\n  -h, --help      help for models\n      --json      print the models as a schema-1 JSON envelope\n      --refresh   ask each CLI again instead of using a cached answer\n\nExamples:\n  gig models\n  gig models codex\n  gig models codex --json\n  gig models --json --cached\n  gig models --refresh",
+        "commands": []
+      },
+      {
+        "name": "preset",
+        "path": "gig preset",
+        "short": "List, show and edit presets: which CLI, model and effort each role gets",
+        "usage": "gig preset [flags]",
+        "text": "List, show and edit presets. A preset assigns an agent CLI, model and effort to\nroles; it is the only configuration gig saves. A scope stores just a preset\nname: ~/.config/gig/config.yaml (the machine default, set with use) and a\nrepo's gig.yaml (never written by gig).\n\nPresets come from ~/.config/gig/presets/<name>.yaml (yours), the nearest\ngig.yaml (the repo's) and the binary (claude, codex, claude-codex,\nclaude-kimi: shipped, read-only, and their names are reserved). A name in more\nthan one place resolves yours first, then the repo's, then the shipped one.\nA preset may extend one other preset.\n\nExit codes: 0 success, 1 refused or not found, 2 usage error.\n\nUsage:\n  gig preset [flags]\n  gig preset [command]\n\nAvailable Commands:\n  cp          Copy a preset into a new user preset of your own\n  ls          List every preset and where it comes from\n  mv          Rename one of your presets\n  put         Create or replace a preset from a JSON preset on stdin\n  rm          Delete one of your presets\n  set         Set one field of a preset, creating the preset when missing\n  show        Show one preset as defined, with where it comes from\n  unset       Remove one field of a preset, creating the preset when missing\n  use         Set or clear the machine default preset\n\nFlags:\n  -h, --help   help for preset\n\nExamples:\n  gig preset ls\n  gig preset show claude-codex\n  gig preset use codex\n  gig preset cp claude-codex mine && gig preset set mine review.cli claude\n\nUse \"gig preset [command] --help\" for more information about a command.",
+        "commands": [
+          {
+            "name": "cp",
+            "path": "gig preset cp",
+            "short": "Copy a preset into a new user preset of your own",
+            "usage": "gig preset cp <from> <to> [flags]",
+            "text": "Copy any preset (shipped, the repo's or yours) as it is defined into a new\npreset of yours, so a shipped preset becomes editable. extends and roles are\nkept. The new name must not be a shipped name or one of your presets.\nThe description defaults to \"Copy of <from>\". Use --description to set it.\n\nBefore writing, gig checks the roles, CLI definitions (gig clis) and models\n(one line of at most 128 characters). An extends value must name a user or\nshipped preset, with no cycle and a chain of at most 5. When the role's CLI\nlists effort levels, the effort must be among them or in the cached model\nlist (gig models) for the role's model. A refused write changes nothing.\n\nExit codes: 0 saved, 1 refused or unknown preset or no $HOME, 2 invalid name\nor empty description.\n\nUsage:\n  gig preset cp <from> <to> [flags]\n\nFlags:\n      --description string   description for the copy (default: Copy of <from>)\n  -h, --help                 help for cp\n      --json                 print the stored preset as a schema-1 JSON envelope\n\nExamples:\n  gig preset cp claude-codex mine --description \"Night shift\"",
+            "commands": []
+          },
+          {
+            "name": "ls",
+            "path": "gig preset ls",
+            "short": "List every preset and where it comes from",
+            "usage": "gig preset ls [flags]",
+            "text": "List every preset visible from here, sorted by name: yours, the nearest\ngig.yaml's and the shipped ones. A definition shadowed by another of the same\nname is not listed. DEFAULT marks the machine default. An invalid file is\nskipped with a warning.\n\nIn --json output, builtin is true on the preset gig uses when nothing names one.\n\nExit codes: 0 success, 1 no $HOME, 2 usage error.\n\nUsage:\n  gig preset ls [flags]\n\nFlags:\n  -h, --help   help for ls\n      --json   print the list as a schema-1 JSON envelope\n\nExamples:\n  gig preset ls\n  gig preset ls --json",
+            "commands": []
+          },
+          {
+            "name": "mv",
+            "path": "gig preset mv",
+            "short": "Rename one of your presets",
+            "usage": "gig preset mv <from> <to> [flags]",
+            "text": "Rename one of your presets. The machine default and the extends of your other\npresets are repointed when they named it; a repo's gig.yaml is never touched.\nShipped and repo presets cannot be renamed, and the new name must not be a\nshipped name or one of your presets.\n\nBefore writing, gig checks the roles, CLI definitions (gig clis) and models\n(one line of at most 128 characters). An extends value must name a user or\nshipped preset, with no cycle and a chain of at most 5. When the role's CLI\nlists effort levels, the effort must be among them or in the cached model\nlist (gig models) for the role's model. A refused write changes nothing.\n\nExit codes: 0 renamed, 1 refused or unknown preset or no $HOME, 2 invalid name.\n\nUsage:\n  gig preset mv <from> <to> [flags]\n\nFlags:\n  -h, --help   help for mv\n      --json   print the stored preset as a schema-1 JSON envelope\n\nExamples:\n  gig preset mv mine team",
+            "commands": []
+          },
+          {
+            "name": "put",
+            "path": "gig preset put",
+            "short": "Create or replace a preset from a JSON preset on stdin",
+            "usage": "gig preset put <name> [flags]",
+            "text": "Create or replace one of your presets (~/.config/gig/presets/<name>.yaml) from\na JSON object on stdin: {\"description\"?, \"extends\"?, \"roles\"?: {<role>:\n{\"cli\"?, \"model\"?, \"effort\"?}}}. The whole preset is replaced.\n\nBefore writing, gig checks the roles, CLI definitions (gig clis) and models\n(one line of at most 128 characters). An extends value must name a user or\nshipped preset, with no cycle and a chain of at most 5. When the role's CLI\nlists effort levels, the effort must be among them or in the cached model\nlist (gig models) for the role's model. A refused write changes nothing.\n\nUse --check to run the same validation without saving. With --json, it\nreturns the preset document as it would be stored.\n\nExit codes: 0 saved or valid with --check, 1 refused (shipped name, unknown CLI, role or parent,\neffort not offered, cycle, chain too long) or no $HOME, 2 malformed input.\n\nUsage:\n  gig preset put <name> [flags]\n\nFlags:\n      --check   validate the preset without saving\n  -h, --help    help for put\n      --json    print the stored preset as a schema-1 JSON envelope\n\nExamples:\n  echo '{\"extends\":\"claude\",\"roles\":{\"worker\":{\"cli\":\"codex\"}}}' | gig preset put mine",
+            "commands": []
+          },
+          {
+            "name": "rm",
+            "path": "gig preset rm",
+            "short": "Delete one of your presets",
+            "usage": "gig preset rm <name> [flags]",
+            "text": "Delete one of your presets. Shipped and repo presets cannot be deleted, and a\npreset that another of yours extends is refused (the message names them). When\nthe machine default named it, the default is cleared and a warning says so.\n\nExit codes: 0 removed, 1 refused or unknown preset or no $HOME, 2 invalid name.\n\nUsage:\n  gig preset rm <name> [flags]\n\nFlags:\n  -h, --help   help for rm\n      --json   print the result as a schema-1 JSON envelope\n\nExamples:\n  gig preset rm mine",
+            "commands": []
+          },
+          {
+            "name": "set",
+            "path": "gig preset set",
+            "short": "Set one field of a preset, creating the preset when missing",
+            "usage": "gig preset set <name> <field> <value> [flags]",
+            "text": "Set one field of one of your presets, creating it when missing. The field is\ndescription, extends, or <role>.<cli|model|effort>. A shipped preset cannot be\nedited: copy it first with gig preset cp. A repo preset of the same name is left\nalone; yours then shadows it.\n\nBefore writing, gig checks the roles, CLI definitions (gig clis) and models\n(one line of at most 128 characters). An extends value must name a user or\nshipped preset, with no cycle and a chain of at most 5. When the role's CLI\nlists effort levels, the effort must be among them or in the cached model\nlist (gig models) for the role's model. A refused write changes nothing.\n\nExit codes: 0 saved, 1 refused or no $HOME, 2 malformed field or value.\n\nUsage:\n  gig preset set <name> <field> <value> [flags]\n\nFlags:\n  -h, --help   help for set\n      --json   print the stored preset as a schema-1 JSON envelope\n\nExamples:\n  gig preset set mine worker.cli codex\n  gig preset set mine review.effort high\n  gig preset set mine description \"Codex for the heavy lifting\"",
+            "commands": []
+          },
+          {
+            "name": "show",
+            "path": "gig preset show",
+            "short": "Show one preset as defined, with where it comes from",
+            "usage": "gig preset show <name> [flags]",
+            "text": "Show one preset as it is written (extends is not resolved), preceded by where\nit comes from. With --json, the preset document also includes editable, the\nresolved cli/model/effort for each role (applies), and the available effort\nlevels (options).\n\nExit codes: 0 success, 1 unknown preset or no $HOME, 2 usage error.\n\nUsage:\n  gig preset show <name> [flags]\n\nFlags:\n  -h, --help   help for show\n      --json   print the preset as a schema-1 JSON envelope\n\nExamples:\n  gig preset show claude-codex\n  gig preset show mine --json",
+            "commands": []
+          },
+          {
+            "name": "unset",
+            "path": "gig preset unset",
+            "short": "Remove one field of a preset, creating the preset when missing",
+            "usage": "gig preset unset <name> <field> [flags]",
+            "text": "Remove one field of one of your presets, creating it when missing. The field is\ndescription, extends, or <role>.<cli|model|effort>. A role left with no fields\nis removed.\n\nBefore writing, gig checks the roles, CLI definitions (gig clis) and models\n(one line of at most 128 characters). An extends value must name a user or\nshipped preset, with no cycle and a chain of at most 5. When the role's CLI\nlists effort levels, the effort must be among them or in the cached model\nlist (gig models) for the role's model. A refused write changes nothing.\n\nExit codes: 0 saved, 1 refused or no $HOME, 2 malformed field.\n\nUsage:\n  gig preset unset <name> <field> [flags]\n\nFlags:\n  -h, --help   help for unset\n      --json   print the stored preset as a schema-1 JSON envelope\n\nExamples:\n  gig preset unset mine worker.model\n  gig preset unset mine extends",
+            "commands": []
+          },
+          {
+            "name": "use",
+            "path": "gig preset use",
+            "short": "Set or clear the machine default preset",
+            "usage": "gig preset use [name] [flags]",
+            "text": "Set the machine default (~/.config/gig/config.yaml) to a preset, or clear it\nwith --clear. The preset must be one of yours or a shipped one: the machine\ndefault applies in every directory, and a preset defined only in one repo's\ngig.yaml exists only there. Clearing succeeds when there is no default.\n\nExit codes: 0 success, 1 unknown or repo-only preset or no $HOME, 2 usage error\n(a name together with --clear, or neither).\n\nUsage:\n  gig preset use [name] [flags]\n\nFlags:\n      --clear   remove the machine default\n  -h, --help    help for use\n      --json    print the result as a schema-1 JSON envelope\n\nExamples:\n  gig preset use codex\n  gig preset use --clear",
+            "commands": []
+          }
+        ]
+      },
+      {
+        "name": "role",
+        "path": "gig role",
+        "short": "List, register and remove the roles tools define",
+        "usage": "gig role [flags]",
+        "text": "List, register and remove roles. gig ships five roles (session, orchestrator,\nworker, review, fast) for resolution. A tool can register more here so presets\ncan assign them and lookups resolve without a warning.\n\nA tool's registrations live in ~/.config/gig/roles.d/<tool>.yaml, one file per\ntool, written only by gig role add and rm. A role stays registered until every\ntool that registered it has removed it. Shipped role names and gig command names\ncannot be registered.\n\nExit codes: 0 success, 1 refused or not found, 2 usage error.\n\nUsage:\n  gig role [flags]\n  gig role [command]\n\nAvailable Commands:\n  add         Register a role for a tool\n  ls          List the shipped and registered roles\n  rm          Remove a tool's registration of a role\n\nFlags:\n  -h, --help   help for role\n\nExamples:\n  gig role ls\n  gig role add triage --by fab --about \"sorts incoming work\"\n  gig role rm triage --by fab\n\nUse \"gig role [command] --help\" for more information about a command.",
+        "commands": [
+          {
+            "name": "add",
+            "path": "gig role add",
+            "short": "Register a role for a tool",
+            "usage": "gig role add <name> --by <tool> [--about <text>] [flags]",
+            "text": "Register <name> as a role the tool --by uses, in ~/.config/gig/roles.d/<tool>.yaml.\nOnly that tool's file is written, atomically. Registering again is fine: a\ndifferent --about replaces the stored one, and identical input changes nothing.\nShipped role names and gig command names cannot be registered.\nA registered role may be assigned in presets and resolves without a warning;\nit takes the worker's CLI settings unless a preset or CLI says otherwise.\n--about is one line of at most 256 characters.\n\nExit codes: 0 success, 1 a shipped role name, a gig command name or no $HOME,\n2 usage error (no --by, an invalid name, a bad --about).\n\nUsage:\n  gig role add <name> --by <tool> [--about <text>] [flags]\n\nFlags:\n      --about string   one line describing the role\n      --by string      the tool registering the role (required)\n  -h, --help           help for add\n      --json           print the result as a schema-1 JSON envelope\n\nExamples:\n  gig role add triage --by fab\n  gig role add hydrate --by fab --about \"writes the docs after a change\" --json",
+            "commands": []
+          },
+          {
+            "name": "ls",
+            "path": "gig role ls",
+            "short": "List the shipped and registered roles",
+            "usage": "gig role ls [flags]",
+            "text": "List every known role: the shipped roles first, in shipped order, then the\nregistered ones alphabetically. A role several tools registered is listed once\nwith all of them in BY; shipped roles are owned by gig. A file that cannot be\nread is skipped with a warning.\n\nExit codes: 0 success, 1 no $HOME, 2 usage error.\n\nUsage:\n  gig role ls [flags]\n\nFlags:\n  -h, --help   help for ls\n      --json   print the list as a schema-1 JSON envelope\n\nExamples:\n  gig role ls\n  gig role ls --json",
+            "commands": []
+          },
+          {
+            "name": "rm",
+            "path": "gig role rm",
+            "short": "Remove a tool's registration of a role",
+            "usage": "gig role rm <name> --by <tool> [flags]",
+            "text": "Remove <name> from ~/.config/gig/roles.d/<tool>.yaml, deleting the file when its\nlast role goes. The role stays known while another tool still registers it.\nWhen it is no longer known and your presets still assign it, gig warns and\nnames them; presets are never edited.\n\nExit codes: 0 success, 1 the tool did not register the role, a shipped role\nname or no $HOME, 2 usage error (no --by, an invalid name).\n\nUsage:\n  gig role rm <name> --by <tool> [flags]\n\nFlags:\n      --by string   the tool that registered the role (required)\n  -h, --help        help for rm\n      --json        print the result as a schema-1 JSON envelope\n\nExamples:\n  gig role rm triage --by fab\n  gig role rm triage --by fab --json",
+            "commands": []
+          }
+        ]
+      },
+      {
+        "name": "run",
+        "path": "gig run",
+        "short": "Run the agent that plays a role here on a prompt",
+        "usage": "gig run [role] [prompt] [-- args...] [flags]",
+        "text": "Run the agent that plays a role here in headless mode. The role defaults\nto session. To give a prompt argument, name the role first. gig passes the\nprompt argument as given and skips stdin. To read the prompt from stdin,\nomit the prompt argument. Send a prompt that begins with - on stdin.\n\ngig looks the role up exactly as \"gig who\" does, context hooks included\n(unless --preset is given), then runs the CLI's headless command in the\ncurrent directory and passes through its stdout, stderr and exit code.\nEverything after -- is appended to the agent's arguments before the prompt.\n\nA near miss of a known role is a usage error (exit 2) with a \"did you mean\"\nsuggestion. One edit qualifies, or two if the typed name has at least six\ncharacters. An adjacent swap counts as one edit. Other unknown roles resolve\nas a worker with a warning.\n\n--effort passes through on a CLI that takes effort. Gig warns on unlisted\nvalues only if the CLI lists effort levels. A CLI that takes no effort\nignores the flag with a warning.\n\nThe CLI definition's prompt mode controls delivery. stdin sends the prompt on\nthe agent's stdin. argument passes it as the last argument. flag:<name> appends\n<name> followed by the prompt. In argument and flag:<name> modes, the agent's\nstdin is empty, and gig strips trailing newlines from prompts read from stdin.\nA CLI with no headless form exits 1 before reading stdin.\n\nWhen the prompt comes from a terminal, gig first prints\n  reading the prompt from stdin; end with Ctrl-D\non stderr.\n\ngig runs the CLI directly, not through a shell, and from your PATH. From a\nnon-interactive caller that needs your shell's rc exports, run gig under\n\"$SHELL -i -c\". A CLI definition's env references (NAME: \"$OTHER\") are read\nfrom your environment; one that is unset is an error that names it. gig prints\nnothing to stdout itself, warnings go to stderr, and --json only shapes gig's\nown failures, which happen before the agent starts: an agent that fails\nproduces no gig error line and no envelope. gig forwards SIGINT, SIGTERM,\nSIGHUP and SIGQUIT to the agent and exits when it does.\n\nExit codes: the agent's own (128 plus the signal number if a signal killed it);\n1 unknown preset or CLI, no headless form, a binary not on PATH, an unset env\nreference or no $HOME; 2 usage error.\n\nUsage:\n  gig run [role] [prompt] [-- args...] [flags]\n\nFlags:\n  -c, --cli string      use this agent CLI for this launch (not saved)\n  -e, --effort string   override the effort for this launch (not saved). Warns on unlisted values only if the CLI lists effort levels\n  -h, --help            help for run\n      --json            print gig's own failures as a schema-1 JSON error envelope (the agent's output is never wrapped)\n  -m, --model string    use this model for this launch (not saved)\n  -p, --preset string   use this preset for this launch (not saved)\n\nExamples:\n  gig run fast \"summarise the diff\"\n  echo \"summarise the diff\" | gig run fast\n  gig run review -p claude-codex < prompt.md\n  gig run worker -c codex -- --skip-git-repo-check < prompt.md",
+        "commands": []
+      },
+      {
+        "name": "skill",
+        "path": "gig skill",
+        "short": "Print the agent usage bundle (static markdown)",
+        "usage": "gig skill [flags]",
+        "text": "Print the agent usage bundle (static markdown)\n\nUsage:\n  gig skill [flags]\n\nFlags:\n  -h, --help   help for skill",
+        "commands": []
+      },
+      {
+        "name": "start",
+        "path": "gig start",
+        "short": "Start the agent that plays a role here, replacing this process",
+        "usage": "gig start [role] [-- args...] [flags]",
+        "text": "Start the agent that plays a role here. The role defaults to session. gig looks\nthe role up exactly as \"gig who\" does, context hooks included (unless --preset\nis given), then replaces itself with the CLI's interactive start command, in\nthe current directory, with the same PID, stdin, stdout and stderr. Everything\nafter -- is appended to the agent's arguments unchanged.\n\nFor a known role, gig <role> is shorthand for gig start <role>.\n\nA near miss of a known role is a usage error (exit 2) with a \"did you mean\"\nsuggestion. One edit qualifies, or two if the typed name has at least six\ncharacters. An adjacent swap counts as one edit. Other unknown roles resolve\nas a worker with a warning.\n\n--effort passes through on a CLI that takes effort. Gig warns on unlisted\nvalues only if the CLI lists effort levels. A CLI that takes no effort\nignores the flag with a warning.\n\ngig runs the CLI directly, not through a shell, and from your PATH. From a\nnon-interactive caller that needs your shell's rc exports, run gig under\n\"$SHELL -i -c\". A CLI definition's env references (NAME: \"$OTHER\") are read\nfrom your environment; one that is unset is an error that names it. gig prints\nnothing to stdout before the agent starts, warnings go to stderr, and --json\nonly shapes gig's own failures, which happen before the agent starts.\n\nExit codes: the agent's own once it runs; 1 unknown preset or CLI, a binary not\non PATH, an unset env reference or no $HOME; 2 usage error.\n\nUsage:\n  gig start [role] [-- args...] [flags]\n\nFlags:\n  -c, --cli string      use this agent CLI for this launch (not saved)\n  -e, --effort string   override the effort for this launch (not saved). Warns on unlisted values only if the CLI lists effort levels\n  -h, --help            help for start\n      --json            print gig's own failures as a schema-1 JSON error envelope (the agent's output is never wrapped)\n  -m, --model string    use this model for this launch (not saved)\n  -p, --preset string   use this preset for this launch (not saved)\n\nExamples:\n  gig start\n  gig start worker --preset claude-codex\n  gig start review -c codex -m gpt-5.6-sol -e xhigh\n  gig start worker -- --resume",
+        "commands": []
+      },
+      {
+        "name": "update",
+        "path": "gig update",
+        "short": "Self-update the gig binary via Homebrew",
+        "usage": "gig update [flags]",
+        "text": "Self-update the gig binary via Homebrew\n\nUsage:\n  gig update [flags]\n\nFlags:\n  -h, --help                           help for update\n      --no-brew-update                 alias for --skip-brew-update\n      --skip-brew-update brew update   skip the internal brew update tap-metadata refresh (toolkit contract flag; version check and upgrade still run)",
+        "commands": []
+      },
+      {
+        "name": "who",
+        "path": "gig who",
+        "short": "Print which agent CLI, model and effort plays a role here",
+        "usage": "gig who [role] [flags]",
+        "text": "Print which agent CLI, model and effort plays a role here, with where each\nvalue came from. The role defaults to session. Nothing is started.\n\nA near miss of a known role is a usage error (exit 2) with a \"did you mean\"\nsuggestion. One edit qualifies, or two if the typed name has at least six\ncharacters. An adjacent swap counts as one edit. Other unknown roles resolve\nas a worker with a warning.\n\n--effort passes through on a CLI that takes effort. Gig warns on unlisted\nvalues only if the CLI lists effort levels. A CLI that takes no effort\nignores the flag with a warning.\n\nUse --all to list every known role. The only lookup options it accepts are\n--preset and --json.\n\nThe preset is the first of: --preset; the preset a context hook names (gig\nhook; none runs with --preset); the preset named in ~/.config/gig/config.yaml;\nthe preset named in the nearest gig.yaml (up to the git top level); the\nbuilt-in claude. A name that is not defined (in a hook's answer, config.yaml or\ngig.yaml) is skipped with a warning.\n\nExit codes: 0 success, 1 unknown preset or CLI, or no $HOME, 2 usage error.\n\nUsage:\n  gig who [role] [flags]\n\nFlags:\n      --all             list every known role\n  -c, --cli string      use this agent CLI for this lookup (not saved)\n  -e, --effort string   override the effort for this lookup (not saved). Warns on unlisted values only if the CLI lists effort levels\n  -h, --help            help for who\n      --json            print the decision or roster as a schema-1 JSON envelope\n  -m, --model string    use this model for this lookup (not saved)\n  -p, --preset string   use this preset for this lookup (not saved)\n\nExamples:\n  gig who\n  gig who --all\n  gig who review\n  gig who worker -c codex\n  gig who worker --preset claude-codex\n  gig who fast --model sonnet --effort low --json",
+        "commands": []
+      }
+    ]
+  }
+}

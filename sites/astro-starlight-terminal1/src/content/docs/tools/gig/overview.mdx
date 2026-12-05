@@ -1,0 +1,35 @@
+---
+title: gig
+slug: gig
+description: Choose which agent CLI, model and effort plays each role, then start it the same way everywhere.
+---
+
+import GithubButton from '../../../../components/GithubButton.astro';
+import InstallOneLiner from '../../../../components/InstallOneLiner.astro';
+
+<GithubButton tool="gig" />
+
+`gig` keeps your roster of coding agents. Each role, such as the worker or the reviewer, gets an agent CLI, a model and an effort. Your tools and your terminal then start the same agent for the same role. It knows `claude`, `codex`, `agy` and `kimi` out of the box, and you can add more.
+
+## Install
+
+<InstallOneLiner tool="gig" />
+
+Then see your roster and start an agent:
+
+```sh
+gig who --all                  # who plays each role here
+gig preset use claude-codex    # switch the whole roster at once
+gig start worker               # start the agent for a role
+```
+
+The **[install guide](/gig/install/)** covers updates, from-source installs and shell completion.
+
+## How it fits
+
+`gig` answers one question for the rest of the toolkit. **[fab-kit](/fab-kit/)** asks it which agent to start for each step of a change. **[HexoKit](/docs/)** starts its agent sessions through it, and its Settings page edits your presets. Set the roster once and both follow it.
+
+## Where to next
+
+- **[Readme](/gig/readme/)** — the full canonical guide, synced from gig's own repo.
+- **[Commands](/gig/commands/)** — every subcommand and flag.

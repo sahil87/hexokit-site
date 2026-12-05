@@ -5,7 +5,7 @@ name: 'Refresh: README'
 # refresh-help.yml: where that job pulls the machine-generated command
 # reference (JSON, validated against a Zod schema), this job pulls a deduced,
 # curated slice of each tool's authored README (markdown). On a daily schedule
-# (and on demand), it fetches each of the 7 toolkit repos' README.md, runs the
+# (and on demand), it fetches each toolkit repo's README.md, runs the
 # head/tail deduction + mermaid-strip + #gh-*-mode-only-strip + the vn39
 # command/flag divergence REPORTER (all single-sourced from
 # src/lib/extract-readme.ts), and DIRECT-COMMITS the slice to
@@ -16,7 +16,7 @@ name: 'Refresh: README'
 #     (markdown slices → content/, not JSON → help/), so each workflow stays
 #     single-purpose and the help-refresh job is untouched (lower blast radius).
 #   - DIRECT COMMIT to main is sound here for the same reason as help-refresh: the
-#     committer is a SINGLE trusted cron, not 7 external repos. No PR, no
+#     committer is a SINGLE trusted cron, not N external repos. No PR, no
 #     auto-merge, no SHLLAI_TOKEN — just the default GITHUB_TOKEN with
 #     contents:write.
 #   - REPORT-ONLY, NOT GATED (change `4s3e`): the tool repo's README is CANONICAL
@@ -130,6 +130,7 @@ jobs:
           tools=(
             "idea:idea"
             "hop:hop"
+            "gig:gig"
             "fab-kit:fab-kit"
             "wt:wt"
             "hexokit:hexokit"
@@ -212,6 +213,7 @@ jobs:
           tools=(
             "idea:idea"
             "hop:hop"
+            "gig:gig"
             "fab-kit:fab-kit"
             "wt:wt"
             "hexokit:hexokit"

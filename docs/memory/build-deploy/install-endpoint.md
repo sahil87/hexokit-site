@@ -28,7 +28,7 @@ Immediately after the fetch, the build job runs `node scripts/check-install.mjs 
 The anchor is the upstream's last non-empty line, exactly `main "$@"` after trimming trailing whitespace. Upstream's truncated-download safety design puts the body in functions and the single `main` call last, so a truncated download defines nothing runnable. The strict anchor match makes an upstream shape change or partial fetch stop the deploy for a human re-check.
 
 ### Requirement: The bare invocation installs everything; arguments select a subset
-With no arguments, the upstream script runs `shll install` with no arguments, installing the whole roster — `hexokit`, `rk-desktop`, `fab-kit`, `wt`, `idea`, `tu`, and `hop` — plus the shell-setup and agent-setup steps at the end of every install. Arguments after `sh -s --` pass through to select a subset. The served script prints no post-install hint on any path.
+With no arguments, the upstream script runs `shll install` with no arguments, installing the whole roster — `hexokit`, `rk-desktop`, `fab-kit`, `gig`, `wt`, `idea`, `tu`, and `hop` — plus the shell-setup and agent-setup steps at the end of every install. Arguments after `sh -s --` pass through to select a subset. The served script prints no post-install hint on any path.
 
 #### Scenario: Served behaviour
 

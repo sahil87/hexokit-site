@@ -4,14 +4,14 @@ name: 'Refresh: Help'
 # docs/memory/conventions/help-collection.md and the forward contract at
 # docs/specs/help-dump-contract.md). Replaces the retired push model
 # (help-automerge.yml). On a daily schedule (and on demand), this workflow
-# brew-installs each of the 7 HexoKit toolkit CLIs, runs `<tool> help-dump`,
+# brew-installs each HexoKit toolkit CLI, runs `<tool> help-dump`,
 # stamps the hexokit.com-owned captured_at field, validates every help/*.json
 # against the Zod contract, and DIRECT-COMMITS the result to main — gated on
 # validation passing.
 #
 # DESIGN (see Design Decisions in help-collection.md):
 #   - Direct commit to main is sound here because the committer is a SINGLE
-#     trusted cron, not 7 external repos. That dissolves the PR-race and the
+#     trusted cron, not N external repos. That dissolves the PR-race and the
 #     three-guard hazard that justified PR + auto-merge under push. No PR, no
 #     auto-merge, no SHLLAI_TOKEN — just the default GITHUB_TOKEN with
 #     contents:write.
@@ -40,7 +40,7 @@ name: 'Refresh: Help'
 #     last-good committed help.
 #
 # RUNNER: ubuntu-latest with Linuxbrew. The sahil87/tap is confirmed Linux-capable
-# (ships Linux bottles / source-buildable Linux formulae for all 7 CLIs, including
+# (ships Linux bottles / source-buildable Linux formulae for every toolkit CLI, including
 # the Node-based tu), so the cheaper/faster Linux runner is used over macos-latest
 # (~10x the CI minutes). Homebrew is preinstalled on ubuntu-latest at
 # /home/linuxbrew/.linuxbrew but is not on PATH by default — the "Set up Homebrew"
@@ -117,6 +117,7 @@ jobs:
       #   hexokit -> hexokit-> hexokit (the site's product slug)
       #   idea    -> idea   -> idea
       #   hop     -> hop    -> hop
+      #   gig     -> gig    -> gig
       #   fab-kit -> fab-kit-> fab     (binary is `fab`, NOT `fab-kit`)
       #   wt      -> wt     -> wt
       #   tu      -> tu     -> tu     (help-dump in progress; may be absent — not a failure)
@@ -137,6 +138,7 @@ jobs:
           tools=(
             "idea:idea:idea"
             "hop:hop:hop"
+            "gig:gig:gig"
             "fab-kit:fab-kit:fab"
             "wt:wt:wt"
             "hexokit:hexokit:hexokit"

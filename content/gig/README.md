@@ -1,0 +1,150 @@
+The agent CLI roster. `gig` is the one place that answers "which agent CLI,
+model and effort plays this role, here?" and knows how to start that agent, so
+that tools and people ask the same question the same way.
+
+**Status: lookup, presets, launching, hooks, roles and models.** `gig who`
+answers the question, `gig clis` lists the agent CLIs it knows, `gig models`
+summarises the models each one offers (`gig models <cli>` lists them),
+`gig preset` manages the presets that assign them to roles, `gig start` and `gig run` launch the agent, `gig hook` registers
+the context hooks that name a preset for where you are, and `gig role` lets a
+tool register the roles it uses. The design is in
+[`fab/plans/`](https://github.com/sahil87/gig/tree/main/fab/plans).
+
+## Why
+
+Running agents keeps raising one question about which agent to use for a role
+and how to start it. Today the answer is split. [fab-kit](https://github.com/sahil87/fab-kit)
+holds the launch table, roles and presets; [HexoKit](https://github.com/sahil87/hexokit)
+holds the per-group and per-workspace choices and has to reach into fab's
+config to use them. `gig` takes that question out of both.
+
+## What it owns
+
+Built so far:
+
+- **A table of agent CLIs:** how to start each one, interactively or headless,
+  and how it takes a model and an effort level. Four ship in the binary
+  (`claude`, `codex`, `agy`, `kimi`); files in `~/.config/gig/clis/` add more or
+  replace a shipped one.
+- **Shipped roles** are `session`, `orchestrator`, `worker`, `review` and `fast`,
+  each with model and effort defaults per CLI. By default, `orchestrator` follows
+  the session's CLI, while `review` and `fast` follow the worker's CLI. A tool
+  can register more roles with `gig role add <name> --by <tool>` (stored in
+  `~/.config/gig/roles.d/<tool>.yaml`). Shipped role names and gig command names
+  cannot be registered. Presets can assign registered roles and lookups resolve
+  them without a warning. In `who`, `start` and `run`, a near miss of a known
+  role is a usage error with a suggestion. Other unknown roles warn and resolve
+  as a `worker`.
+- **Presets, the only saved choice:** a preset assigns a CLI, model and effort
+  to roles and may `extends` another. Four ship (`claude`, `codex`,
+  `claude-codex`, `claude-kimi`); yours live in `~/.config/gig/presets/`. A scope
+  stores just a preset name: `~/.config/gig/config.yaml` for the machine, and a
+  repo's `gig.yaml` (which may also define presets). The order is `--preset`,
+  then a context hook, then `config.yaml`, then `gig.yaml`, then the built-in
+  `claude`.
+- **Context hooks:** `gig hook add <name> -- <command> [args...]` registers a
+  command (`~/.config/gig/hooks.d/<name>.yaml`) that `gig who`, `start` and `run`
+  run when no `--preset` is given. It reads `{"role", "cwd"}` as JSON on stdin and
+  prints `{"preset": "<name>", "source": "<one line>"}` or selects the built-in
+  preset with `{"builtin": true, "source": "<one line>"}`. Hooks
+  run in name order, the first usable answer wins, and each gets 300 ms. A hook
+  that fails, times out or prints nothing usable is skipped (with a warning, except
+  when it has nothing to say), so a hook can never stop an agent from starting.
+- **One lookup that other tools call:** `gig who <role> --json` prints a
+  versioned JSON envelope with the CLI, model, effort, the start and run
+  commands, and where each value came from. Use `gig who --all` for the roster
+  in the current directory. Bare `gig` prints that roster when any stream is
+  redirected or the terminal cannot show the menu.
+- **Role menu:** On a terminal at least 60 columns wide (and tall enough for
+  the roles), bare `gig` opens the role picker; a smaller window gets the roster
+  and a line saying what size the menu needs. Use ↑/↓ for
+  roles and ←/→ for presets. Press `m` to pick a model, `e` to cycle effort,
+  and `x` to clear the selected role’s changes. Enter starts the shown command.
+  Press `q` or Esc to leave the roster in scrollback.
+- **Launching:** `gig <role>` is shorthand for `gig start <role>` when the role
+  is known. `gig start [role]` replaces the gig process with the agent's
+  interactive command in the current directory. `gig run [role] [prompt]` takes
+  a prompt as a second argument after the role or from stdin and passes through
+  the headless command's output and exit code. Both resolve as `gig who` does,
+  take the same flags, and append everything after `--` to the agent's arguments.
+  gig runs the CLI directly from your `PATH`. To load shell rc exports from a
+  non-interactive caller, run gig under `$SHELL -i -c`. A definition's `env` references
+  (`NAME: "$OTHER"`) are read from your environment, and an unset one fails the
+  launch, naming the variable.
+- **Model discovery:** `gig models` prints one summary row per CLI: how many
+  models it offers, the one it defaults to and where the answer came from.
+  `gig models <cli>` lists that CLI's models and the efforts each accepts, and
+  `--json` carries every model, for a settings page to offer as choices. A
+  definition's `discover` key says how a CLI is asked (one of the built-in
+  readers for `claude`, `codex` and `kimi`, or a command of your own that prints
+  JSON); the answer is cached for 24 hours in `$XDG_STATE_HOME/gig/` (default
+  `~/.local/state/gig/`) and `--refresh` asks again. `--cached` reads models from
+  the cache and CLI definitions without running discovery or writing the cache.
+  Definition models are always listed. Failed discovery warns and can use an
+  older matching cache entry. `gig who`, `start` and `run` never discover and
+  never read the cache.
+- **Validated preset writes.** `gig preset put` replaces a preset from JSON on
+  stdin, and `gig preset put <name> --check` validates and previews it without
+  saving. `gig preset set` edits one field. `gig preset cp <from> <to> --description <text>`
+  copies a preset with the given description. Writes save atomically.
+  `gig preset show <name> --json` and successful preset edits return the raw
+  preset, `editable`, resolved role picks (`applies`) and the effort choices
+  (`options`). For CLIs that declare `can.effort`, the choices include those
+  levels and any additional levels for the role's model in the cached model list
+  (`gig models`). Field-specific refusals include `error.field`.
+
+`gig` reads no preference from environment variables (the model cache's state
+directory aside). One-launch overrides are `--preset` (`-p`), `--cli` (`-c`),
+`--model` (`-m`) and `--effort` (`-e`). `--effort` passes through on a CLI that
+takes effort. Gig warns on unlisted values only if the CLI lists effort
+levels.
+
+## Install
+
+```sh
+curl -fsSL https://hexokit.com/install | sh -s -- gig
+```
+
+Installs gig (plus the `shll` toolkit manager) through Homebrew, handling tap
+trust for you. If you already have `shll`, `shll install gig` does the same, and
+`gig update` upgrades it later. See [the install guide](docs/site/install.md)
+for building from source, and [hexokit.com](https://hexokit.com) for the whole
+toolkit.
+
+The [shell completion guide](docs/site/install.md#shell-completion) covers zsh,
+bash and fish.
+
+## Commands
+
+```bash
+gig                          # role menu on a terminal, plain roster otherwise
+gig who --all                # every known role with its preset and source
+gig who                      # the session role: CLI, model, effort and where each came from
+gig who review -c codex      # one-launch override
+gig who worker --preset claude-codex   # resolve against a preset for this lookup
+gig who worker --json        # schema-1 JSON envelope for tools
+gig start                    # replace gig with the session agent, interactive
+gig review                   # shorthand for gig start review
+gig start worker --preset claude-codex -- --resume   # extra args after -- go to the agent
+gig run fast "fix the typo"           # headless with a prompt argument
+echo "fix the typo" | gig run fast    # headless: prompt on stdin, the agent's output and exit code out
+gig clis                     # every agent CLI definition with an INSTALLED column
+gig clis show codex          # one definition, flattened through extends
+gig doctor                   # check the local setup and see which preset applies here
+gig preset ls                # every preset, its source, and the machine default
+gig preset use codex         # make a preset the machine default (use --clear to unset)
+gig preset cp claude-codex mine && gig preset set mine review.cli claude
+gig preset show mine         # one preset as written
+gig preset mv mine team      # also: put, unset, rm
+gig role ls                  # shipped roles, then the ones tools registered
+gig role add triage --by fab # register a role for a tool (rm removes it)
+gig hook add hexokit -- xk gig-context   # a context hook: argv after --
+gig hook ls                  # hooks in the order they run (also: rm)
+gig completion zsh           # print the zsh completion script
+```
+
+Also `gig --version`, `gig skill` and `gig update`. Exit codes: `0` success, `1`
+operational failure, `2` usage error; `start` and `run` exit with the agent's
+own code once it runs. `gig -h` and `gig <command> -h` list every command and
+flag, as does the generated
+[command reference](https://hexokit.com/gig/commands/).
