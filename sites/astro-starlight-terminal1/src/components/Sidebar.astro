@@ -1,0 +1,65 @@
+---
+/**
+ * Sidebar — override of Starlight's `Sidebar` slot (change lrsq). The route
+ * middleware (src/routeData.ts) has already narrowed the sidebar to the current
+ * page's site section; this override adds a Docs | Toolkit section switcher
+ * above it on narrow viewports, where Starlight hides the header nav and the
+ * sidebar menu is the only navigation. Desktop keeps the header links and shows
+ * the sidebar alone. Starlight's `<Default />` renders the tree and the mobile
+ * menu footer unchanged.
+ *
+ * Colors come from the site's --c-* tokens (src/styles/terminal.css), so both
+ * themes follow Starlight's data-theme (Constitution V); the tabs keep a visible
+ * :focus-visible ring (Constitution Accessibility).
+ */
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+import { SITE_SECTIONS, sectionForPath } from '../lib/sidebar-map.mjs';
+
+const current = sectionForPath(Astro.url.pathname);
+---
+
+<nav class="section-switch not-content" aria-label="Site section">
+  {
+    SITE_SECTIONS.map((s) => (
+      <a href={s.href} aria-current={s.label === current ? 'true' : undefined}>
+        {s.label}
+      </a>
+    ))
+  }
+</nav>
+<Default />
+
+<style>
+  .section-switch {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--c-border);
+    font-family: var(--sl-font-mono);
+    font-size: 0.85rem;
+  }
+  .section-switch a {
+    flex: 1;
+    text-align: center;
+    padding: 0.4rem 0.5rem;
+    color: var(--c-fg-dim);
+    text-decoration: none;
+    border: 1px solid var(--c-border);
+    border-radius: 4px;
+  }
+  .section-switch a[aria-current='true'] {
+    color: var(--c-fg);
+    border-color: var(--c-accent);
+  }
+  .section-switch a:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 2px;
+  }
+  /* Desktop: the header nav carries the sections (Starlight's 50rem breakpoint). */
+  @media (min-width: 50rem) {
+    .section-switch {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,6 @@
+{"action":"enter","driver":"fab-new","event":"stage-transition","stage":"intake","ts":"2026-12-05T19:17:06Z"}
+{"action":"enter","event":"stage-transition","stage":"apply","ts":"2026-12-05T19:21:40Z"}
+{"action":"enter","event":"stage-transition","stage":"review","ts":"2026-12-05T19:21:40Z"}
+{"action":"enter","event":"stage-transition","stage":"hydrate","ts":"2026-12-05T19:27:43Z"}
+{"event":"review","result":"passed","ts":"2026-12-05T19:27:43Z"}
+{"action":"enter","event":"stage-transition","stage":"ship","ts":"2026-12-05T19:27:43Z"}

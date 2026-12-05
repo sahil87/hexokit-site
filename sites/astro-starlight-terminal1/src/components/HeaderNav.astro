@@ -7,11 +7,17 @@
  * slot is its documented seam for adding header links without forking
  * `Header.astro` (which would fork Starlight's layout CSS for four links). The
  * slot also inherits Starlight's own mobile behavior — social icons are hidden
- * on narrow viewports, and the sidebar carries the same destinations there.
+ * on narrow viewports, where the sidebar's section switcher (Sidebar.astro)
+ * carries the sections instead.
  *
- * The four links: Docs (the product docs at /docs/), Toolkit (the family at
- * /toolkit/), Desktop (the macOS app at /desktop/), GitHub (the product repo —
- * sahil87/hexokit via the roster's repoFor('hexokit')).
+ * The four links (change lrsq): the two site sections from SITE_SECTIONS —
+ * Docs (/docs/) and Toolkit (/toolkit/), each a sidebar of its own — then
+ * Install (the whole-toolkit install page, /toolkit/install/) and GitHub (the
+ * product repo — sahil87/hexokit via the roster's repoFor('hexokit')). The
+ * current page's section is marked `aria-current="true"`; on the install page
+ * itself Install is marked `aria-current="page"` instead. Splash pages (the
+ * product landing and 404) have no section sidebar and mark nothing. Desktop
+ * moved into Docs › Get started.
  *
  * Colors come from the site's --c-* tokens (src/styles/terminal.css), which flip
  * with Starlight's data-theme, so dark-mode parity is automatic (Constitution
@@ -19,24 +25,33 @@
  * (Constitution Accessibility).
  */
 import { repoFor } from '../lib/tool-slugs.ts';
+import { SITE_SECTIONS, sectionForPath } from '../lib/sidebar-map.mjs';
 
-// Site-authored nav: a missing roster entry must fail the build loudly
-// (GithubButton's guard), never link `sahil87/null`.
 const hexokitRepo = repoFor('hexokit');
 if (!hexokitRepo) {
   throw new Error('HeaderNav: `hexokit` is not in the tool roster.');
 }
 
+const INSTALL_HREF = '/toolkit/install/';
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const onInstall = path === INSTALL_HREF;
+const isSplash = Astro.locals.starlightRoute?.entry?.data?.template === 'splash';
+const section = isSplash ? null : sectionForPath(path);
+
+/** `aria-current` value per link: a section is "true", the exact page "page". */
 const links = [
-  { label: 'Docs', href: '/docs/' },
-  { label: 'Toolkit', href: '/toolkit/' },
-  { label: 'Desktop', href: '/desktop/' },
-  { label: 'GitHub', href: `https://github.com/sahil87/${hexokitRepo}` },
+  ...SITE_SECTIONS.map((s) => ({
+    label: s.label,
+    href: s.href,
+    current: !onInstall && s.label === section ? 'true' : undefined,
+  })),
+  { label: 'Install', href: INSTALL_HREF, current: onInstall ? 'page' : undefined },
+  { label: 'GitHub', href: `https://github.com/sahil87/${hexokitRepo}`, current: undefined },
 ];
 ---
 
 <nav class="header-nav not-content" aria-label="Site">
-  {links.map((link) => <a href={link.href}>{link.label}</a>)}
+  {links.map((link) => <a href={link.href} aria-current={link.current}>{link.label}</a>)}
 </nav>
 
 <style>
@@ -54,6 +69,13 @@ const links = [
   }
   .header-nav a:hover {
     color: var(--c-fg);
+  }
+  .header-nav a[aria-current] {
+    color: var(--c-fg);
+    text-decoration: underline;
+    text-decoration-color: var(--c-accent);
+    text-underline-offset: 0.35em;
+    text-decoration-thickness: 2px;
   }
   /* Visible focus state for keyboard users (Constitution Accessibility). */
   .header-nav a:focus-visible {

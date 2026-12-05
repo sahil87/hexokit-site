@@ -78,10 +78,6 @@ function titleizeTail(relNoExt) {
 
 const repoRoot = findRepoRoot(path.dirname(fileURLToPath(import.meta.url)));
 
-/** Tools already reported, so each drift warning prints once per build even
- *  though Astro may evaluate the config more than once. */
-const warned = new Set();
-
 /**
  * Return a tool's complete Starlight sidebar items, placed by the site-authored
  * map in `sidebar-map.mjs` (change vd8i): the hand-authored Overview/Readme/
@@ -90,9 +86,28 @@ const warned = new Set();
  * `/<mount>/<path>` (the mount comes from the roster — `hexokit`'s tree links
  * under `/docs/`). A committed page the map does not know is still listed, in a
  * trailing "More" group; a mapped page that is not committed is skipped. Both
- * print a report-only `::warning::` line and never fail the build.
+ * print a report-only `::warning::` line and never fail the build. A
+ * `detached` map section is left out (see `toolSidebarSection`).
  */
 export function toolSidebarItems(slug) {
+  return buildFor(slug).items;
+}
+
+/**
+ * The items of one `detached` map section of a tool (change lrsq) — e.g.
+ * `toolSidebarSection('shll', 'standards')` for Toolkit › For tool authors.
+ * Empty when the tool or section is unknown.
+ */
+export function toolSidebarSection(slug, sectionId) {
+  return buildFor(slug).detached[sectionId] ?? [];
+}
+
+/** One build per tool per config evaluation: both accessors share it, and the
+ *  drift warnings print once per tool. */
+const built = new Map();
+
+function buildFor(slug) {
+  if (built.has(slug)) return built.get(slug);
   const record = TOOL_ROSTER.find((t) => t.slug === slug);
   const mount = record?.mount ?? slug;
   const siteDir = repoRoot ? path.join(repoRoot, 'content', slug, 'site') : null;
@@ -101,18 +116,18 @@ export function toolSidebarItems(slug) {
     const title = firstH1(fs.readFileSync(path.join(siteDir, rel), 'utf8')) ?? titleizeTail(routePath);
     return { path: routePath, title };
   });
-  const { items, unmapped, stale } = buildToolSidebar(SIDEBAR_MAP[slug], mount, pages);
+  const result = buildToolSidebar(SIDEBAR_MAP[slug], mount, pages);
   // No repo root → no tree was readable; stale warnings would all be noise.
-  if (repoRoot && !warned.has(slug)) {
-    warned.add(slug);
-    for (const p of unmapped) {
+  if (repoRoot) {
+    for (const p of result.unmapped) {
       console.warn(`::warning::sidebar-map: content/${slug}/site/${p}.md is not in src/lib/sidebar-map.mjs — listed under "More" until it is placed.`);
     }
-    for (const p of stale) {
+    for (const p of result.stale) {
       console.warn(`::warning::sidebar-map: ${slug} maps "${p}" but no content/${slug}/site/${p}.md is committed — entry skipped.`);
     }
   }
-  return items;
+  built.set(slug, result);
+  return result;
 }
 
 /**

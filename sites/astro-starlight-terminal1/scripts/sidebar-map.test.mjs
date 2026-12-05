@@ -14,7 +14,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { SIDEBAR_MAP, SITE_PAGES, MORE_LABEL, buildToolSidebar, shortLabel } = await import(
+const { SIDEBAR_MAP, SITE_PAGES, SITE_SECTIONS, MORE_LABEL, buildToolSidebar, shortLabel, sectionForPath } = await import(
   '../src/lib/sidebar-map.mjs'
 );
 const { TOOL_ROSTER } = await import('../src/lib/tool-roster.mjs');
@@ -29,11 +29,12 @@ test('every roster tool has a map entry, and the map names no unknown tool', () 
 
 test('per tool: no duplicate paths, every page names a declared section, all site pages placed', () => {
   for (const [slug, entry] of Object.entries(SIDEBAR_MAP)) {
-    const paths = entry.pages.map((p) => p.path);
+    const paths = entry.pages.map((p) => p.path ?? `slug:${p.slug}`);
     assert.equal(new Set(paths).size, paths.length, `${slug}: duplicate path`);
     const sections = new Set(entry.sections.map((s) => s.id));
     for (const p of entry.pages) {
-      assert.ok(sections.has(p.section), `${slug}: ${p.path} names undeclared section ${p.section}`);
+      assert.ok((p.path === undefined) !== (p.slug === undefined), `${slug}: page needs exactly one of path/slug`);
+      assert.ok(sections.has(p.section), `${slug}: ${p.path} names undeclared section ${p.section}`.replace('undefined', `slug:${p.slug}`));
       assert.ok(p.label && p.label.length <= 24, `${slug}: ${p.path} label missing or over 24 chars`);
     }
     for (const sitePage of Object.keys(SITE_PAGES)) {
@@ -42,10 +43,11 @@ test('per tool: no duplicate paths, every page names a declared section, all sit
   }
 });
 
-test('companions share the fixed order Overview · Install · Workflows · … · Agent skill · Commands · README', () => {
+test('companions share the fixed order Overview · Install · [Workflows] · … · Agent skill · Commands · README', () => {
   for (const slug of TOOL_ROSTER.map((t) => t.slug).filter((s) => s !== 'hexokit')) {
     const labels = SIDEBAR_MAP[slug].pages.filter((p) => p.section === 'main').map((p) => p.label);
-    assert.deepEqual(labels.slice(0, 3), ['Overview', 'Install', 'Workflows'], slug);
+    assert.deepEqual(labels.slice(0, 2), ['Overview', 'Install'], slug);
+    if (labels.includes('Workflows')) assert.equal(labels.indexOf('Workflows'), 2, slug);
     assert.deepEqual(labels.slice(-3), ['Agent skill', 'Commands', 'README'], slug);
   }
 });
@@ -60,6 +62,7 @@ test('hexokit: sections in intent order, For agents collapsed, site pages as slu
     { label: 'Overview', slug: 'docs' },
     { label: 'Install & access', link: '/docs/install' },
     { label: 'Spawn workspaces', link: '/docs/workflows' },
+    { label: 'Desktop app', slug: 'desktop' },
   ]);
   assert.equal(items[2].collapsed, true);
   assert.deepEqual(items[2].items.map((i) => i.label), ['Skill bundle', 'mux verbs']);
@@ -77,16 +80,36 @@ test('empty sections are dropped (Concepts has no committed page)', () => {
   assert.ok(!items.some((i) => i.label === 'Concepts'));
 });
 
-test('inline section renders pages at the top level; labelled subgroup nests', () => {
-  const { items } = buildToolSidebar(SIDEBAR_MAP.shll, 'shll', [page('install'), page('standards/help-dump')]);
+test('a detached section is left out of items and returned separately (shll standards)', () => {
+  const { items, detached, unmapped } = buildToolSidebar(SIDEBAR_MAP.shll, 'shll', [
+    page('install'),
+    page('standards/help-dump'),
+  ]);
   assert.deepEqual(items.slice(0, 2), [
     { label: 'Overview', slug: 'shll' },
     { label: 'Install', link: '/shll/install' },
   ]);
-  const last = items.at(-1);
-  assert.equal(last.label, 'Standards');
-  assert.equal(last.collapsed, true);
-  assert.deepEqual(last.items, [{ label: 'help-dump', link: '/shll/standards/help-dump' }]);
+  assert.ok(!items.some((i) => i.items), 'no nested group left in shll');
+  assert.deepEqual(detached.standards, [{ label: 'help-dump', link: '/shll/standards/help-dump' }]);
+  assert.deepEqual(unmapped, []);
+});
+
+test('a labelled, non-detached section nests as a group', () => {
+  const entry = {
+    sections: [{ id: 'main', label: null }, { id: 'extra', label: 'Extra', collapsed: true }],
+    pages: [{ path: '@overview', section: 'main', label: 'Overview' }, { path: 'x', section: 'extra', label: 'X' }],
+  };
+  const { items } = buildToolSidebar(entry, 'wt', [page('x')]);
+  assert.deepEqual(items, [
+    { label: 'Overview', slug: 'wt' },
+    { label: 'Extra', collapsed: true, items: [{ label: 'X', link: '/wt/x' }] },
+  ]);
+});
+
+test('gig maps no workflows page, so its live tree reports nothing stale', () => {
+  const { stale, unmapped } = buildToolSidebar(SIDEBAR_MAP.gig, 'gig', [page('install'), page('skill')]);
+  assert.deepEqual(stale, []);
+  assert.deepEqual(unmapped, []);
 });
 
 test('unmapped committed page is listed under a trailing More group with a short label', () => {
@@ -121,6 +144,21 @@ test('a page naming an undeclared section falls back to More instead of vanishin
   const { items, unmapped } = buildToolSidebar(entry, 'docs', [page('boards', 'Boards — watch many panes')]);
   assert.deepEqual(unmapped, ['boards']);
   assert.deepEqual(items, [{ label: MORE_LABEL, items: [{ label: 'Boards', link: '/docs/boards' }] }]);
+});
+
+// ─── site sections ──────────────────────────────────────────────────
+
+test('sectionForPath: /docs/* and /desktop/ are Docs, everything else Toolkit', () => {
+  assert.deepEqual(SITE_SECTIONS.map((s) => s.label), ['Docs', 'Toolkit']);
+  assert.equal(sectionForPath('/docs/'), 'Docs');
+  assert.equal(sectionForPath('/docs/skill/mux/'), 'Docs');
+  assert.equal(sectionForPath('/docs'), 'Docs');
+  assert.equal(sectionForPath('/desktop/'), 'Docs');
+  assert.equal(sectionForPath('/toolkit/install/'), 'Toolkit');
+  assert.equal(sectionForPath('/shll/standards/help-dump/'), 'Toolkit');
+  assert.equal(sectionForPath('/reference/command-index/'), 'Toolkit');
+  assert.equal(sectionForPath('/docsearch/'), 'Toolkit');
+  assert.equal(sectionForPath('/'), 'Toolkit');
 });
 
 // ─── shortLabel ──────────────────────────────────────────────────────
