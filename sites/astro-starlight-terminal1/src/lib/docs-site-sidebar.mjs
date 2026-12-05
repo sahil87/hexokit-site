@@ -5,10 +5,11 @@
  * tool (explicit `items:` arrays, NOT autogenerate), but the docs/site page set is
  * author-VARIABLE — a tool ships any number of nested pages, landed by the daily
  * pull. So static per-tool entries can't enumerate them. This helper walks the
- * committed tree at config-evaluation time (build start) and returns the sidebar
- * items for a given tool, which the config APPENDS to that tool's hand-authored
- * items — the hand-authored Overview/Readme/Commands entries are untouched, and the
- * variable docs/site pages appear automatically with zero per-page maintenance.
+ * committed tree at config-evaluation time (build start) and returns each tool's
+ * complete sidebar items — the hand-authored Overview/Readme/Commands entries and
+ * the pulled pages together — placed (group, order, short label) by the
+ * site-authored map in `sidebar-map.mjs` (change vd8i). A pulled page the map
+ * does not know still appears, under a trailing "More" group.
  *
  * Mount math matches the dynamic route exactly (content/<slug>/site/<path>.md →
  * link `/<mount>/<path>`; namespace moved to root by change 3ke3; the URL segment
@@ -22,6 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TOOL_ROSTER } from './tool-roster.mjs';
+import { SIDEBAR_MAP, buildToolSidebar } from './sidebar-map.mjs';
 
 const MAX_ASCENT = 12;
 
@@ -76,24 +78,41 @@ function titleizeTail(relNoExt) {
 
 const repoRoot = findRepoRoot(path.dirname(fileURLToPath(import.meta.url)));
 
+/** Tools already reported, so each drift warning prints once per build even
+ *  though Astro may evaluate the config more than once. */
+const warned = new Set();
+
 /**
- * Return the Starlight sidebar items for a tool's committed docs/site tree, as a
- * flat list of `{ label, link }` entries (one per page). Empty when the tool has
- * no committed `content/<slug>/site/` tree. Labels come from each page's first H1
- * (fallback: titleized path tail); links are absolute site paths `/<mount>/<path>`
- * (the mount comes from the roster — `hexokit`'s tree links under `/docs/`).
+ * Return a tool's complete Starlight sidebar items, placed by the site-authored
+ * map in `sidebar-map.mjs` (change vd8i): the hand-authored Overview/Readme/
+ * Commands entries plus every committed `content/<slug>/site/**` page, grouped,
+ * ordered and labelled by the map. Links are absolute site paths
+ * `/<mount>/<path>` (the mount comes from the roster — `hexokit`'s tree links
+ * under `/docs/`). A committed page the map does not know is still listed, in a
+ * trailing "More" group; a mapped page that is not committed is skipped. Both
+ * print a report-only `::warning::` line and never fail the build.
  */
-export function docsSiteSidebarItems(slug) {
-  if (!repoRoot) return [];
+export function toolSidebarItems(slug) {
   const record = TOOL_ROSTER.find((t) => t.slug === slug);
   const mount = record?.mount ?? slug;
-  const siteDir = path.join(repoRoot, 'content', slug, 'site');
-  return walkMarkdown(siteDir).map((rel) => {
+  const siteDir = repoRoot ? path.join(repoRoot, 'content', slug, 'site') : null;
+  const pages = (siteDir ? walkMarkdown(siteDir) : []).map((rel) => {
     const routePath = rel.replace(/\.md$/i, '');
-    const abs = path.join(siteDir, rel);
-    const label = firstH1(fs.readFileSync(abs, 'utf8')) ?? titleizeTail(routePath);
-    return { label, link: `/${mount}/${routePath}` };
+    const title = firstH1(fs.readFileSync(path.join(siteDir, rel), 'utf8')) ?? titleizeTail(routePath);
+    return { path: routePath, title };
   });
+  const { items, unmapped, stale } = buildToolSidebar(SIDEBAR_MAP[slug], mount, pages);
+  // No repo root → no tree was readable; stale warnings would all be noise.
+  if (repoRoot && !warned.has(slug)) {
+    warned.add(slug);
+    for (const p of unmapped) {
+      console.warn(`::warning::sidebar-map: content/${slug}/site/${p}.md is not in src/lib/sidebar-map.mjs — listed under "More" until it is placed.`);
+    }
+    for (const p of stale) {
+      console.warn(`::warning::sidebar-map: ${slug} maps "${p}" but no content/${slug}/site/${p}.md is committed — entry skipped.`);
+    }
+  }
+  return items;
 }
 
 /**
@@ -104,7 +123,7 @@ export function docsSiteSidebarItems(slug) {
  * (`/<legacy>/<path>` → `/<mount>/<path>/` — change it5d: `/run-kit/install` →
  * `/docs/install/`). Returns an object shaped for Astro's `redirects:` config,
  * enumerated programmatically because Astro static builds cannot
- * wildcard-redirect. Walks the SAME committed trees `docsSiteSidebarItems` lists
+ * wildcard-redirect. Walks the SAME committed trees `toolSidebarItems` lists
  * (same `content/<slug>/site/**` collector, same `walkMarkdown`), so the redirect
  * set and the live page set cannot drift. The destination carries a trailing slash
  * to match the dynamic route's trailing-slash directory serving; the source is the

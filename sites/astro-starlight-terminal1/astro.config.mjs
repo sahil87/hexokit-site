@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import mdx from '@astrojs/mdx';
-import { docsSiteSidebarItems } from './src/lib/docs-site-sidebar.mjs';
+import { toolSidebarItems } from './src/lib/docs-site-sidebar.mjs';
 import { siteRedirects } from './src/lib/site-redirects.mjs';
 import { TOOL_ROSTER } from './src/lib/tool-roster.mjs';
 
@@ -109,15 +109,12 @@ export default defineConfig({
       sidebar: [
         {
           label: 'Docs',
-          items: [
-            { label: 'Overview', slug: 'docs' },
-            { label: 'Readme', slug: 'docs/readme' },
-            { label: 'Commands', slug: 'docs/commands' },
-            // Build-time-generated entries for HexoKit's pulled docs/site tree
-            // (content/hexokit/site/**) — install, boards, notifications, skill
-            // pages, … Empty until the daily pull lands a tree.
-            ...docsSiteSidebarItems('hexokit'),
-          ],
+          // HexoKit's own pages, grouped by reader intent (Get started · Guides ·
+          // Concepts · For agents · Reference) by the site-authored map in
+          // src/lib/sidebar-map.mjs — the hand-authored Overview/Readme/Commands
+          // plus the pulled docs/site tree (content/hexokit/site/**). A pulled page
+          // the map does not know lands under "More" with a build ::warning::.
+          items: toolSidebarItems('hexokit'),
         },
         {
           label: 'Toolkit',
@@ -135,15 +132,10 @@ export default defineConfig({
           items: COMPANIONS.map((t) => ({
             label: t.label,
             collapsed: true,
-            items: [
-              { label: 'Overview', slug: t.mount },
-              { label: 'Readme', slug: `${t.mount}/readme` },
-              { label: 'Commands', slug: `${t.mount}/commands` },
-              // Build-time-generated entries for the tool's pulled docs/site tree
-              // (content/<slug>/site/**) — including any install/workflows pages the
-              // tool repo publishes. Empty until the daily pull lands a tree.
-              ...docsSiteSidebarItems(t.slug),
-            ],
+            // Fixed order for every companion (Overview · Install · Workflows ·
+            // tool-specific pages · Agent skill · Commands · README), from the
+            // site-authored map in src/lib/sidebar-map.mjs.
+            items: toolSidebarItems(t.slug),
           })),
         },
         {

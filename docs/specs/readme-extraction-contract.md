@@ -401,7 +401,7 @@ verifier (§7 command/flag cross-check, a report-only reporter — not Zod-schem
   in the site `package.json` (pinned to the version astro core uses) so the bare import resolves under
   strict pnpm; this makes an existing dep importable, adding no new runtime dependency and no new
   transitive weight (Constitution VI). The component renders on a **parallel per-tool `readme` page**
-  (`src/content/docs/tools/<slug>/readme.mdx`, slug `/<slug>/readme`, sidebar label "Readme") —
+  (`src/content/docs/tools/<slug>/readme.mdx`, slug `/<slug>/readme`, sidebar label "README") —
   a sibling of the generated `commands` page — **NOT** injected into `overview.mdx`. Each tool's
   `overview.mdx` is a thin directory entry (GithubButton + 1–2 sentence framing + nav links to the
   readme / commands pages and any `docs/site/` pages the tool publishes, e.g. install / workflows); the
@@ -435,14 +435,17 @@ verifier (§7 command/flag cross-check, a report-only reporter — not Zod-schem
   benign build `[WARN]`); the producer avoids it by not reusing one of those three names. Missing tree →
   no pages emitted, build succeeds
   (degrades cleanly, same discipline as a missing README slice).
-- **`docs/site/` sidebar** (change `x0br`): the Starlight sidebar is hand-authored per tool (explicit
-  `items:` arrays, NOT `autogenerate`). A build-time helper
+- **`docs/site/` sidebar** (change `x0br`; placement by change `vd8i`): the Starlight sidebar is
+  hand-authored per tool (explicit `items:` arrays, NOT `autogenerate`). A build-time helper
   ([`src/lib/docs-site-sidebar.mjs`](../../sites/astro-starlight-terminal1/src/lib/docs-site-sidebar.mjs))
-  walks `content/<slug>/site/**` at config-evaluation time and produces a flat list of `{ label, link }`
-  entries (label = the page's first H1, link = `/<slug>/<path>`), which `astro.config.mjs`
-  **appends** to each tool's hand-authored `items:` array. So the variable docs/site pages appear in
-  the sidebar automatically with zero per-page maintenance, beneath the hand-authored
-  Overview/Readme/Commands entries; a tool with no tree gets no extra entries.
+  walks `content/<slug>/site/**` at config-evaluation time, and the site-authored map
+  [`src/lib/sidebar-map.mjs`](../../sites/astro-starlight-terminal1/src/lib/sidebar-map.mjs) places
+  every page — group, order and short sidebar label — alongside the tool's Overview/Readme/Commands
+  entries (`link = /<mount>/<path>`). The producer's first H1 stays the **page title**; the sidebar
+  label is the site's. A page the map does not place still appears automatically, in a trailing
+  "More" group labelled from its H1 (text before ` — `), with a report-only build `::warning::` —
+  so a producer never has to touch the site to publish a page. A tool with no tree gets no extra
+  entries.
 
 ### GIVEN/WHEN/THEN
 
@@ -933,6 +936,7 @@ The single **machine-anchored** definition of the deduction + strip + verify beh
 
 | Date | Change |
 |------|--------|
+| 2026-12-05 | Sidebar placement (change `vd8i`): the §9 docs/site sidebar is no longer a flat H1-labelled list appended after the hand-written entries — the site-authored `sidebar-map.mjs` sets each page's group, order and short label; unplaced pages still appear under "More" with a report-only `::warning::`. The producer contract is unchanged (the H1 stays the page title). The readme page's sidebar label is "README". |
 | 2026-09-28 | Repo update (change `260928-9cha`): after the R2 GitHub rename, the product's `slug:repo` pair is `hexokit:hexokit` (`content/hexokit/` sources from `sahil87/hexokit`) in both steps. No producer-facing change. |
 | 2026-09-10 | Slug≠repo note (change `it5d`): §8 records that the site's file slug may differ from the source repo — the product's `slug:repo` pair is `hexokit:run-kit` (`content/hexokit/` sources from `sahil87/run-kit`), and the README step and the docs/site step carry the same pairs in lockstep. No producer-facing change. |
 | 2026-07-18 | Reconciled prose to consumer-code fixes (change `715p` — drift-checker false positives). New **§7.1 "Detection mechanics — the false-positive guards"**: `findUnknownTokens` now (1) stops the flag scan at a bare `--` end-of-options separator, (2) stops it at an angle-bracket `<placeholder>` token (angle-only — `[optional]` does not stop), (3) seeds cobra `completion`/`help` as valid leaf root-children (excluded from every dump by `help-dump-contract.md` §4) — **gated on the root already being a cobra parent** (≥1 real subcommand) so a leaf-root dump like `tu` (`commands: []`) is not falsely turned into a non-leaf that flags its own real tails, and (4) applies a checker-only `UNDUMPED_TOKENS` allowlist for tokens real-but-undumped (the fab-kit sibling-binary command set + hop's hidden `--shim-plan`; hiddenness is not representable in `help/<tool>.json`). Merged dumps rejected (upstream-blocked + changes rendered surfaces). **§closure lint** + the §8 **README-slice link lint** now scan **code-masked** text (fenced blocks + inline `` `code` `` spans blanked, reusing the CommonMark fence discipline) so an illustrative link/image inside a code sample is not flagged; the render-side rewriter is unchanged (its no-fence-tracking over-reach stays, rendering frozen). Remaining warning classes (hop launcher positionals, wt aliases, shll legacy/historical/fenced artifacts, `run-kit url`) stay warned — out of scope. `help-dump-contract.md` untouched (no dump-side change). Code-side change; the machine anchor `extract-readme.ts` stays authoritative and the prose is reconciled to it. |
