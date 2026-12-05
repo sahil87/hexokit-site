@@ -116,11 +116,9 @@ test('desktop card commands name a real command', () => {
   }
 });
 
-test('toolkit edges: tool slugs resolve through the roster to their mount', () => {
-  const toolEdges = TOOLKIT_EDGES.filter((e) => e.slug !== 'desktop');
-  assert.equal(toolEdges.length, 5, 'expected five tool edges plus the desktop edge');
-
-  for (const edge of toolEdges) {
+test('toolkit edges: every edge is a roster tool linking its mount', () => {
+  assert.equal(TOOLKIT_EDGES.length, 6, 'a hexagon has six edges');
+  for (const edge of TOOLKIT_EDGES) {
     assert.ok(isToolSlug(edge.slug), `\`${edge.slug}\` is not a roster tool slug`);
     assert.equal(
       edge.href,
@@ -130,17 +128,17 @@ test('toolkit edges: tool slugs resolve through the roster to their mount', () =
   }
 });
 
-test('the desktop edge links the desktop page, not the landing anchor', () => {
-  const desktop = TOOLKIT_EDGES.find((e) => e.slug === 'desktop');
-  assert.ok(desktop, 'no desktop edge');
-  assert.equal(desktop.href, '/desktop/');
-  assert.equal(isToolSlug('desktop'), false, '`desktop` is an app page, not a roster tool');
+test('the HexoKit edge links the product docs at /docs/', () => {
+  const hexokit = TOOLKIT_EDGES.find((e) => e.slug === 'hexokit');
+  assert.ok(hexokit, 'no HexoKit edge');
+  assert.equal(hexokit.href, '/docs/');
+  assert.equal(hexokit.label, 'HexoKit');
 });
 
 test('toolkit edges are the six expected tools, in clockwise order', () => {
   assert.deepEqual(
     TOOLKIT_EDGES.map((e) => e.slug),
-    ['fab-kit', 'wt', 'idea', 'tu', 'hop', 'desktop'],
+    ['hexokit', 'fab-kit', 'gig', 'wt', 'tu', 'hop'],
   );
   for (const edge of TOOLKIT_EDGES) {
     assert.ok(edge.blurb.length > 0, `edge \`${edge.slug}\` has no blurb`);
