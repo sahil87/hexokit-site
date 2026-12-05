@@ -32,10 +32,10 @@
  * roster is a fixed, known set, deliberately SITE-AUTHORED (not derived from
  * `help/` or `content/`): the producer repos do not dictate the site's route map.
  *
- * Display order = the product first, then the companions in the hexagon order
- * (fab-kit, wt, idea, tu, hop), then the companions off the hexagon (gig), then
- * shll. Every iterating surface (sidebar Tools
- * group, ToolsIndex, VersionTable, the llms endpoints) follows this order.
+ * Display order = the product first, then fab-kit, wt, idea, tu, hop, gig, then
+ * shll. Every iterating surface (sidebar Tools group, ToolsIndex, VersionTable,
+ * the llms endpoints) follows this order. The landing hexagon does NOT: its six
+ * edges and their order are landing copy (`TOOLKIT_EDGES` in landing-data.ts).
  */
 
 /** @typedef {Object} ToolRecord

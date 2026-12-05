@@ -40,7 +40,7 @@ In render order:
 | `#desktop` | The card copy is authored in the template from the README's desktop-app section; `DESKTOP_COMMANDS` supplies the `rk desktop install` / `rk desktop update` block. Links `/docs/install/` (the page, not its `#desktop-app-macos` anchor, so an upstream heading rename cannot break it). |
 | `footer.landing-footer` | `FOOTER_LINKS` — Docs, Toolkit, GitHub, Discord, versions.json, llms.txt. Starlight's own `Footer.astro` copyright row still renders below it. |
 
-The section `id`s are in-page anchor targets: the hero CTA targets `#install`, and `#desktop` is the marketing card. The hexagon's `desktop` edge targets the separate `/desktop/` page, not this anchor.
+The section `id`s are in-page anchor targets: the hero CTA targets `#install`, and `#desktop` is the marketing card. The hexagon has no `desktop` edge since change `9noz`; the desktop app lives in the Docs section (`/desktop/`) and this card.
 
 ## `landing-data.ts` and its contract test
 
@@ -51,7 +51,7 @@ Every `LandingImage` carries `src`, `alt`, and the **real** intrinsic `width`/`h
 `scripts/landing-data.test.mjs` (`node --test`, Node ≥ 22 native `.ts` type-stripping, the `scripts/terminal-toolcard.test.mjs` harness) is the contract. It asserts:
 
 - **The `vn39` hard rule, mechanized.** Every backticked `` `rk <verb>` `` token across all copy strings (hero, feature titles/copy/alt, edge blurbs) names an entry of the repo-root `help/hexokit.json` `root.commands[].name`. A sub-verb like `rk desktop install` validates on its first word. "boards" is deliberately prose and never backticked; a copy edit introducing `` `rk boards` `` fails here. Two guard tests keep the check from going vacuous and pin the negative case.
-- **Roster-derived links.** Every `TOOLKIT_EDGES` entry whose slug is a tool passes `isToolSlug` and links `` `/${mountFor(slug)}/` ``; the `desktop` edge links `/desktop/`, not `#desktop`; the six are the expected tools in clockwise order.
+- **Roster-derived links.** All six `TOOLKIT_EDGES` entries are roster tools: each passes `isToolSlug` and links `` `/${mountFor(slug)}/` `` (the HexoKit edge therefore links `/docs/`); the six are the expected tools in clockwise order (`hexokit, fab-kit, gig, wt, tu, hop`).
 - **The exact lists.** `INSTALL_LINES` are the two strings in order; `FOOTER_LINKS` are the six in order; `GITHUB_URL` is roster-derived; every feature card is complete and links under `/docs/`; every image has alt text; and the declared dimensions match the committed webp files on disk.
 
 CI's `node --test scripts/*.test.mjs` picks the file up with no workflow edit.
@@ -91,7 +91,9 @@ Every rule in this block is prefixed `body:has(.landing)`, so no docs page is af
 
 ## `ToolkitHexagon.astro`
 
-The `#toolkit` section: the cube-in-hexagon brand mark with the six companions on its six edges, plus an adjacent textual list.
+The `#toolkit` section: the cube-in-hexagon brand mark with six toolkit tools on its six edges, plus an adjacent textual list. The lead reads "HexoKit and five small CLIs, one on each edge. `shll` installs them all."
+
+- **The edge set and order are landing copy** (change `9noz`). Clockwise from the top edge: **HexoKit**, then the tools in workflow order — fab-kit (plan), gig (who does it), wt (where it runs), tu (what it costs), hop (getting around). The family is larger than six, so `idea` and `shll` are not on the hexagon (both are on `/toolkit/`, linked by "See the whole toolkit"), and `desktop` — HexoKit's own app, not a tool — is not either. This order is deliberately **independent of the roster's display order** (`tool-roster.mjs`), which drives the sidebar, tool listings and llms endpoints.
 
 - **The SVG is decorative** — `aria-hidden="true"`, `focusable="false"`. Its polygon coordinates AND fill colours are copied verbatim from `src/assets/logo.svg` (viewBox `7 10 50 44`) — the same fixed greys in both themes; it is inlined only so the edge labels can be positioned against the same box.
 - **The six labels are ordinary HTML `<a>` elements** positioned over the mark by a per-index `EDGE_POSITIONS` entry (`top`/`left`/`translate` custom properties). Side labels are pushed fully clear of the box rather than centred on the edge midpoint, where the label chip and the artwork fought each other and the longest label was clipped. Each has a visible `:focus-visible` ring; tab order follows `TOOLKIT_EDGES`.
@@ -102,7 +104,7 @@ The `#toolkit` section: the cube-in-hexagon brand mark with the six companions o
 
 The landing carries site-authored copy, so the hard `vn39` rule binds it (mechanized by the contract test above) and two hand-copy surfaces need naming:
 
-1. **The six hexagon blurbs** (`TOOLKIT_EDGES[].blurb`) are the landing's own short lines (6–7 words each: "a plan before any agent writes code.", "throwaway git worktrees, one per change.", "catch an idea without breaking flow.", "what your AI coding sessions cost.", "jump to any of your repos.", "the Mac app around the dashboard."). They are NOT a copy of the longer one-liners in `src/content/docs/toolkit/index.mdx` § The six companions and are not expected to match them word for word; the only cross-file discipline is that both describe the same job for each tool, so when a tool's job changes, edit both on purpose (a9xx).
+1. **The six hexagon blurbs** (`TOOLKIT_EDGES[].blurb`) are the landing's own short lines (6–7 words each: "every tmux pane, live in your browser.", "a plan before any agent writes code.", "which agent and model plays each role.", "throwaway git worktrees, one per change.", "what your AI coding sessions cost.", "jump to any of your repos."). They are NOT a copy of the longer one-liners in `src/content/docs/toolkit/index.mdx` § The companions and are not expected to match them word for word; the only cross-file discipline is that both describe the same job for each tool, so when a tool's job changes, edit both on purpose (a9xx).
 2. **The author links** (GitHub / LinkedIn `ahujasahil` / noon.design) exist in exactly two carriers: `Footer.astro` (LinkedIn + noon.design on the copyright row) and the `TerminalPrompt` `whoami` egg (all three). The landing adds no third copy. See [tool-page-rubric](../../../../../docs/memory/conventions/tool-page-rubric.md).
 
 ## Shared surfaces the landing inherits but does not edit
@@ -207,10 +209,16 @@ On `/`, the theme select and the header nav MUST remain visible and clickable at
 *Introduced by*: 260910-lvnp-hexokit-landing
 
 ### The landing's blurbs are their own, shorter set
-**Decision**: `TOOLKIT_EDGES[].blurb` is landing copy — one 6–7-word line per companion; `src/content/docs/toolkit/index.mdx` keeps the long one-liners for the directory page, and the two sets are not a copy of each other.
+**Decision**: `TOOLKIT_EDGES[].blurb` is landing copy — one 6–7-word line per edge tool; `src/content/docs/toolkit/index.mdx` keeps the long one-liners for the directory page, and the two sets are not a copy of each other.
 **Why**: A landing blurb and a directory-page blurb do different jobs, and the verbatim coupling cost about 30 words in the page's densest section for no reader benefit; Sahil chose decoupling explicitly after copy study 2.
 **Rejected**: Keeping the verbatim copy and taking the word cut elsewhere — the blurbs were the least natural strings left on the page.
 *Introduced by*: 260910-a9xx-landing-copy-minimal
+
+### The hexagon is a curated six, in its own order
+**Decision**: the six edges are HexoKit, fab-kit, gig, wt, tu, hop (clockwise from the top); `desktop` and `idea` are off the hexagon, and the edge order is landing-only, not the roster order.
+**Why**: the family grew to seven tools plus `shll`, and `desktop` (an app page, not a tool) held an edge while `gig` had none. Putting the product on the top edge frames the hexagon as the toolkit; the clockwise order reads as the workflow. The roster order serves listings and stays put, so the landing can be re-curated without reordering the sidebar.
+**Rejected**: keeping HexoKit as the hexagon's centre with six companions (the seventh companion would still need dropping, and the lead's "six edges" claim had already gone stale); dropping `hop` instead of `idea` (the user chose `idea`); making the roster follow the hexagon (couples a marketing choice to every listing).
+*Introduced by*: 261205-9noz-landing-hexagon-edges
 
 ### Copy follows the minimal, natural register
 **Decision**: Every string on the landing is written to be said aloud — short sentences with one claim each, outcome over mechanism, plain punctuation, the reader's own words bare, no insider terms — per `fab/project/context.md` § Copy on this site, which points at the two studies in `docs/findings/` (`landing-copy-study.md` for structure and claims, `landing-copy-study-2-minimal.md` for volume and register). Two user-decided exceptions to study 2's shortest versions: card 7 keeps "Quake-style" once and card 6 keeps the GUI display as a third short item.

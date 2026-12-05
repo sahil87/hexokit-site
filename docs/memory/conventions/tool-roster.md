@@ -31,7 +31,7 @@ HexoKit's record is `{ slug: 'hexokit', label: 'HexoKit', mount: 'docs', repo: '
 
 Exports: `TOOL_ROSTER` (the records), `TOOL_SLUGS` (derived — never a second list), and the helpers `mountFor(slug)`, `slugForMount(segment)` (**null** when the segment is not a tool mount — `toolkit`, `reference`, `desktop`), `repoFor(slug)`, `labelFor(slug)`, `isToolSlug(slug)`, `isToolMount(segment)`.
 
-Display order is **the product first, then the companions in the hexagon order, then the companions off the hexagon, then shll**: `hexokit, fab-kit, wt, idea, tu, hop, gig, shll`. `gig` is the one companion off the hexagon: its six edges are full (five tools plus `desktop`). Every iterating surface (the sidebar Tools group, `ToolsIndex`, `VersionTable`, the llms endpoints) follows the roster order.
+Display order is **the product first, then the companions, then shll**: `hexokit, fab-kit, wt, idea, tu, hop, gig, shll`. Every iterating surface (the sidebar Tools group, `ToolsIndex`, `VersionTable`, the llms endpoints) follows the roster order. The landing hexagon does **not**: its six edges (`hexokit, fab-kit, gig, wt, tu, hop`, change `9noz`) are a curated landing set in their own order, held in `TOOLKIT_EDGES` — the roster order is never re-derived from it.
 
 `tool-slugs.ts` is the typed re-export for the TS graph: it keeps its pre-roster export names (`TOOL_SLUGS`, `ToolSlug`, `isToolSlug`) so existing imports compile unchanged, adds the `ToolRecord` type, and re-exports the helpers. `astro.config.mjs` and `docs-site-sidebar.mjs` import the `.mjs` directly.
 
@@ -39,7 +39,7 @@ Consumers routed through the roster include: `astro.config.mjs` (redirects + sid
 
 **The landing page is a roster consumer.** [`/`](../../../sites/astro-starlight-terminal1/docs/memory/site/landing-page.md) resolves through `src/lib/tool-slugs.ts` rather than hardcoding any path:
 
-- **`mountFor(slug)`** builds the five tool hrefs on the toolkit hexagon, wrapped in a `mountHref` helper that **throws naming the slug** when it is not in the roster, so an unrostered edge fails the build instead of emitting `/null/` (the `HeaderNav`/`GithubButton` guard idiom). The sixth edge, `desktop`, is not a roster tool and links `/desktop/` directly.
+- **`mountFor(slug)`** builds all six tool hrefs on the toolkit hexagon (the HexoKit edge resolves to `/docs/`), wrapped in a `mountHref` helper that **throws naming the slug** when it is not in the roster, so an unrostered edge fails the build instead of emitting `/null/` (the `HeaderNav`/`GithubButton` guard idiom).
 - **`labelFor`**-shaped display: each edge carries its own visible `label` alongside the roster `slug`, so the mark's labels stay short without the roster owning presentation.
 - **`repoFor('hexokit')`** builds the hero's GitHub CTA and the footer's GitHub link as `https://github.com/sahil87/${repo}` — the same idiom `HeaderNav.astro` uses, so the URL follows the roster through any future repo rename.
 - **`isToolSlug`** gates the contract test (`scripts/landing-data.test.mjs`), which asserts every tool edge is a real roster slug and links `` `/${mountFor(slug)}/` ``. HexoKit's mount already differs from its slug, so a hardcoded `/<slug>/` is a live bug class on this page, not a hypothetical one — the test is what keeps it from reappearing.

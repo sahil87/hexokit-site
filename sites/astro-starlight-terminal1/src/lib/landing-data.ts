@@ -14,7 +14,7 @@
  *      from its slug, so hardcoded `/<slug>/` paths are a known bug class.
  *
  * THE BLURBS ARE LANDING COPY, NOT A COPY: `TOOLKIT_EDGES[].blurb` is the
- * landing's own, deliberately short (6–7-word) line per companion (copy study 2,
+ * landing's own, deliberately short (6–7-word) line per edge tool (copy study 2,
  * change a9xx). `src/content/docs/toolkit/index.mdx` § The companions keeps
  * the long form for the directory page. The two sets describe the same job per
  * tool but are NOT expected to match word for word — when a tool's job changes,
@@ -58,11 +58,11 @@ export interface FeatureCard {
 
 /** One label around the toolkit hexagon. */
 export interface ToolkitEdge {
-  /** Roster slug, or `'desktop'` for the app (not a roster tool). */
+  /** Roster slug. */
   slug: string;
   /** Visible label text. */
   label: string;
-  /** Site-absolute target — a roster mount, or `/desktop/`. */
+  /** Site-absolute target — the tool's roster mount. */
   href: string;
   /**
    * One short line — the landing's own "what it's for" (6–7 words), not a copy
@@ -213,11 +213,22 @@ export const FEATURES: readonly FeatureCard[] = [
 ];
 
 /**
- * The six hexagon edges, clockwise from the top edge. Five are roster tools
- * resolved through `mountFor`; `desktop` is S3's thin app page, not a tool.
- * Blurbs are the landing's own short lines (see the header note).
+ * The six hexagon edges, clockwise from the top edge: HexoKit, then the tools
+ * in workflow order — plan (fab-kit), who does it (gig), where it runs (wt),
+ * what it costs (tu), getting around (hop). Every edge is a roster tool resolved
+ * through `mountFor`. The family is larger than six (idea, shll), so this is a
+ * curated landing set, and its order is landing copy: it is deliberately NOT the
+ * roster's display order (tool-roster.mjs), which drives the sidebar, tool
+ * listings and llms endpoints. Blurbs are the landing's own short lines (see
+ * the header note).
  */
 export const TOOLKIT_EDGES: readonly ToolkitEdge[] = [
+  {
+    slug: 'hexokit',
+    label: 'HexoKit',
+    href: mountHref('hexokit'),
+    blurb: 'every tmux pane, live in your browser.',
+  },
   {
     slug: 'fab-kit',
     label: 'fab-kit',
@@ -225,16 +236,16 @@ export const TOOLKIT_EDGES: readonly ToolkitEdge[] = [
     blurb: 'a plan before any agent writes code.',
   },
   {
+    slug: 'gig',
+    label: 'gig',
+    href: mountHref('gig'),
+    blurb: 'which agent and model plays each role.',
+  },
+  {
     slug: 'wt',
     label: 'wt',
     href: mountHref('wt'),
     blurb: 'throwaway git worktrees, one per change.',
-  },
-  {
-    slug: 'idea',
-    label: 'idea',
-    href: mountHref('idea'),
-    blurb: 'catch an idea without breaking flow.',
   },
   {
     slug: 'tu',
@@ -247,12 +258,6 @@ export const TOOLKIT_EDGES: readonly ToolkitEdge[] = [
     label: 'hop',
     href: mountHref('hop'),
     blurb: 'jump to any of your repos.',
-  },
-  {
-    slug: 'desktop',
-    label: 'desktop',
-    href: '/desktop/',
-    blurb: 'the Mac app around the dashboard.',
   },
 ];
 

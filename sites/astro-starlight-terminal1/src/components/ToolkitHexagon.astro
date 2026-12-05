@@ -1,8 +1,10 @@
 ---
 /**
  * ToolkitHexagon — the `#toolkit` section of the landing page (change lvnp):
- * the cube-in-hexagon brand mark with the six companion tools sitting on its
- * six edges, plus the adjacent textual list.
+ * the cube-in-hexagon brand mark with six toolkit tools sitting on its six
+ * edges — HexoKit on top, then fab-kit, gig, wt, tu and hop clockwise (change
+ * 9noz) — plus the adjacent textual list. The edge set and order come from
+ * `TOOLKIT_EDGES` and are landing-only; the full family is on /toolkit/.
  *
  * WHY THE LABELS ARE HTML ANCHORS OVER THE SVG, NOT `<a>` INSIDE IT:
  * keyboard focus, visible focus rings and screen-reader reading order are all
@@ -62,7 +64,7 @@ const edges = TOOLKIT_EDGES.map((edge, i) => ({
     <a href="/toolkit/">The HexoKit toolkit</a>
   </h2>
   <p class="landing-toolkit-lead">
-    HexoKit is the cockpit. Six small tools sit on its six edges, and{' '}
+    HexoKit and five small CLIs, one on each edge.{' '}
     <a href="/shll/"><code>shll</code></a> installs them all.
   </p>
 
