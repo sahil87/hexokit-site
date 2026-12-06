@@ -1,7 +1,7 @@
 {
   "tool": "fab",
-  "version": "2.33.1",
-  "captured_at": "2026-12-05T16:20:10Z",
+  "version": "2.33.3",
+  "captured_at": "2026-12-06T16:20:51Z",
   "schema_version": 1,
   "root": {
     "name": "fab",
@@ -315,7 +315,7 @@
         "path": "fab log",
         "short": "Append-only JSON logging to .history.jsonl",
         "usage": "fab log",
-        "text": "Usage:\n  fab log [command]\n\nAvailable Commands:\n  command     Log a skill invocation\n  confidence  Log a confidence score change\n  dispatch    Log a native worker run's start or end\n  review      Log a review outcome\n  transition  Log a stage transition\n\nUse \"fab log [command] --help\" for more information about a command.\n",
+        "text": "Usage:\n  fab log [command]\n\nAvailable Commands:\n  command     Log a skill invocation\n  confidence  Log a confidence score change\n  dispatch    Log a native worker run's start or end\n  review      Log a review outcome\n  task        Append a task completion to .history.jsonl\n  transition  Log a stage transition\n\nUse \"fab log [command] --help\" for more information about a command.\n",
         "commands": [
           {
             "name": "command",
@@ -347,6 +347,14 @@
             "short": "Log a review outcome",
             "usage": "fab log review <change> <result> [rework]",
             "text": "Usage:\n  fab log review <change> <result> [rework]\n",
+            "commands": []
+          },
+          {
+            "name": "task",
+            "path": "fab log task",
+            "short": "Append a task completion to .history.jsonl",
+            "usage": "fab log task <change> <task-id> <action>",
+            "text": "Usage:\n  fab log task <change> <task-id> <action>\n\nExamples:\n  fab log task b91h T003 done\n",
             "commands": []
           },
           {

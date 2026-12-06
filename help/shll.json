@@ -1,14 +1,14 @@
 {
   "tool": "shll",
-  "version": "v0.3.3",
-  "captured_at": "2026-12-05T16:20:10Z",
+  "version": "v0.3.5",
+  "captured_at": "2026-12-06T16:20:51Z",
   "schema_version": 1,
   "root": {
     "name": "shll",
     "path": "shll",
     "short": "meta-CLI for the HexoKit toolkit",
     "usage": "shll [flags]",
-    "text": "shll — meta-CLI for the HexoKit toolkit.\n\nshll composes operations that span every per-tool CLI (hop, wt, fab-kit, hexokit, tu, idea)\nso you have one entry point for cross-toolkit concerns.\n\nSubcommands:\n  shll doctor                 verify every shll tool is installed, runnable, and wired (read-only)\n  shll install                brew install every shll tool that isn't already installed\n  shll update                 brew update + brew upgrade for shll and every installed shll tool\n  shll check-updates          check which shll tools have updates available (read-only)\n  shll uninstall              remove the Homebrew-managed toolkit, including shll\n  shll changelog              show release notes for shll tools (what an update would bring)\n  shll shell-init <shell>     emit a single eval-safe shell-init blob for all installed tools\n  shll setup [shell|agent]    wire this machine: rc-file shell integration + agent-harness skills (idempotent)\n  shll version                print versions of shll and every installed shll tool\n  shll list                   list the managed shll tools with install status and repo links\n  shll standards [name]       read the toolkit's binding standards (list them, or print one)\n  shll skill [tool] [topic]   read a tool's agent skill bundle or one of its topic pages (or list installed tools)\n\nPer-tool CLIs continue to work standalone — shll wraps them, it does not replace them.\n\nUsage:\n  shll [command]\n\nAvailable Commands:\n  changelog     show release notes for shll tools (what an update would bring)\n  check-updates check which shll tools have updates available (read-only, never updates)\n  doctor        verify every shll tool is installed, runnable, and wired\n  install       brew install every shll tool that isn't already installed\n  list          list the shll tools shll manages, with install status and repo links\n  setup         wire this machine for the HexoKit toolkit (shell + agent harnesses)\n  shell-init    emit composed shell-init for all installed shll tools\n  skill         read the agent skill bundle for a shll tool (or list installed tools)\n  standards     read the HexoKit toolkit's binding standards (offline, embedded)\n  uninstall     Remove the Homebrew-managed toolkit, including shll\n  update        Install missing roster tools and upgrade the toolkit\n  version       print versions of shll and every installed shll tool\n\nFlags:\n  -h, --help      help for shll\n  -v, --version   version for shll\n\nUse \"shll [command] --help\" for more information about a command.\n",
+    "text": "shll — meta-CLI for the HexoKit toolkit.\n\nshll composes operations that span every per-tool CLI (hop, wt, fab-kit, hexokit, tu, idea)\nso you have one entry point for cross-toolkit concerns.\n\nSubcommands:\n  shll doctor                 verify every shll tool is installed, runnable, and wired (read-only)\n  shll install                brew install every shll tool that isn't already installed\n  shll update                 brew update + brew upgrade for shll and every installed shll tool\n  shll check-updates          check which shll tools have updates available (read-only)\n  shll uninstall              remove the Homebrew-managed toolkit, including shll\n  shll changelog              show release notes for shll tools (what an update would bring)\n  shll shell-init <shell>     emit a single eval-safe shell-init blob for all installed tools\n  shll setup [shell|agent]    wire this machine: rc-file shell integration + agent-harness skills (idempotent)\n  shll version                print versions of shll and every installed shll tool\n  shll list                   list the managed shll tools with install status and repo links\n  shll standards [name]       read the toolkit's binding standards (list them, or print one)\n  shll skill [tool] [topic]   read a tool's agent skill bundle or one of its topic pages (or list installed tools)\n  shll telemetry <verb>       show or change anonymous usage telemetry for every tool (status, enable, disable)\n\nPer-tool CLIs continue to work standalone — shll wraps them, it does not replace them.\n\nUsage:\n  shll [command]\n\nAvailable Commands:\n  changelog     show release notes for shll tools (what an update would bring)\n  check-updates check which shll tools have updates available (read-only, never updates)\n  doctor        verify every shll tool is installed, runnable, and wired\n  install       brew install every shll tool that isn't already installed\n  list          list the shll tools shll manages, with install status and repo links\n  setup         wire this machine for the HexoKit toolkit (shell + agent harnesses)\n  shell-init    emit composed shell-init for all installed shll tools\n  skill         read the agent skill bundle for a shll tool (or list installed tools)\n  standards     read the HexoKit toolkit's binding standards (offline, embedded)\n  telemetry     show or change anonymous usage telemetry for every shll tool\n  uninstall     Remove the Homebrew-managed toolkit, including shll\n  update        Install missing roster tools and upgrade the toolkit\n  version       print versions of shll and every installed shll tool\n\nFlags:\n  -h, --help      help for shll\n  -v, --version   version for shll\n\nUse \"shll [command] --help\" for more information about a command.\n",
     "commands": [
       {
         "name": "changelog",
@@ -98,6 +98,39 @@
         "usage": "shll standards [name] [flags]",
         "text": "Read the HexoKit toolkit's binding, producer-facing standards.\n\nBare `shll standards` lists every available standard with its scope and a\none-line description of what it governs and when it applies (name, scope, description) —\nself-describing so an agent told only to \"run shll standards\" can pick the right document.\nPass --json for a machine-readable array of {name, description, scope, source_path} objects\n(`shll standards --json | jq`).\n\n`shll standards <name>` prints the full markdown document to stdout, byte-identical\nto its canonical docs/site/standards source. Raw markdown, no rendering, no pager — agents\nconsume it directly. An unknown name is an actionable error on stderr (exit non-zero).\n\nThe content is embedded into the binary at build time, so it is offline and versioned\nwith the release — when a canonical doc changes, the next shll release picks it up.\n\nUsage:\n  shll standards [name] [flags]\n\nFlags:\n  -h, --help   help for standards\n      --json   emit the standards roster as a JSON array (no color, for scripting)\n",
         "commands": []
+      },
+      {
+        "name": "telemetry",
+        "path": "shll telemetry",
+        "short": "show or change anonymous usage telemetry for every shll tool",
+        "usage": "shll telemetry [flags]",
+        "text": "Show or change the anonymous usage telemetry of every tool in the toolkit.\n\nEach tool sends one small ping on a UTC day it is used: its name and version,\nthis machine's operating system and CPU type, how it was installed, and a\nrandom ID shared by the tools on this machine. HexoKit also sends the kinds of\nclient connected to it. The numbers are public at https://telemetry.hexokit.com.\n\nNothing is sent from development builds, when CI or DO_NOT_TRACK is set, or\nuntil 24 hours after the one-time notice has been shown on this machine.\n\nThe opt-out and the ID live in ~/.config/shll/telemetry.json, which every tool\nreads. Setting DO_NOT_TRACK=1 turns sending off without this command.\n\nUsage:\n  shll telemetry [flags]\n  shll telemetry [command]\n\nExamples:\n  shll telemetry status\n  shll telemetry status --json\n  shll telemetry disable\n  shll telemetry enable\n\nAvailable Commands:\n  disable     turn telemetry off for every shll tool on this machine and forget the install ID\n  enable      turn telemetry on for every shll tool on this machine\n  status      show whether telemetry is on, the install ID, and the exact payload each tool sends\n\nFlags:\n  -h, --help   help for telemetry\n\nUse \"shll telemetry [command] --help\" for more information about a command.\n",
+        "commands": [
+          {
+            "name": "disable",
+            "path": "shll telemetry disable",
+            "short": "turn telemetry off for every shll tool on this machine and forget the install ID",
+            "usage": "shll telemetry disable [flags]",
+            "text": "turn telemetry off for every shll tool on this machine and forget the install ID\n\nUsage:\n  shll telemetry disable [flags]\n\nFlags:\n  -h, --help   help for disable\n",
+            "commands": []
+          },
+          {
+            "name": "enable",
+            "path": "shll telemetry enable",
+            "short": "turn telemetry on for every shll tool on this machine",
+            "usage": "shll telemetry enable [flags]",
+            "text": "turn telemetry on for every shll tool on this machine\n\nUsage:\n  shll telemetry enable [flags]\n\nFlags:\n  -h, --help   help for enable\n",
+            "commands": []
+          },
+          {
+            "name": "status",
+            "path": "shll telemetry status",
+            "short": "show whether telemetry is on, the install ID, and the exact payload each tool sends",
+            "usage": "shll telemetry status [flags]",
+            "text": "Print whether telemetry is on for this machine, the install ID, and for every\ninstalled tool the exact request body it sends. Read-only: it sends nothing\nand creates nothing.\n\nUsage:\n  shll telemetry status [flags]\n\nFlags:\n  -h, --help   help for status\n      --json   emit the status as a JSON object (for scripting)\n",
+            "commands": []
+          }
+        ]
       },
       {
         "name": "uninstall",
