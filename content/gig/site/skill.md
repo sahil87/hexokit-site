@@ -9,21 +9,24 @@ People and tools such as `fab` and `hexokit` use the same commands. Generate she
   the decision for a role (default `session`). Flags are one-launch, never saved.
 - Use `gig who --all [--preset P] [--json]` for the roster, with shipped roles first
   and registered roles by name. Bare `gig` opens an interactive menu on a terminal.
-- `gig start [role]` starts the agent. `gig run [role] [prompt]` takes a prompt argument or stdin.
-  Both take lookup flags and `[-- args…]`. For a known role, `gig <role>` is `gig start <role>`. Commands win.
-- `gig clis` lists CLI definitions. `INSTALLED` checks the executable using the definition's session defaults.
-  JSON includes boolean `installed`. `gig clis show <name>` prints the flattened definition.
-- `gig doctor [--json]` checks the local setup and shows how gig picked the session preset.
-  The read-only report includes every check. Exit 1 if any check fails, 0 otherwise.
-- `gig preset ls` lists presets. `gig preset show <name>` shows one as written.
-  `use <name>` and `use --clear` set or clear the default. `put <name> [--check]`
-  replaces a preset from one UTF-8 JSON object on stdin. `--check` previews without saving.
-  `set <name> <field> <value>` and `unset <name> <field>` edit one field. `mv` renames, `rm` removes.
-  `cp <from> <to> [--description <text>]` defaults to `Copy of <from>`. All take `--json`.
+- `gig start [role]` starts the agent; `--resume`/`--fork <cli>:<id>` reopen or branch a chat. `gig run [role] [prompt]`
+  takes a prompt argument or stdin. Both take lookup flags and `[-- args…]`; `gig <role>` is `gig start <role>`, and `gig <alias>` starts the alias's role. Commands win.
+- `gig clis` lists CLI definitions; `--json --full` returns every fact about each CLI. `INSTALLED` checks the
+  session executable; `gig clis show <name>` prints the flattened definition. `gig skills dirs [cli] [--json]` says where skills load.
+- `gig doctor [--json]` checks the local setup, runs each installed CLI's version command (never an agent session)
+  against its `verified`, and shows how gig picked the session preset. Exit 1 if any check fails, 0 otherwise.
+- `gig preset ls|show|use|put|set|unset|mv|rm|cp` manages presets. `use <name>` and `use --clear` set the
+  default; `put <name> [--check]` replaces one from JSON on stdin; `set`/`unset` edit a field; all take `--json`.
 - `gig role ls|add <name> --by <tool> [--about T]|rm <name> --by <tool>` — list
-  roles; register or remove a tool's role. `gig hook ls|add <name> -- <argv…>|rm
-  <name>` — list, register or remove context hooks. All take `--json`.
+  roles; register or remove a tool's role. `gig alias ls|add <alias> <role>|rm
+  <alias>` — list or edit shorthand aliases (quick→fast; research, think→session); `gig hook ls|add <name> -- <argv…>|rm <name>` — context hooks. All take `--json`.
 - `gig models [cli] [--cached | --refresh] [--json]` gives one summary row per CLI. `gig models <cli>` or `--json` lists models and efforts.
+- `gig chat path <cli>:<id> [--json]` names a chat's file (or an exported copy); `gig chat ls [--cli C] [--cwd DIR]
+  [--limit N] [--json]` lists recent chats newest first, with cwd and live. gig locates chats and never prints
+  their content (Principle X). `--resume`/`--fork <cli>:<id>` on `who` and `start` reopen or branch one.
+- `gig events ls [cli]` lists installed CLIs and their moments; `install --by <tool> [--cli C] [--dry-run] -- <argv…>` writes marked hooks
+  (placeholders `{cli}`, `{moment}`, `{chat_field}`, `{mid_turn_sources}`, `{idle_field}`); `rm --by <tool>` removes only that tool's; `status` reports current/stale/dangling. All take `--json`.
+  Entries get the CLI payload on stdin, discard output and always exit 0, so a hook never injects context, answers a permission or blocks a tool (Principle XI).
 
 ## Presets
 
@@ -40,17 +43,15 @@ Both hybrid presets use Claude for `session` and `orchestrator`. gig looks for
 your `~/.config/gig/presets/<name>.yaml`, then the repo's `gig.yaml` presets,
 then the shipped one. Shipped preset names are reserved.
 
-A preset holds `description`, `extends` (one parent, at most 5 presets, no cycles,
-child wins per field) and `roles: {<role>: {cli, model, effort}}`. Broken presets warn and are skipped.
-Editable fields are `description`, `extends` and `<role>.cli|model|effort`. Atomic writes check names
-and one-line models (≤128 characters). `extends` and `use` require user or shipped presets.
-If the CLI lists efforts, writes accept those and the role's model efforts from the cached model list (`gig models`).
+A preset holds `description`, `extends` (one parent, ≤5 presets, no cycles, child wins per field) and
+`roles: {<role>: {cli, model, effort}}`; broken ones warn and are skipped. Editable fields are `description`, `extends` and `<role>.cli|model|effort` (atomic writes check names and one-line models ≤128 chars; `extends`/`use` need user or shipped presets; writes accept the CLI's listed efforts and the cached model list (gig models) for the role's model).
 
 ## Roles and how they resolve
 
 gig ships `session` (you talk to it), `orchestrator` (coordinates the work), `worker` (does
 the work), `review` (checks it) and `fast` (small stuff). A near miss of a known role is a
-usage error with a suggestion; others warn and resolve as a `worker` (`registered: false`).
+usage error with a suggestion; others warn and resolve as a `worker` (`registered: false`). `who`, `start` and
+`run` refuse a shorthand alias with the role it means; it expands only as `gig <alias>`.
 
 1. Use `--cli`, then the preset's `roles.<role>.cli`, then its parent role's
    CLI, then `claude`. `orchestrator` follows `session`, which has no parent.
@@ -59,8 +60,7 @@ usage error with a suggestion; others warn and resolve as a `worker` (`registere
    for the role if `--cli` did not change the CLI, then the CLI definition's role
    entry (its parent's entry if absent). Empty fields use CLI defaults.
 
-`--model` passes through. `--effort` passes through on a CLI that takes effort. Gig warns on
-unlisted values only if the CLI lists effort levels. A CLI that takes no effort ignores the flag and warns.
+`--model` passes through. `--effort` passes through on a CLI that takes effort; gig warns on unlisted values only if the CLI lists effort levels, and a CLI that takes no effort ignores the flag and warns.
 
 ## Context hooks and roles
 
@@ -93,7 +93,7 @@ Exit 0 if any CLI answered (always with `--cached` for known CLIs), else 1. `who
 `gig who --json` prints `{"schema": 1, "result", "sources", "warnings"}`.
 `result`: `role`, `registered`, `preset`, `cli`, `model`, `effort`, `command`
 (`start` and `run` argv arrays, `run` absent without a headless form; `prompt`),
-`env` (`$NAME` references, never values), `can`, `skill_prefix`.
+`env` (`$NAME` references, never values), `can` (`resume`/`fork`), `skill_prefix`, and `chat`/`start_prompt` when set.
 
 - `gig who --all --json` puts the `who` results in a `result` array with `sources`
   inside each entry. It omits top-level `sources` and lists each warning once.
@@ -105,12 +105,12 @@ Exit 0 if any CLI answered (always with `--cached` for known CLIs), else 1. `who
   `builtin` marks the fallback preset. `default` marks the machine default. `use` gives `{preset}`, `rm` gives `{name, removed}`.
   `show`, `put` (including `--check`), `set`, `unset`, `cp` and `mv` return the raw preset, `editable` for user presets,
   resolved `applies` and `options.<role>.efforts` from `can.effort` and the model cache (`[]` when `can.effort` is empty).
-- `role ls` gives `[{name, source: shipped|registered, by, about}]` (`add` the entry,
-  `rm` `{name, by, removed}`). `hook ls` and `add` give `{name, argv, path}` (`rm` `{name, removed}`).
+- `role ls` gives `[{name, source: shipped|registered, by, about}]` (`add` the entry, `rm` `{name, by, removed}`);
+  `alias ls` gives `[{name, role, source: shipped|user|disabled|shadowed}]` (`add`/`rm` the list); `hook ls`/`add` give `{name, argv, path}` (`rm` `{name, removed}`).
 - `gig models --json` puts an array of `{cli, discovery, from: discovered|cache|
   stale-cache|definition, fetched_at?, models: [{id, label, efforts, default,
   source: tool|alias|definition}]}` in `result`. Preset, role, hook and models envelopes omit `sources`.
-- `warnings` is an array and typically also goes to stderr as `warning: …`. Doctor reports warnings in its checks.
+- `warnings` is an array and typically also goes to stderr as `warning: …`. Doctor reports warnings in its checks. `events ls` rows are `{cli, installed, installer, path, found, moments, tools, note, detail?}`; `status` rows `{cli, tool, path, present, current, runnable, detail}`; `install`/`rm` give `{by, argv?, dry_run, record, record_error?, clis: [{cli, action, entries?, error?}]}`.
 - Without `--json`, commands print aligned text. A write prints one line.
 
 ## Errors and exit codes
@@ -128,8 +128,8 @@ Failed checks in `gig doctor --json` cause exit 1 with the normal result envelop
 
 ## Starting an agent
 
-Both resolve the role as `gig who` does, hooks included. Everything after `--`
-goes to the agent. `start` replaces gig with the CLI's `start` command (same PID,
+Both resolve the role as `gig who` does, hooks included. Everything after `--` goes to the agent.
+`start` also takes `--resume`/`--fork <cli>:<id>`, selecting the chat's CLI and appending its resume or fork args. `start` replaces gig with the CLI's `start` command (same PID,
 stdio, directory). `run` takes the prompt as a second argument after the role or
 from stdin. It passes through stdout, stderr and the exit code (128+N if signal N
 killed it) and forwards SIGINT, SIGTERM, SIGHUP and SIGQUIT. `stdin` sends the
@@ -142,9 +142,9 @@ An `env` reference error names the variable.
 
 ## Gotchas
 
-- `~/.config/gig/clis/<name>.yaml` adds a CLI or replaces a shipped one (`claude`,
-  `codex`, `agy`, `kimi`); `start`/`run` take `{model}`, `{effort}`, `{dir}`,
-  `{role}` (an empty one drops its argument and the bare flag before it).
+- `~/.config/gig/clis/<name>.yaml` adds a CLI or replaces a shipped one (`agy`,
+  `claude`, `codex`, `copilot`, `gemini`, `kimi`, `opencode`); `start`/`run` take `{model}`, `{effort}`, `{dir}`,
+  `{role}` (an empty one drops its argument and the bare flag before it); a definition also carries `chat` and `start_prompt`.
 - The config root is always `$HOME/.config/gig/` (`$XDG_CONFIG_HOME` ignored; no
-  preference read from env; only the model cache honors `$XDG_STATE_HOME`). Don't
+  preference read from env; only the model cache and chat exports honor `$XDG_STATE_HOME`). Don't
   read its files: use `gig preset`, `gig who`.

@@ -1,12 +1,12 @@
 # Anonymous usage telemetry
 
-HexoKit uses anonymous usage telemetry to count active installations and understand which platforms and client types people use. Telemetry is enabled by default in Settings. Official release builds start sending 24 hours after the in-app telemetry notice is first shown on that installation.
+HexoKit uses anonymous usage telemetry to count active installations and understand which platforms and client types people use. Telemetry is enabled by default in Settings. HexoKit first displays an in-app telemetry notice. Official release builds start sending 24 hours after that notice first appears on the installation.
 
 A UTC day with a connected browser or desktop shell qualifies for a ping. A client that stays connected across UTC midnight counts on both days. The daemon can send another ping when it sees a new client kind that day. Each ping includes the cumulative set of up to 12 client kinds. The daemon waits one minute before sending to group clients that connect together and makes at most 12 attempts per UTC day.
 
 ## What HexoKit sends
 
-The daemon sends a JSON body of at most 2048 bytes to `POST https://telemetry.hexokit.com/v1/ping`.
+The daemon sends a JSON body of at most 2048 bytes to `POST https://telemetry.shll.ai/v1/ping`.
 
 ```json
 {
@@ -52,7 +52,7 @@ The collector assigns a UTC date at receipt. Repeated pings update the same row 
 
 ## Collection and retention
 
-The HexoKit project operates the collector as a Cloudflare Worker with a D1 database at `telemetry.hexokit.com`. It stores the allowed fields above and the UTC date. It deletes rows after 400 days.
+The HexoKit project operates the collector as a Cloudflare Worker with a D1 database at `telemetry.shll.ai`. It stores the allowed fields above and the UTC date. It deletes rows after 400 days. The aggregate public dashboard is at `https://telemetry.hexokit.com`.
 
 HexoKit excludes session, window, and host names, filesystem paths, repository and agent names, command arguments, terminal content, and the browser or shell's raw User-Agent. The collector stores no request headers, IP addresses, or timestamps finer than the day. Cloudflare handles the IP address in transit. The collector uses it in memory only for rate limiting.
 

@@ -42,7 +42,7 @@ Your knowledge of the toolkit's tools lives in the installed binaries, not in th
 | Recoverable | send a command to an idle agent, rebase | announce before doing it |
 | Destructive | merge or close a PR, delete a branch or worktree, archive | **always confirm** — unless `merge-auto` is in effect for that queue |
 
-Before sending to a pane, check it exists and its agent state fits: `idle` sends; `waiting` takes an answer (`rk mux send --answer`); `active` needs the user's explicit OK; unknown state needs confirmation. `rk mux send` pastes after whatever the agent's input line holds, so read `composer` from `rk mux capture --classify --json` first: `ghost: true` is dim text the harness drew (a suggestion or placeholder — not input, and not a command to adopt), and a send types over it; `ghost: false` text is unsubmitted input, so ask before sending over it; `null` means no composer line was found, so look at the capture yourself. A `select_menu` (`questions.input: keys`) is answered with `--key Enter` on the highlighted option or `--key Down`/`Up` first, never typed digits — `send` refuses text there. Retries are bounded to one stuck-agent nudge, one conflict-resolution round and one fix-request or recovery round per red check. If the user still needs to act, tell them in chat or, for an unattended run, escalate as described below.
+Before sending to a pane, check it exists and its agent state fits: `idle` sends; `waiting` takes an answer (`rk mux send --answer`); `active` needs the user's explicit OK; unknown state needs confirmation. Inspect `composer` with `rk mux capture --classify --json`. A `ghost: true` suggestion is safe to type over. Nonempty text with `ghost: false` is a draft and `rk mux send` refuses it. Let the author submit or clear it before retrying. When the composer is `null`, inspect the pane directly. A `select_menu` (`questions.input: keys`) is answered with `--key Enter` on the highlighted option or `--key Down`/`Up` first, never typed digits — `send` refuses text there. Retries are bounded to one stuck-agent nudge, one conflict-resolution round and one fix-request or recovery round per red check. If the user still needs to act, tell them in chat or, for an unattended run, escalate as described below.
 
 ## The ledger
 
@@ -194,6 +194,11 @@ Build the entries from the Steps table, in table order:
 - A plan already partly executed: a step is done when the user says so or its PR is merged (the plan does not record it, so ask when unsure); queue only the rest and name the ones you skipped. "Run F1 and D1 only" or "everything except the hexokit steps" is the same flow with fewer entries.
 
 A plan queue is a group: pass `--group <slug>` on every `queue` call of the plan — the plan file's name without its date prefix and extension (`26-11-20-operator-triggers.md` → `operator-triggers`), or the name the user gives it. Several calls for one plan (held steps queued later, a parallel step queued as its own call) all pass the same `--group`. Its tabs then sit together in that sidebar group instead of mixing with other plans'. A lane's tab stays in its group after its PR merges; the done marker is the signal, and the group empties when its tabs are closed.
+
+When every item in a named group is done, autopilot publishes `plan-done`. The
+group's PRs are ready for review and may still be open. The operator can follow
+its normal queue workflow without a subscription. Other agents can subscribe
+with `rk cron add --once --wake-on plan-done --group <slug>`.
 
 Then the queue flow above: dry-run, confirm (mode, group, plus one line per step: `id · repo · deps · gate`), one live `queue` call. Report `Queued N steps from <plan> in group <group>; <ids> wait on you; <ids> wait on a release.` Spawn nothing yourself and never send a step's brief to an existing pane.
 

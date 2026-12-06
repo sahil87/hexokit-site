@@ -434,11 +434,11 @@ Grades aggregate into a **confidence score** that gates `/fab-ff`. If ambiguity 
 
 ### Multi-Agent Coordination
 
-HexoKit's operator (`rk operator`) is a long-running coordination layer that sits in its own tmux pane, observing and directing agents across other panes. It is optional and useful when running multiple agent sessions simultaneously.
+HexoKit's operator (`hexokit operator`) is a long-running coordination layer that sits in its own tmux pane, observing and directing agents across other panes. It is optional and useful when running multiple agent sessions simultaneously.
 
 | Command | Purpose |
 |---------|---------|
-| `rk operator` | Multi-agent coordination — monitoring, auto-answering, autopilot queues, dependency-aware spawning |
+| `hexokit operator` | Multi-agent coordination — monitoring, auto-answering, autopilot queues, dependency-aware spawning |
 
 [Operator ownership →](https://github.com/sahil87/fab-kit/blob/main/docs/specs/operator.md)
 
@@ -521,3 +521,11 @@ See [companions.md](https://github.com/sahil87/fab-kit/blob/main/docs/specs/comp
 - **[SRAD Autonomy Framework](https://github.com/sahil87/fab-kit/blob/main/docs/specs/srad.md)** - how the pipeline handles ambiguity, confidence scoring, and autonomous execution gates
 - **[Glossary](https://github.com/sahil87/fab-kit/blob/main/docs/specs/glossary.md)** - all Fab terminology defined
 - **[Contributing](https://github.com/sahil87/fab-kit/blob/main/CONTRIBUTING.md)** - developing, extending, and releasing Fab Kit
+
+## Telemetry
+
+On each UTC day you use it, fab-kit reports once that it ran: its name and version, the machine's OS and CPU type, how it was installed, and a random ID shared by the HexoKit tools on that machine. It sends no names, paths, commands, or content, and nothing at all from CI. A one-time notice is printed before the first report, and nothing is sent for 24 hours after it.
+
+Turn it off with `shll telemetry disable`, or set `DO_NOT_TRACK=1`.
+
+The public numbers are at [telemetry.hexokit.com](https://telemetry.hexokit.com). The exact payload is in the [telemetry contract](https://github.com/sahil87/shll/blob/main/src/telemetry/contract-v1.md).

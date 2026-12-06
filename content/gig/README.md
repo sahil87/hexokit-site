@@ -1,13 +1,17 @@
-The agent CLI roster. `gig` is the one place that answers "which agent CLI,
-model and effort plays this role, here?" and knows how to start that agent, so
-that tools and people ask the same question the same way.
+The agent CLI facts. `gig` is the one place that answers "which agent CLI,
+model and effort plays this role, here?", knows how to start that agent, and
+holds every other fact the toolkit needs about each CLI — the process it runs
+as, where it loads skills, what its screen looks like, where its chats live,
+how to resume or fork one, and the version those facts were checked against —
+so that tools and people ask the same question the same way.
 
-**Status: lookup, presets, launching, hooks, roles and models.** `gig who`
+**Status: lookup, presets, launching, hooks, roles, models, chats and lifecycle events.** `gig who`
 answers the question, `gig clis` lists the agent CLIs it knows, `gig models`
 summarises the models each one offers (`gig models <cli>` lists them),
 `gig preset` manages the presets that assign them to roles, `gig start` and `gig run` launch the agent, `gig hook` registers
-the context hooks that name a preset for where you are, and `gig role` lets a
-tool register the roles it uses. The design is in
+the context hooks that name a preset for where you are, `gig events` installs
+the lifecycle hooks a tool registers in each CLI's own config, and `gig role`
+lets a tool register the roles it uses. The design is in
 [`fab/plans/`](https://github.com/sahil87/gig/tree/main/fab/plans).
 
 ## Why
@@ -23,9 +27,31 @@ config to use them. `gig` takes that question out of both.
 Built so far:
 
 - **A table of agent CLIs:** how to start each one, interactively or headless,
-  and how it takes a model and an effort level. Four ship in the binary
-  (`claude`, `codex`, `agy`, `kimi`); files in `~/.config/gig/clis/` add more or
-  replace a shipped one.
+  how it takes a model and an effort level, the process it runs as, where it
+  loads skills from, what its screen shows and the version those facts were
+  checked against, and where its chats live and how to resume or fork one.
+  Seven ship in the binary (`agy`, `claude`, `codex`,
+  `copilot`, `gemini`, `kimi`, `opencode`); files in `~/.config/gig/clis/` add
+  more or replace a shipped one.
+- **Chats:** `gig chat path <cli>:<id>` prints where one conversation lives and
+  `gig chat ls` lists recent ones newest first, with the directory each started
+  in and whether a live process still holds it. gig locates chats and never
+  prints their content (Constitution X); an OpenCode chat, which has no
+  per-chat file, is written by OpenCode's own sanitizing export to a private
+  file under gig's state home; a later export removes such files once they
+  are past an hour. `--resume <cli>:<id>` and
+  `--fork <cli>:<id>` on `gig who` and `gig start` reopen or branch a chat with
+  the CLI that wrote it.
+- **Lifecycle events:** each definition maps its CLI's native hook events onto
+  gig's moments (`session_start`, `turn_start`, `tool_start`, `tool_end`,
+  `waiting`, `idle`, `session_end`). `gig events install --by <tool> -- <argv…>`
+  is the only command that writes into another tool's configuration: it marks
+  every entry with the tool's name, leaves other tools' and the person's entries
+  untouched, and substitutes the per-CLI payload facts into the argv once. The
+  installed entry receives the CLI's payload on stdin, discards its output and
+  always exits 0, so it can never inject context, answer a permission or block a
+  tool. `gig events status` reports current, stale and dangling entries, and
+  `gig events rm --by <tool>` removes only that tool's entries.
 - **Shipped roles** are `session`, `orchestrator`, `worker`, `review` and `fast`,
   each with model and effort defaults per CLI. By default, `orchestrator` follows
   the session's CLI, while `review` and `fast` follow the worker's CLI. A tool
@@ -33,8 +59,10 @@ Built so far:
   `~/.config/gig/roles.d/<tool>.yaml`). Shipped role names and gig command names
   cannot be registered. Presets can assign registered roles and lookups resolve
   them without a warning. In `who`, `start` and `run`, a near miss of a known
-  role is a usage error with a suggestion. Other unknown roles warn and resolve
-  as a `worker`.
+  role is a usage error with a suggestion, and so is a shorthand alias such as
+  `quick`, naming the role it means. `gig quick` is that shorthand (it starts
+  `fast`); `gig alias` lists and edits the aliases. Other unknown roles warn
+  and resolve as a `worker`.
 - **Presets, the only saved choice:** a preset assigns a CLI, model and effort
   to roles and may `extends` another. Four ship (`claude`, `codex`,
   `claude-codex`, `claude-kimi`); yours live in `~/.config/gig/presets/`. A scope
@@ -94,7 +122,7 @@ Built so far:
   (`gig models`). Field-specific refusals include `error.field`.
 
 `gig` reads no preference from environment variables (the model cache's state
-directory aside). One-launch overrides are `--preset` (`-p`), `--cli` (`-c`),
+directory and the toolkit's [telemetry](#telemetry) switch aside). One-launch overrides are `--preset` (`-p`), `--cli` (`-c`),
 `--model` (`-m`) and `--effort` (`-e`). `--effort` passes through on a CLI that
 takes effort. Gig warns on unlisted values only if the CLI lists effort
 levels.
@@ -112,7 +140,9 @@ for building from source, and [hexokit.com](https://hexokit.com) for the whole
 toolkit.
 
 The [shell completion guide](docs/site/install.md#shell-completion) covers zsh,
-bash and fish.
+bash and fish. The [agent CLI matrix](docs/site/clis.md) lists, per shipped CLI,
+its binary and process names, headless form, prompt delivery, efforts, skill
+directories, chat facts and the version its facts were verified against.
 
 ## Commands
 
@@ -125,11 +155,22 @@ gig who worker --preset claude-codex   # resolve against a preset for this looku
 gig who worker --json        # schema-1 JSON envelope for tools
 gig start                    # replace gig with the session agent, interactive
 gig review                   # shorthand for gig start review
+gig quick                    # shorthand alias: the same as gig start fast
 gig start worker --preset claude-codex -- --resume   # extra args after -- go to the agent
 gig run fast "fix the typo"           # headless with a prompt argument
 echo "fix the typo" | gig run fast    # headless: prompt on stdin, the agent's output and exit code out
 gig clis                     # every agent CLI definition with an INSTALLED column
+gig clis --json --full       # every fact about every CLI in one read
 gig clis show codex          # one definition, flattened through extends
+gig skills dirs              # where each installed CLI loads skills from
+gig chat path claude:6f1c…   # where that conversation is stored
+gig chat ls --cwd .          # conversations started here, newest first
+gig who worker --resume claude:6f1c… --json   # reopen one, with the CLI that wrote it
+gig start --fork codex:01J…  # branch one
+gig events ls                # which CLIs report lifecycle moments, and to whom
+gig events install --by hexokit -- xk agent hook --agent {cli} {moment}   # install hooks
+gig events status            # current, stale or dangling lifecycle hooks
+gig events rm --by hexokit   # remove only that tool's hooks
 gig doctor                   # check the local setup and see which preset applies here
 gig preset ls                # every preset, its source, and the machine default
 gig preset use codex         # make a preset the machine default (use --clear to unset)
@@ -138,6 +179,8 @@ gig preset show mine         # one preset as written
 gig preset mv mine team      # also: put, unset, rm
 gig role ls                  # shipped roles, then the ones tools registered
 gig role add triage --by fab # register a role for a tool (rm removes it)
+gig alias ls                 # shipped and user aliases, with their source
+gig alias add plan orchestrator  # add a word (rm disables a shipped one)
 gig hook add hexokit -- xk gig-context   # a context hook: argv after --
 gig hook ls                  # hooks in the order they run (also: rm)
 gig completion zsh           # print the zsh completion script
@@ -148,3 +191,27 @@ operational failure, `2` usage error; `start` and `run` exit with the agent's
 own code once it runs. `gig -h` and `gig <command> -h` list every command and
 flag, as does the generated
 [command reference](https://hexokit.com/gig/commands/).
+
+## Telemetry
+
+On a day it launches an agent, a released `gig` reports once that it was used:
+its name and version, the machine's OS and CPU type, how it was installed, and
+a random ID shared by the HexoKit tools on that machine. It sends no names,
+paths, commands, prompts or content. A build that is not a release never sends,
+and nothing is sent when `CI` is set.
+
+`gig` pings only where it launches an agent: `gig start`, `gig run`, the
+`gig <role>` shorthand and a choice in the role menu, and only after the role
+has resolved and the launch has passed its checks. `gig who` and every other
+command that answers a question never ping, so a tool that asks gig who plays
+a role is never slowed by telemetry. `gig run` sends the ping while the agent
+runs. `gig start` gives telemetry at most 300 ms before the agent replaces gig.
+A ping is due on the first launch of a UTC day, and again after 15 minutes if
+the last attempt got no answer. The agent launches even when the ping fails.
+
+The first launch from a terminal on a machine prints a notice on stderr instead
+of sending, and nothing is sent until 24 hours after that notice. `shll telemetry disable` turns the ping
+off for every HexoKit tool on the machine, and so does `DO_NOT_TRACK=1`. The
+public numbers are at [telemetry.hexokit.com](https://telemetry.hexokit.com),
+and the [telemetry contract](https://github.com/sahil87/shll/blob/main/src/telemetry/contract-v1.md)
+lists every field.
