@@ -148,7 +148,7 @@ The per-harness capability matrix (verified versions, event mappings, transcript
 
 ## Boards — watch many panes at once
 
-A **board** is a named, cross-server pane dashboard: pin any tmux window from any server into it, and the board renders all pinned panes side-by-side — perfect for watching three parallel agent sessions next to the `just dev` server they're editing. Pin from the sidebar's pin icon or the `Cmd+K` palette; pin state lives in tmux, so the same board URL shows the same panes on your phone. See the [boards guide](docs/site/boards.md) for pinning, keyboard cycling, resizing, and mobile behavior.
+A **board** shows live panes from multiple tmux workspaces. The dashboard fills **Conductors** and **Operators** by window role. On desktop, the quake drawer opens the Operators board with the current operator focused. To make a board of your own, pin windows using the sidebar pin icon or the `Cmd+K` palette. The names `conductors` and `operators` are reserved in any case. Pin state lives in tmux, so the same URL shows the same panes on your phone. See the [boards guide](docs/site/boards.md).
 
 ## GUI — the host's desktop in a tile
 
@@ -208,6 +208,7 @@ For zsh and bash the block also keeps the tmux guard shim (`~/.local/share/rk/sh
 | `rk riff` | Create a worktree + tmux window + agent/command pane(s). |
 | `rk tutorial` | Open the guided tour — an agent-run `tutorial` tab in this session. |
 | `rk operator` | Open the operator — the server-wide orchestrator agent tab (singleton); `request <template>` hands it a templated work item; `autopilot queue|step|stop|status|rm|resume|pause` runs spawn-and-chain queues deterministically. |
+| `rk conductor` | Start or locate this machine's Conductor agent in the `_rk-conductor` session on the daemon's tmux server. The Conductor follows `rk skill conductor`. |
 | `rk serve` | Start the HTTP server (foreground). |
 | `rk daemon` | Manage the background daemon (`start`, `restart`, `stop`, `status`, `autostart on\|off\|status`). |
 | `rk status` | Show a tmux session summary. |
@@ -217,7 +218,7 @@ For zsh and bash the block also keeps the tmux guard shim (`~/.local/share/rk/sh
 | `rk context` | Save, load, or list private handoff notes for agents on the same host (`save`, `load`, `list`). |
 | `rk mcp` | Serve allowlisted rk verbs over stdio (Claude Desktop connector command `ssh <box> rk mcp`). Use `rk mcp tools` to list a daemon’s tools and `rk mcp call` to run one over HTTP. |
 | `rk notify` | Send a Web Push notification to your subscribed devices. Fail-silent. |
-| `rk telemetry` | Inspect or change the anonymous usage setting. [Telemetry and privacy](docs/site/telemetry.md). |
+| `rk telemetry` | Show whether HexoKit sends anonymous usage pings and change its own switch (`status`, `enable`, `disable`). [Telemetry and privacy](docs/site/telemetry.md). |
 | `rk present` | Show a file, directory, `:port`, or URL to the user as a web tile on the current window. |
 | `rk cron` | Scheduled agent prompts (`add`, `edit`, `list`, `rm`, `mute`, `pin`, `tick`). |
 | `rk gui` | The host's desktop as a tile — `on`/`off`/`status`, `wm` (pick a desktop; `--list` shows installed and installable ones), `resize`, and the agent verbs (`exec`, `shot`, `key`). |
@@ -227,7 +228,7 @@ For zsh and bash the block also keeps the tmux guard shim (`~/.local/share/rk/sh
 | `rk code-server` | Manage the rk-owned code-server install (`install`, `update`). |
 | `rk mux` | Tmux substrate operations — server create/adopt/reap, messaging, pane capture, config scaffold, tmux guard. |
 | `rk tab` | Drive a tab's UI state — layout, web tabs, code root, sidebar signals (`color`/`mark`/`note`/`flair`/`owner`) — from the shell. |
-| `rk board` | List boards and pin/unpin/reorder windows on the cross-server board dashboards (`show`/`pin`/`unpin`/`reorder`). Needs `rk serve` up. |
+| `rk board` | List and manage pinned boards across workspaces (`show`/`pin`/`unpin`/`reorder`). Pin and reorder reserve `conductors` and `operators`. Needs the daemon running. |
 | `rk role` | Mark or unmark the current window as the server's operator. |
 | `rk update` | Upgrade via Homebrew and restart the daemon. |
 | `rk desktop` | Install/update the desktop app on macOS and Linux (`install`, `update`, `status`, `uninstall`). |
@@ -236,7 +237,7 @@ For zsh and bash the block also keeps the tmux guard shim (`~/.local/share/rk/sh
 
 Use the global `--host <name|url>` flag to run an allowlisted command through another machine's MCP endpoint. For example, `rk mux panes -L work --json --host build-1` lists panes on the remote machine's `work` server.
 
-The `rk operator` chat uses gig's `orchestrator` role. Older gig releases that lack it use `session`.
+The `rk operator` chat and `rk conductor` both use gig's `orchestrator` role. Older gig releases that lack it use `session`.
 
 Run `rk <command> --help` for full flag details, or see the [full command reference](https://hexokit.com/docs/commands/) for every command and flag.
 
