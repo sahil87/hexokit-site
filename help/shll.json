@@ -1,7 +1,7 @@
 {
   "tool": "shll",
-  "version": "v0.3.5",
-  "captured_at": "2026-12-06T16:20:51Z",
+  "version": "v0.3.6",
+  "captured_at": "2026-12-07T20:44:24Z",
   "schema_version": 1,
   "root": {
     "name": "shll",
@@ -104,7 +104,7 @@
         "path": "shll telemetry",
         "short": "show or change anonymous usage telemetry for every shll tool",
         "usage": "shll telemetry [flags]",
-        "text": "Show or change the anonymous usage telemetry of every tool in the toolkit.\n\nEach tool sends one small ping on a UTC day it is used: its name and version,\nthis machine's operating system and CPU type, how it was installed, and a\nrandom ID shared by the tools on this machine. HexoKit also sends the kinds of\nclient connected to it. The numbers are public at https://telemetry.hexokit.com.\n\nNothing is sent from development builds, when CI or DO_NOT_TRACK is set, or\nuntil 24 hours after the one-time notice has been shown on this machine.\n\nThe opt-out and the ID live in ~/.config/shll/telemetry.json, which every tool\nreads. Setting DO_NOT_TRACK=1 turns sending off without this command.\n\nUsage:\n  shll telemetry [flags]\n  shll telemetry [command]\n\nExamples:\n  shll telemetry status\n  shll telemetry status --json\n  shll telemetry disable\n  shll telemetry enable\n\nAvailable Commands:\n  disable     turn telemetry off for every shll tool on this machine and forget the install ID\n  enable      turn telemetry on for every shll tool on this machine\n  status      show whether telemetry is on, the install ID, and the exact payload each tool sends\n\nFlags:\n  -h, --help   help for telemetry\n\nUse \"shll telemetry [command] --help\" for more information about a command.\n",
+        "text": "Show or change the anonymous usage telemetry of every tool in the toolkit.\n\nOn a UTC day a tool is used, one small ping is sent for it: its name and\nversion, this machine's operating system and CPU type, how it was installed,\nand a random ID shared by the tools on this machine. HexoKit also sends the\nkinds of client connected to it. The numbers are public at https://telemetry.hexokit.com.\n\nA command-line tool does not talk to the network. It records the use in a\nsmall file under ~/.local/state/shll/telemetry and starts\n`shll telemetry flush` in the background, which sends it. The HexoKit\ndaemon sends recorded uses too. A tool on a machine with neither is not\ncounted.\n\nNothing is recorded or sent from development builds, when CI or DO_NOT_TRACK\nis set, or until 24 hours after the one-time notice has been shown on this\nmachine.\n\nThe opt-out and the ID live in ~/.config/shll/telemetry.json, which every tool\nreads. Setting DO_NOT_TRACK=1 turns sending off without this command.\n\nUsage:\n  shll telemetry [flags]\n  shll telemetry [command]\n\nExamples:\n  shll telemetry status\n  shll telemetry status --json\n  shll telemetry disable\n  shll telemetry enable\n  shll telemetry flush\n\nAvailable Commands:\n  disable     turn telemetry off for every shll tool on this machine and forget the install ID\n  enable      turn telemetry on for every shll tool on this machine\n  flush       send the uses the tools recorded today (the tools start this in the background)\n  status      show whether telemetry is on, the install ID, and the exact payload each tool sends\n\nFlags:\n  -h, --help   help for telemetry\n\nUse \"shll telemetry [command] --help\" for more information about a command.\n",
         "commands": [
           {
             "name": "disable",
@@ -120,6 +120,14 @@
             "short": "turn telemetry on for every shll tool on this machine",
             "usage": "shll telemetry enable [flags]",
             "text": "turn telemetry on for every shll tool on this machine\n\nUsage:\n  shll telemetry enable [flags]\n\nFlags:\n  -h, --help   help for enable\n",
+            "commands": []
+          },
+          {
+            "name": "flush",
+            "path": "shll telemetry flush",
+            "short": "send the uses the tools recorded today (the tools start this in the background)",
+            "usage": "shll telemetry flush [flags]",
+            "text": "Send one ping for every tool that recorded a use today and has not been\nanswered yet, and print what happened to each.\n\nThe tools start this command themselves, in the background, right after they\nrecord a use, so there is normally no reason to run it by hand. It sends\nnothing that the tools' own rules would not: development builds, CI,\nDO_NOT_TRACK, the opt-out and the 24 hours after the notice all still apply. A\nuse recorded on an earlier day is dropped, not sent late.\n\nUsage:\n  shll telemetry flush [flags]\n\nFlags:\n  -h, --help   help for flush\n",
             "commands": []
           },
           {

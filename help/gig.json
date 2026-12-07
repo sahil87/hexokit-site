@@ -1,7 +1,7 @@
 {
   "tool": "gig",
-  "version": "v0.5.3",
-  "captured_at": "2026-12-06T16:20:51Z",
+  "version": "v0.5.4",
+  "captured_at": "2026-12-07T20:44:24Z",
   "schema_version": 1,
   "root": {
     "name": "gig",
