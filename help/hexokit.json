@@ -1,7 +1,7 @@
 {
   "tool": "hexokit",
-  "version": "v3.29.2",
-  "captured_at": "2026-12-07T20:44:24Z",
+  "version": "v3.30.0",
+  "captured_at": "2026-12-08T19:29:44Z",
   "schema_version": 1,
   "root": {
     "name": "hexokit",
@@ -309,7 +309,7 @@
             "path": "hexokit daemon restart",
             "short": "Restart the run-kit daemon",
             "usage": "hexokit daemon restart [flags]",
-            "text": "Usage:\n  hexokit daemon restart [flags]\n\nFlags:\n  -f, --force   SIGTERM a non-daemon port holder between stop and start\n      --full    Kill the whole rk-daemon tmux server (sibling sessions included) for a fresh server, reconnecting previously-up remote tunnels\n\nGlobal Flags:\n      --host string   Run on another machine over MCP by remote name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n      --quiet         Suppress progress/decoration/chatter (data and errors still print)\n",
+            "text": "Usage:\n  hexokit daemon restart [flags]\n\nFlags:\n  -f, --force         SIGTERM a non-daemon port holder between stop and start\n      --full          Kill the whole rk-daemon tmux server (sibling sessions included) for a fresh server, reconnecting previously-up remote tunnels\n      --via-launchd   Start the new daemon through a one-off launchd job so it gets its own resource coalition (macOS only)\n\nGlobal Flags:\n      --host string   Run on another machine over MCP by remote name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n      --quiet         Suppress progress/decoration/chatter (data and errors still print)\n",
             "commands": []
           },
           {
@@ -325,7 +325,7 @@
             "path": "hexokit daemon start",
             "short": "Start the run-kit daemon",
             "usage": "hexokit daemon start [flags]",
-            "text": "Usage:\n  hexokit daemon start [flags]\n\nFlags:\n  -f, --force            SIGTERM a non-daemon port owner before starting\n      --if-not-running   Exit 0 when the daemon is already running instead of failing\n\nGlobal Flags:\n      --host string   Run on another machine over MCP by remote name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n      --quiet         Suppress progress/decoration/chatter (data and errors still print)\n",
+            "text": "Usage:\n  hexokit daemon start [flags]\n\nFlags:\n  -f, --force            SIGTERM a non-daemon port owner before starting\n      --if-not-running   Exit 0 when the daemon is already running instead of failing\n      --via-launchd      Start through a one-off launchd job so the daemon gets its own resource coalition (macOS only)\n\nGlobal Flags:\n      --host string   Run on another machine over MCP by remote name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n      --quiet         Suppress progress/decoration/chatter (data and errors still print)\n",
             "commands": []
           },
           {
