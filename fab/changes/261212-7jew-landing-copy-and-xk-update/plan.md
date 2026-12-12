@@ -52,25 +52,29 @@ In `sites/astro-starlight-terminal1/src/pages/index.astro`, the `#desktop` secti
 
 ### Functional Completeness
 
-- [ ] A-001 R1: `INSTALL_LINES` in `src/lib/landing-data.ts` contains only `'curl -fsSL hexokit.com/install | sh'` and `src/pages/index.astro` `#install` renders the updated note and `xk doctor`
-- [ ] A-002 R2: All CLI invocations on `/` use `xk` and `scripts/landing-data.test.mjs` checks backticked `xk <verb>` tokens against `help/hexokit.json`
-- [ ] A-003 R3: Card 2 copy lists the expanded agent set (`Claude Code, Codex, Gemini, Copilot, Pi, Kimi and OpenCode report in out of the box.`) and Card 7 links `/docs/skill/operator/`
-- [ ] A-004 R4: `src/pages/index.astro` `#desktop` describes connecting to `this machine` and notes `For macOS and Linux.`
+- [x] A-001 R1: `INSTALL_LINES` in `src/lib/landing-data.ts` contains only `'curl -fsSL hexokit.com/install | sh'` and `src/pages/index.astro` `#install` renders the updated note and `xk doctor`
+- [x] A-002 R2: All CLI invocations on `/` use `xk` and `scripts/landing-data.test.mjs` checks backticked `xk <verb>` tokens against `help/hexokit.json`
+- [x] A-003 R3: Card 2 copy lists the expanded agent set (`Claude Code, Codex, Gemini, Copilot, Pi, Kimi and OpenCode report in out of the box.`) and Card 7 links `/docs/skill/operator/`
+- [x] A-004 R4: `src/pages/index.astro` `#desktop` describes connecting to `this machine` and notes `For macOS and Linux.`
 
 ### Scenario Coverage
 
-- [ ] A-005 R2: `node --test scripts/*.test.mjs` and `pnpm build` in `sites/astro-starlight-terminal1` pass with zero errors
+- [x] A-005 R2: `node --test scripts/*.test.mjs` and `pnpm build` in `sites/astro-starlight-terminal1` pass with zero errors
 
 ### Code Quality
 
-- [ ] A-006 Pattern consistency: Changes follow the existing structure and style of `landing-data.ts`, `index.astro`, and `landing-data.test.mjs`
-- [ ] A-007 No unnecessary duplication: Existing helpers and data exports reused without duplication
+- [x] A-006 Pattern consistency: Changes follow the existing structure and style of `landing-data.ts`, `index.astro`, and `landing-data.test.mjs`
+- [x] A-007 No unnecessary duplication: Existing helpers and data exports reused without duplication
 
 ## Notes
 
 - Check items as you review: `- [x]`
 - All acceptance items must pass before `/fab-continue` (hydrate)
 - If an item is not applicable, mark checked and prefix with **N/A**: `- [x] A-NNN **N/A**: {reason}`
+
+## Deletion Candidates
+
+- None — this change adds new functionality without making existing code redundant
 
 ## Assumptions
 
