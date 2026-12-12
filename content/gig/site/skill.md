@@ -38,8 +38,8 @@ by `use`); `preset:` in the nearest `gig.yaml` (working directory up to the git
 top level; outside a repo, only the working directory); the built-in `claude`. An
 undefined name from a hook, config.yaml or gig.yaml is skipped with a warning.
 
-The read-only presets are `claude`, `codex`, `claude-codex` and `claude-kimi`.
-Both hybrid presets use Claude for `session` and `orchestrator`. gig looks for
+The read-only presets are `antigravity`, `claude`, `codex`, `claude-codex-kimi`, `opencode-muse` and `pi-gemini`.
+`claude-codex-kimi` uses Claude for `session` and `orchestrator`, Codex for `worker` and `review`, and Kimi for `fast`. gig looks for
 your `~/.config/gig/presets/<name>.yaml`, then the repo's `gig.yaml` presets,
 then the shipped one. Shipped preset names are reserved.
 
@@ -143,7 +143,7 @@ An `env` reference error names the variable.
 ## Gotchas
 
 - `~/.config/gig/clis/<name>.yaml` adds a CLI or replaces a shipped one (`agy`,
-  `claude`, `codex`, `copilot`, `gemini`, `kimi`, `opencode`); `start`/`run` take `{model}`, `{effort}`, `{dir}`,
+  `claude`, `codex`, `copilot`, `gemini`, `kimi`, `opencode`, `pi`); `start`/`run` take `{model}`, `{effort}`, `{dir}`,
   `{role}` (an empty one drops its argument and the bare flag before it); a definition also carries `chat` and `start_prompt`.
 - The config root is always `$HOME/.config/gig/` (`$XDG_CONFIG_HOME` ignored; no
   preference read from env; only the model cache and chat exports honor `$XDG_STATE_HOME`). Don't

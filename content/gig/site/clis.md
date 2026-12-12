@@ -12,13 +12,14 @@ it is newer. The `run` column says whether the CLI has a headless form.
 
 | CLI | Binary | Process names | Headless run | Prompt | Efforts | Skills (user / project) | Chat locate | Chat live | Resume | Fork | Start prompt | Verified |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `agy` | `agy` | `agy`, `antigravity` | yes | `flag:-p` | — | `~/.gemini/config/skills`, `~/.agents/skills` / `.agents/skills` | `agy` | — | `--conversation <id>` | — | `flag:--prompt-interactive` | 1.5.23 |
+| `agy` | `agy` | `agy`, `antigravity` | yes | `flag:-p` | low, medium, high, xhigh | `~/.gemini/config/skills`, `~/.agents/skills` / `.agents/skills` | `agy` | — | `--conversation <id>` | — | `flag:--prompt-interactive` | 1.5.28 |
 | `claude` | `claude` | `claude`, `claude-code` | yes | `stdin` | low, medium, high, xhigh, max | `${CLAUDE_CONFIG_DIR:-~/.claude}/skills` / `.claude/skills` | `claude` | `claude` | `--resume <id>` | `--resume <id> --fork-session` | `argument` | 2.1.332 |
 | `codex` | `codex` | `codex` | yes | `stdin` | low, medium, high, xhigh | `${CODEX_HOME:-~/.codex}/skills`, `~/.agents/skills` / `.agents/skills` | `codex` | — | `resume <id>` | `fork <id>` | `argument` | 0.174.0 |
 | `copilot` | `copilot` | `copilot` | yes | `flag:-p` | none, minimal, low, medium, high, xhigh, max | `${COPILOT_HOME:-~/.copilot}/skills`, `~/.agents/skills` / `.github/skills`, `.agents/skills`, `.claude/skills` | — | — | `--resume=<id>` | — | `flag:--interactive` | 1.0.121 |
 | `gemini` | `gemini` | `gemini` (under `node`) | yes | `flag:-p` | — | `~/.gemini/skills`, `~/.agents/skills` / `.gemini/skills`, `.agents/skills` | `gemini` | — | — | — | — | 0.65.0 |
 | `kimi` | `kimi` | `kimi`, `kimi-code` | yes | `flag:-p` | — | `${KIMI_CODE_HOME:-~/.kimi-code}/skills`, `~/.agents/skills` / `.kimi-code/skills`, `.agents/skills` | `kimi` | — | `--session <id>` | — | — | 2.9.0 |
 | `opencode` | `opencode` | `opencode` | yes | `argument` | — | `${XDG_CONFIG_HOME:-~/.config}/opencode/skills`, `~/.claude/skills`, `~/.agents/skills` / `.opencode/skills`, `.claude/skills`, `.agents/skills` | `session export` | — | `--session <id>` | — | `flag:--prompt` | 2.4.4 |
+| `pi` | `pi` | `pi` | yes | `stdin` | off, minimal, low, medium, high, xhigh, max | `${PI_CODING_AGENT_DIR:-~/.pi/agent}/skills`, `~/.agents/skills` / `.pi/skills`, `.agents/skills` | `pi` | — | `--session <id>` | `--fork <id>` | `argument` | 1.9.0 |
 
 `gemini` was not installed when these facts were checked: its row follows the
 Gemini CLI's documentation and hexokit's last checked values (`0.65.0`), and is
@@ -43,10 +44,11 @@ that holds marked entries. An events path may not contain a `..` component.
 
 | CLI | Installer | Config | Moments (native events) | Chat field | Activation |
 |---|---|---|---|---|---|
-| `agy` | `named-json` | `~/.gemini/config/hooks.json` (key `gig-<tool>`) | session_start (`SessionStart`), turn_start (`PreInvocation`), idle (`Stop`, gated on `fullyIdle`) | `conversationId` | restart; prints `{}` so the hook is a no-decision |
+| `agy` | `named-json` | `~/.gemini/config/hooks.json` (key `gig-<tool>`) | session_start (`SessionStart`), turn_start (`PreInvocation`), tool_start (`PreToolUse`), tool_end (`PostToolUse`), idle (`Stop`, gated on `fullyIdle`); no waiting or session_end | `conversationId` | restart; prints nothing (a `PreToolUse` hook that prints `{}` denies the tool call) |
 | `claude` | `nested-json` | `${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json` | session_start (`SessionStart`), turn_start (`UserPromptSubmit`), tool_start (`PreToolUse`), tool_end (`PostToolUse`), waiting (`Notification`: permission_prompt\|elicitation_dialog\|agent_needs_input), idle (`Notification`: idle_prompt, `Stop`, `StopFailure`), session_end (`SessionEnd`) | `session_id` | restart |
 | `codex` | `nested-json` | `${CODEX_HOME:-~/.codex}/hooks.json` | session_start, turn_start, tool_start, tool_end (`PostToolUse`), waiting (`PermissionRequest`), idle (`Interrupt`, `Stop`), session_end | `session_id` | trust under `/hooks`, then restart |
 | `copilot` | `hook-file` | `${COPILOT_HOME:-~/.copilot}/hooks/gig-<tool>.json` | session_start (`sessionStart`), turn_start (`userPromptSubmitted`), tool_start (`preToolUse`), tool_end (`postToolUse`), waiting (`permissionRequest`, `notification`), idle (`notification` agent_idle, `agentStop`), session_end (`sessionEnd`) | `sessionId` | restart |
 | `gemini` | `nested-json` | `~/.gemini/settings.json` | session_start, turn_start (`BeforeAgent`), tool_start (`BeforeTool`), tool_end (`AfterTool`), waiting (`Notification` ToolPermission), idle (`AfterAgent`), session_end — **unverified** | `session_id` | restart |
 | `kimi` | `toml-block` | `${KIMI_CODE_HOME:-~/.kimi-code}/config.toml` | session_start, turn_start (`TurnStarted`), tool_start, tool_end, waiting, idle (`Interrupt`, `Stop`, `StopFailure`), session_end | `session_id` | start a new session |
 | `opencode` | `opencode-plugin` | `${XDG_CONFIG_HOME:-~/.config}/opencode/plugins/gig-<tool>.js` | session_start (`session.created`), turn_start (`session.status` busy), waiting (`permission.asked`), idle (`session.idle`) | `session_id` | restart |
+| `pi` | `pi-extension` | `${PI_CODING_AGENT_DIR:-~/.pi/agent}/extensions/gig-<tool>.js` | session_start, turn_start (`agent_start`), tool_start (`tool_execution_start`), tool_end (`tool_execution_end`), waiting (`ui_prompt_start`), idle (`agent_settled`), session_end (`session_shutdown`) | `session_id` | `/reload` or restart |
