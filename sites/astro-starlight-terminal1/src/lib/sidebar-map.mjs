@@ -113,6 +113,7 @@ export const SIDEBAR_MAP = {
       { path: 'skill/code', section: 'agents', label: 'Code editor' },
       { path: 'skill/gui', section: 'agents', label: 'Host GUI' },
       { path: 'skill/operator', section: 'agents', label: 'Operator' },
+      { path: 'skill/conductor', section: 'agents', label: 'Conductor' },
       { path: 'skill/change', section: 'agents', label: 'Large changes' },
 
       { path: '@commands', section: 'reference', label: 'Commands' },
@@ -131,7 +132,10 @@ export const SIDEBAR_MAP = {
   idea: { sections: INLINE, pages: companionPages() },
   tu: { sections: INLINE, pages: companionPages() },
   hop: { sections: INLINE, pages: companionPages() },
-  gig: { sections: INLINE, pages: companionPages([], { workflows: false }) },
+  gig: {
+    sections: INLINE,
+    pages: companionPages([{ path: 'clis', label: 'Supported agent CLIs' }], { workflows: false }),
+  },
   shll: {
     // Standards apply to every tool, so they are detached from shll's group and
     // placed by the config under Toolkit › For tool authors.
@@ -147,6 +151,7 @@ export const SIDEBAR_MAP = {
       { path: 'standards/version', section: 'standards', label: 'version' },
       { path: 'standards/config-home', section: 'standards', label: 'config-home' },
       { path: 'standards/install-composition', section: 'standards', label: 'install-composition' },
+      { path: 'standards/pr-evidence', section: 'standards', label: 'pr-evidence' },
     ],
   },
 };

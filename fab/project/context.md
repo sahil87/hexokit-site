@@ -58,5 +58,5 @@ Copy added to hexokit.com follows the two studies in `docs/findings/` — [`land
 - **Plain punctuation.** No em-dash chains, no colon-led lists inside sentences, no parenthetical asides, no rhetorical questions.
 - **The reader's words, bare.** tmux, pane, session, window, worktree, board, agent — used without a gloss. Never introduce an insider term on a marketing surface ("pane option", "harness", "liveness", "tier", "substrate" stay in the docs).
 - **Headings make one claim** and never depend on the number of items beneath them. No counts as scope ("six things"), no hedges ("is good at", "helps you"), no adjectives as proof.
-- **Commands only if they exist.** Hand-written prose may name only `rk` verbs present in `help/hexokit.json` (the `vn39` rule). The product is **HexoKit**; the binary is `rk`.
+- **Commands only if they exist.** Hand-written prose may name only `xk` (or `rk`) verbs present in `help/hexokit.json` (the `vn39` rule). The product is **HexoKit**; the short command is `xk` (`hexokit` and `rk` are aliases).
 - **Measure before shipping.** A card body over ~20 words, a hero lead over ~30, or a sentence you would not say to a colleague is a signal to cut.

@@ -107,7 +107,7 @@ test('a labelled, non-detached section nests as a group', () => {
 });
 
 test('gig maps no workflows page, so its live tree reports nothing stale', () => {
-  const { stale, unmapped } = buildToolSidebar(SIDEBAR_MAP.gig, 'gig', [page('install'), page('skill')]);
+  const { stale, unmapped } = buildToolSidebar(SIDEBAR_MAP.gig, 'gig', [page('install'), page('clis'), page('skill')]);
   assert.deepEqual(stale, []);
   assert.deepEqual(unmapped, []);
 });

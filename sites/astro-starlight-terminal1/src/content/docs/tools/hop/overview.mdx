@@ -15,10 +15,10 @@ import InstallOneLiner from '../../../../components/InstallOneLiner.astro';
 
 <InstallOneLiner tool="hop" />
 
-Two more commands finish the setup — hop's headline job (cd-ing your shell) needs the shell shim, and its config is built from your existing clones:
+Two more commands finish the setup — reload your shell so hop's `cd` function is active, then build `hop.yaml` from your existing clones:
 
 ```sh
-shll shell-setup     # wire the shell shim, then open a fresh terminal
+exec $SHELL          # reload so hop's shell wrapper takes effect
 hop add -r ~/code    # walk your code dir, build hop.yaml from git remotes
 ```
 
