@@ -9,7 +9,7 @@ progress:
     apply: done
     review: done
     hydrate: done
-    ship: active
+    ship: done
     review-pr: pending
 plan:
     generated: true
@@ -33,20 +33,21 @@ stage_metrics:
     apply: {started_at: "2026-12-12T09:39:44Z", driver: fab-fff, iterations: 1, completed_at: "2026-12-12T09:43:26Z", first_started_at: "2026-12-12T09:39:44Z", active_s: 222}
     review: {started_at: "2026-12-12T09:43:26Z", driver: fab-fff, iterations: 1, completed_at: "2026-12-12T09:47:49Z", first_started_at: "2026-12-12T09:43:26Z", active_s: 263}
     hydrate: {started_at: "2026-12-12T09:47:49Z", driver: fab-fff, iterations: 1, completed_at: "2026-12-12T09:48:34Z", first_started_at: "2026-12-12T09:47:49Z", active_s: 45}
-    ship: {started_at: "2026-12-12T09:48:34Z", driver: fab-fff, iterations: 1, first_started_at: "2026-12-12T09:48:34Z"}
-prs: []
+    ship: {started_at: "2026-12-12T09:48:34Z", driver: fab-fff, iterations: 1, completed_at: "2026-12-12T09:49:41Z", first_started_at: "2026-12-12T09:48:34Z", active_s: 67}
+prs:
+    - https://github.com/sahil87/hexokit-site/pull/25
 true_impact:
-    added: 292
-    deleted: 49
-    net: 243
+    added: 298
+    deleted: 51
+    net: 247
     excluding:
         added: 49
         deleted: 49
         net: 0
-    computed_at: "2026-12-12T09:48:34Z"
-    computed_at_stage: hydrate
+    computed_at: "2026-12-12T09:49:41Z"
+    computed_at_stage: ship
 change_type_source: explicit
 summary: Update landing page install to single curl one-liner, flip CLI examples to xk, refresh Card 2/7 copy and links, and add Linux to desktop section
 # base_branch: written by /git-branch or /fab-new when the change's branch is created (no placeholder here).
 # true_impact: lazily created on first stage-finish that computes it (no placeholder here).
-last_updated: 2026-12-12T09:48:34Z
+last_updated: 2026-12-12T09:49:41Z
