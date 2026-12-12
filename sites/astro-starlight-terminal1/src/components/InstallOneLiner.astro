@@ -7,12 +7,11 @@
  *
  *     curl -fsSL https://hexokit.com/install | sh
  *
- * THREE TOOL CLASSES:
+ * TWO TOOL CLASSES:
  *
- * 1. `hexokit` and `fab-kit` render the bare whole-toolkit install alone.
- * 2. `shll` adds only `exec $SHELL`; the install already wires shell and agent
+ * 1. Every tool except `shll` renders the bare whole-toolkit install alone.
+ * 2. `shll` adds `exec $SHELL`; the install already wires shell and agent
  *    setup. `shll` is not a roster install target, so `sh -s -- shll` is wrong.
- * 3. `idea`, `wt`, `tu`, and `hop` append `sh -s -- <tool>` to install a subset.
  *
  * COPY BUTTON PARITY: the block is rendered via Starlight's re-exported
  * Expressive Code `<Code>` component — the same engine behind every fenced
@@ -31,13 +30,12 @@
  * install block and toolkit/install.md describe the same whole-toolkit default
  * and are single-sourced separately.
  *
- * WHY AN .astro COMPONENT (not inline MDX): the command contains both `--` and
- * a bare URL. MDX runs remark plugins over JSX text — smartypants turns `--`
- * into an em-dash and bare URLs get auto-linked — so an inline MDX block would
- * mangle the copied command (see the remark-hazard note in index.mdx). Here the
- * command is built as a plain JS string and handed to `<Code>` as a prop, so
- * the literal `sh -s -- <tool>` and the URL survive verbatim — in the render
- * AND in what the copy button copies.
+ * WHY AN .astro COMPONENT (not inline MDX): the command contains a bare URL.
+ * MDX runs remark plugins over JSX text — bare URLs get auto-linked — so an
+ * inline MDX block would mangle the copied command (see the remark-hazard note
+ * in index.mdx). Here the command is built as a plain JS string and handed to
+ * `<Code>` as a prop, so the URL survives verbatim — in the render AND in what
+ * the copy button copies.
  *
  * The note's colors come from the site's --c-* tokens (src/styles/terminal.css),
  * and the EC frame colors are token-driven via astro.config.mjs, so dark-mode
@@ -50,14 +48,14 @@ import { Code } from '@astrojs/starlight/components';
 import { isToolSlug } from '../lib/tool-slugs.ts';
 
 interface Props {
-  /** Tool slug — selects the whole-toolkit install or a `sh -s -- <tool>` subset. */
+  /** Tool slug — validated against the roster; `shll` appends `exec $SHELL`. */
   tool: string;
 }
 
 const { tool } = Astro.props as Props;
 
 // A missing slug is a page-author error (the prop was forgotten) — fail the
-// build loudly rather than emitting a broken `sh -s -- ` line, mirroring
+// build loudly rather than emitting a broken block, mirroring
 // GithubButton's and CommandReference's top-level guards.
 if (!tool) {
   throw new Error('InstallOneLiner: a `tool` slug prop is required.');
@@ -72,15 +70,11 @@ if (!isToolSlug(tool)) {
   );
 }
 
-// `shll` bootstraps the toolkit but is not a `shll install` target.
+// `shll` bootstraps the toolkit and appends `exec $SHELL` to reload the shell.
 const isShll = tool === 'shll';
-const SUBSET_TOOLS = new Set(['idea', 'wt', 'tu', 'hop']);
-const isSubset = SUBSET_TOOLS.has(tool);
-const isFullInstall = !isSubset;
 
-// The one-liner is built here (not in markdown) so the `--` and the URL
-// never pass through any markdown/remark transform. The bootstrap line is
-// single-sourced: the subset form appends `sh`'s args to the same base string.
+// The one-liner is built here (not in markdown) so the URL never passes
+// through any markdown/remark transform.
 const BOOTSTRAP_ONE_LINER = 'curl -fsSL https://hexokit.com/install | sh'; // installs the whole toolkit
 
 let codeBlock = BOOTSTRAP_ONE_LINER;
@@ -90,24 +84,15 @@ if (isShll) {
     '',
     'exec $SHELL                # reload your shell',
   ].join('\n');
-} else if (!isFullInstall) {
-  codeBlock = `${BOOTSTRAP_ONE_LINER} -s -- ${tool}`;
 }
 ---
 
 <div class="install-one-liner not-content">
   <Code code={codeBlock} lang="bash" />
-  {isFullInstall ? (
-    <p class="install-one-liner-note">
-      Installs the whole <code>shll</code> toolkit via Homebrew and wires your
-      shell. See the <a href="/toolkit/install/">full install guide</a>.
-    </p>
-  ) : (
-    <p class="install-one-liner-note">
-      Installs <code>shll</code> + <code>{tool}</code> via Homebrew — or <a
-        href="/toolkit/install/">install the whole toolkit</a>.
-    </p>
-  )}
+  <p class="install-one-liner-note">
+    Installs the whole <code>shll</code> toolkit via Homebrew and wires your
+    shell and agent hooks. See the <a href="/toolkit/install/">full install guide</a>.
+  </p>
 </div>
 
 <style>

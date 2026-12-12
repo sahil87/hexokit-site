@@ -7,7 +7,7 @@ description: One command, the whole toolkit.
 curl -fsSL https://hexokit.com/install | sh
 ```
 
-The one-liner bootstraps `shll` (trusts + brew-installs its formula), installs every roster tool, and wires your shell and agent setup. Requires [Homebrew](https://brew.sh) — the script bootstraps it headlessly when it's absent. (Only want some of the tools? See [Per-tool install](#per-tool-install).)
+The one-liner bootstraps `shll` (trusts + brew-installs its formula), installs every roster tool, and wires your shell and agent setup. Requires [Homebrew](https://brew.sh) — the script bootstraps it headlessly when it's absent.
 
 The install runs the equivalent of `shll setup shell` and `shll setup agent --yes` itself. If you manage your dotfiles or agent configuration separately, opt out with `--no-shell-setup` or `--no-agent-setup`. Then reload your shell:
 
@@ -42,26 +42,7 @@ shll version
 
 ## Optional: HexoKit agent state
 
-Agent setup runs by default. It writes the toolkit's agent-context stanza into your installed agent harnesses (v1: Claude Code), teaching agents how to load guidance with `shll skill`. It also **delegates** HexoKit's hook installation to `rk agent setup` (now hooks-only), which is what lights up live agent state in [HexoKit](/docs/)'s dashboard: **active** / **waiting** / **idle** for every pane running a coding agent. Details on the dashboard and the hooks it installs are in the [install guide](/docs/install/). Use `--no-agent-setup` if you prefer to configure this yourself.
-
-## Per-tool install
-
-If you only want a subset of the tools, pass their names to the one-liner (this also installs `shll`, which handles the trust ceremony for you):
-
-```bash
-curl -fsSL https://hexokit.com/install | sh -s -- hexokit   # HexoKit only
-curl -fsSL https://hexokit.com/install | sh -s -- hop wt    # any subset
-```
-
-Or skip the meta-installer entirely — every tool has its own brew formula and you opt in piece by piece:
-
-```bash
-brew trust --formula sahil87/tap/idea && brew install sahil87/tap/idea
-brew trust --formula sahil87/tap/fab-kit && brew install sahil87/tap/fab-kit
-# etc.
-```
-
-(Each formula needs its own `brew trust` on Homebrew 6.0+ — the same trust `shll install` records for you automatically.)
+Agent setup runs by default. It places the `shll-toolkit` Agent Skill into your global skill paths (`~/.agents/skills/` always, plus `~/.claude/skills/` when `claude` is on `PATH`), teaching agents how to load guidance with `shll skill`. It also **delegates** HexoKit's hook installation to `xk agent setup` (which wires hooks via `gig` for every installed agent CLI), lighting up live agent state in [HexoKit](/docs/)'s dashboard: **active** / **waiting** / **idle** for every pane running a coding agent. Details on the dashboard and the hooks it installs are in the [install guide](/docs/install/). Use `--no-agent-setup` if you prefer to configure this yourself.
 
 ## Update
 
@@ -69,7 +50,7 @@ brew trust --formula sahil87/tap/fab-kit && brew install sahil87/tap/fab-kit
 shll update
 ```
 
-Updates every installed tool to the latest tap version. To pin a specific tool, install it directly via brew instead of through `shll install`.
+Installs any missing roster tools, upgrades every installed tool to the latest tap version, and refreshes placed agent skills. Pass tool names (e.g. `shll update hop wt`) to update only those tools.
 
 ---
 

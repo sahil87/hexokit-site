@@ -42,6 +42,6 @@ Rationale: every tool is independently useful. Drop any one of them; the others 
 
 ## What we refuse to do
 
-- **No SDK lock-in** — works with Claude Code, Codex, Cursor, Windsurf. Switch agents tomorrow, keep the toolkit.
+- **No SDK lock-in** — works with Claude Code, Codex, Gemini, Copilot, Pi, Kimi, OpenCode, Cursor, and Windsurf. Switch agents tomorrow, keep the toolkit.
 - **No proprietary formats** — every artifact is markdown, YAML, or JSON.
-- **No telemetry without a flag** — `tu` is opt-in observability for *your* costs.
+- **No hidden telemetry** — anonymous daily tool-usage pings are documented at [telemetry](/docs/telemetry/) and disabled with one command (`shll telemetry disable` or `DO_NOT_TRACK=1`); `tu` keeps your own cost data in local files.
