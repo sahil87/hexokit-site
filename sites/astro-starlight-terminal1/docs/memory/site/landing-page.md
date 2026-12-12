@@ -1,6 +1,6 @@
 ---
 type: memory
-description: 'The `/` HexoKit product landing page: `src/pages/index.astro` wrapping a StarlightPage splash with a custom body (no `index.mdx`); `landing-data.ts` as the single copy/link/asset module plus its `landing-data.test.mjs` contract (roster mounts, `rk <verb>` ∈ `help/hexokit.json`); the `build-landing-screenshots.mjs` asset pipeline; `landing.css` (breakpoints, gated motion, the accent-as-text contrast exception, the phone-width header override); `ToolkitHexagon.astro`; the drift surfaces.'
+description: 'The `/` HexoKit product landing page: `src/pages/index.astro` wrapping a StarlightPage splash with a custom body (no `index.mdx`); `landing-data.ts` as the single copy/link/asset module plus its `landing-data.test.mjs` contract (roster mounts, `xk <verb>` ∈ `help/hexokit.json`); the `build-landing-screenshots.mjs` asset pipeline; `landing.css` (breakpoints, gated motion, the accent-as-text contrast exception, the phone-width header override); `ToolkitHexagon.astro`; the drift surfaces.'
 ---
 # Landing Page (`/`)
 
@@ -33,11 +33,11 @@ In render order:
 | Section | Source of copy |
 |---|---|
 | `#top` hero | `HERO` (tagline and sub-line are verbatim brand strings; the lead is a three-sentence, 31-word version of the README's opening framing — copy study 2). Three CTAs: Install → `#install`, Read the docs → `/docs/`, GitHub → `GITHUB_URL` built from `repoFor('hexokit')`. Two eager `<img>`s with explicit dimensions. |
-| `#install` | `INSTALL_LINES` — two Expressive Code `<Code>` blocks (`curl -fsSL hexokit.com/install \| sh`, `brew install sahil87/tap/hexokit`), then two note lines authored in the template. `InstallOneLiner.astro` is not used: `INSTALL_LINES` carries two lines (the curl bootstrap and the brew formula) as one typed list, while the component renders a single command block per tool class. |
-| `#features` | `FEATURES` — seven cards, each an image + title + copy + a `/docs/…` link; the last carries `wide: true` and spans the grid with its screenshot beside the copy (the operator console's Quake-style drawer). |
+| `#install` | `INSTALL_LINES` — a single Expressive Code `<Code>` block (`curl -fsSL hexokit.com/install \| sh`), then two note lines authored in the template. `InstallOneLiner.astro` is not used: the landing renders its own command list and note prose (`hexokit.com/install`, `xk doctor`). |
+| `#features` | `FEATURES` — seven cards, each an image + title + copy + a `/docs/…` link; the last carries `wide: true` and spans the grid with its screenshot beside the copy (the operator console's Quake-style drawer, linking `/docs/skill/operator/`). |
 | `#agnostic` | The differentiator paragraph and the *It is / It isn't* rows, authored in the template from the product README's agent-agnostic passage. |
 | `#toolkit` | `ToolkitHexagon.astro`, reading `TOOLKIT_EDGES`. |
-| `#desktop` | The card copy is authored in the template from the README's desktop-app section; `DESKTOP_COMMANDS` supplies the `rk desktop install` / `rk desktop update` block. Links `/docs/install/` (the page, not its `#desktop-app-macos` anchor, so an upstream heading rename cannot break it). |
+| `#desktop` | The card copy is authored in the template from the README's desktop-app section (for macOS and Linux, connecting to `this machine`, over SSH, or any URL); `DESKTOP_COMMANDS` supplies the `xk desktop install` / `xk desktop update` block. Links `/docs/install/` (the page, not its `#desktop-app` anchor, so an upstream heading rename cannot break it). |
 | `footer.landing-footer` | `FOOTER_LINKS` — Docs, Toolkit, GitHub, Discord, versions.json, llms.txt. Starlight's own `Footer.astro` copyright row still renders below it. |
 
 The section `id`s are in-page anchor targets: the hero CTA targets `#install`, and `#desktop` is the marketing card. The hexagon has no `desktop` edge since change `9noz`; the desktop app lives in the Docs section (`/desktop/`) and this card.
@@ -50,9 +50,9 @@ Every `LandingImage` carries `src`, `alt`, and the **real** intrinsic `width`/`h
 
 `scripts/landing-data.test.mjs` (`node --test`, Node ≥ 22 native `.ts` type-stripping, the `scripts/terminal-toolcard.test.mjs` harness) is the contract. It asserts:
 
-- **The `vn39` hard rule, mechanized.** Every backticked `` `rk <verb>` `` token across all copy strings (hero, feature titles/copy/alt, edge blurbs) names an entry of the repo-root `help/hexokit.json` `root.commands[].name`. A sub-verb like `rk desktop install` validates on its first word. "boards" is deliberately prose and never backticked; a copy edit introducing `` `rk boards` `` fails here. Two guard tests keep the check from going vacuous and pin the negative case.
+- **The `vn39` hard rule, mechanized.** Every backticked `` `xk <verb>` `` (or `` `rk <verb>` ``) token across all copy strings (hero, feature titles/copy/alt, edge blurbs) names an entry of the repo-root `help/hexokit.json` `root.commands[].name`. A sub-verb like `xk desktop install` validates on its first word. "boards" is deliberately prose and never backticked; a copy edit introducing `` `xk boards` `` fails here. Two guard tests keep the check from going vacuous and pin the negative case.
 - **Roster-derived links.** All six `TOOLKIT_EDGES` entries are roster tools: each passes `isToolSlug` and links `` `/${mountFor(slug)}/` `` (the HexoKit edge therefore links `/docs/`); the six are the expected tools in clockwise order (`hexokit, fab-kit, gig, wt, tu, hop`).
-- **The exact lists.** `INSTALL_LINES` are the two strings in order; `FOOTER_LINKS` are the six in order; `GITHUB_URL` is roster-derived; every feature card is complete and links under `/docs/`; every image has alt text; and the declared dimensions match the committed webp files on disk.
+- **The exact lists.** `INSTALL_LINES` is the single curl bootstrap string; `FOOTER_LINKS` are the six in order; `GITHUB_URL` is roster-derived; every feature card is complete and links under `/docs/`; every image has alt text; and the declared dimensions match the committed webp files on disk.
 
 CI's `node --test scripts/*.test.mjs` picks the file up with no workflow edit.
 
@@ -123,10 +123,10 @@ The site MUST serve `/` from `src/pages/index.astro` and MUST NOT carry a compet
 - **AND** the build log carries no duplicate-route warning for `/`
 
 ### Requirement: Landing copy names only real commands
-Every backticked `` `rk <verb>` `` token in `src/lib/landing-data.ts` MUST name an entry of `help/hexokit.json` `root.commands[].name`.
+Every backticked `` `xk <verb>` `` (or `` `rk <verb>` ``) token in `src/lib/landing-data.ts` MUST name an entry of `help/hexokit.json` `root.commands[].name`.
 
 #### Scenario: A copy edit invents a command
-- **GIVEN** a `FEATURES` copy string edited to name `` `rk boards` ``
+- **GIVEN** a `FEATURES` copy string edited to name `` `xk boards` ``
 - **WHEN** `node --test scripts/landing-data.test.mjs` runs
 - **THEN** it fails, naming the offending token
 
@@ -172,7 +172,7 @@ On `/`, the theme select and the header nav MUST remain visible and clickable at
 
 ### Content as data (`landing-data.ts`) with a contract test
 **Decision**: All copy, links, install lines and asset references live in one typed module; the `.astro` files only render it.
-**Why**: A copy edit becomes a data edit, and the copy becomes testable — `landing-data.test.mjs` mechanizes the `vn39` hard rule (`rk <verb>` ∈ `help/hexokit.json`) and the roster gate for the hexagon, neither of which prose embedded in a template could be asserted on.
+**Why**: A copy edit becomes a data edit, and the copy becomes testable — `landing-data.test.mjs` mechanizes the `vn39` hard rule (`xk <verb>` ∈ `help/hexokit.json`) and the roster gate for the hexagon, neither of which prose embedded in a template could be asserted on.
 **Rejected**: Copy inline in the `.astro` template — untestable, and hand-copied tool one-liners have drifted on this site before.
 *Introduced by*: 260910-lvnp-hexokit-landing
 
