@@ -1,7 +1,7 @@
 {
   "tool": "fab",
-  "version": "2.33.3",
-  "captured_at": "2026-12-11T00:04:56Z",
+  "version": "2.34.0",
+  "captured_at": "2026-12-12T00:27:16Z",
   "schema_version": 1,
   "root": {
     "name": "fab",
@@ -178,7 +178,7 @@
         "path": "fab dispatch",
         "short": "Process manager for CLI-dispatched pipeline stages (headless or tmux-pane worker)",
         "usage": "fab dispatch",
-        "text": "Usage:\n  fab dispatch [command]\n\nAvailable Commands:\n  clean       Remove dispatch state dirs — named change, all, or orphaned (--orphans)\n  deliver     Hand an opened pane worker its prompt, verifying every step\n  kill        Kill the dispatch — the process group (headless) or the tmux pane (pane dispatch); idempotent\n  logs        Print the dispatch log (combined stdout+stderr)\n  open        Open or reuse a pane-mode stage worker without delivering its prompt\n  ready       Probe whether an opened pane worker can accept typed input (ready / booting / parked)\n  reap        Reclaim the tmux pane named by a done dispatch record\n  resolve     Resolve a stage (or gig role) to gig's agent answer and the dispatch rung (pure query)\n  restart     Relaunch a non-running dispatch from its persisted prompt using start's dispatch.mode descent ladder\n  start       Launch a HEADLESS stage worker (pane mode's entry is `fab dispatch open`)\n  status      Report the dispatch state: running / done / failed / failed (no-result) / orphaned\n  wait        Block until the dispatch leaves `running`, then report its state\n\nUse \"fab dispatch [command] --help\" for more information about a command.\n",
+        "text": "Usage:\n  fab dispatch [command]\n\nAvailable Commands:\n  clean       Remove dispatch state dirs — named change, all, or orphaned (--orphans)\n  deliver     Send an opened pane worker a pointer to its prompt through hexokit mux\n  kill        Kill the dispatch — the process group (headless) or the tmux pane (pane dispatch); idempotent\n  logs        Print the dispatch log (combined stdout+stderr)\n  open        Open or reuse a pane-mode stage worker without delivering its prompt\n  ready       Probe whether an opened pane worker can accept typed input (ready / booting / parked)\n  reap        Reclaim the tmux pane named by a done dispatch record\n  resolve     Resolve a stage (or gig role) to gig's agent answer and the dispatch rung (pure query)\n  restart     Relaunch a non-running dispatch from its persisted prompt using start's dispatch.mode descent ladder\n  start       Launch a HEADLESS stage worker (pane mode's entry is `fab dispatch open`)\n  status      Report the dispatch state: running / done / failed / failed (no-result) / orphaned\n  wait        Block until the dispatch leaves `running`, then report its state\n\nUse \"fab dispatch [command] --help\" for more information about a command.\n",
         "commands": [
           {
             "name": "clean",
@@ -191,7 +191,7 @@
           {
             "name": "deliver",
             "path": "fab dispatch deliver",
-            "short": "Hand an opened pane worker its prompt, verifying every step",
+            "short": "Send an opened pane worker a pointer to its prompt through hexokit mux",
             "usage": "fab dispatch deliver <change> <stage> [flags]",
             "text": "Usage:\n  fab dispatch deliver <change> <stage> [flags]\n\nExamples:\n  # Initial delivery, after the readiness gate reports ready\n  fab dispatch deliver b91h apply\n\n  # Rework-cycle continuation into the same live pane\n  fab dispatch deliver b91h apply --prompt-file .fab-dispatch/b91h/apply-continuation.md\n\nFlags:\n      --prompt-file string   Deliver a pointer to this prompt file instead of the stage's own {stage}-prompt.md (the rework-cycle continuation path)\n",
             "commands": []
@@ -380,32 +380,8 @@
         "path": "fab pane",
         "short": "Tmux pane operations",
         "usage": "fab pane",
-        "text": "Usage:\n  fab pane [command]\n\nAvailable Commands:\n  capture     Capture terminal content from a tmux pane with fab context enrichment\n  deliver     Type a prompt into a tmux pane, verifying every step\n  kill        Kill a tmux pane\n  map         Show tmux pane-to-worktree mapping with fab pipeline state\n  open        Spawn a CLI's interactive command in a tmux pane (no dispatch record)\n  process     Detect the process tree running in a tmux pane\n  ready       Probe whether a tmux pane can accept typed input (ready / booting / parked)\n\nFlags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n\nUse \"fab pane [command] --help\" for more information about a command.\n",
+        "text": "Usage:\n  fab pane [command]\n\nAvailable Commands:\n  map         Show tmux pane-to-worktree mapping with fab pipeline state\n  open        Spawn a CLI's interactive command in a tmux pane (no dispatch record)\n\nFlags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n\nUse \"fab pane [command] --help\" for more information about a command.\n",
         "commands": [
-          {
-            "name": "capture",
-            "path": "fab pane capture",
-            "short": "Capture terminal content from a tmux pane with fab context enrichment",
-            "usage": "fab pane capture <pane> [flags]",
-            "text": "Usage:\n  fab pane capture <pane> [flags]\n\nFlags:\n      --json        Output as JSON with metadata\n  -l, --lines int   Number of lines to capture (default 50)\n      --raw         Output raw captured text only\n\nGlobal Flags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n",
-            "commands": []
-          },
-          {
-            "name": "deliver",
-            "path": "fab pane deliver",
-            "short": "Type a prompt into a tmux pane, verifying every step",
-            "usage": "fab pane deliver <pane> (--prompt-file <path> | --text <string>) [flags]",
-            "text": "Usage:\n  fab pane deliver <pane> (--prompt-file <path> | --text <string>) [flags]\n\nExamples:\n  fab pane deliver %12 --text \"echo hi\"\n  fab pane deliver %12 --prompt-file .fab-dispatch/b91h/apply-prompt.md\n  fab pane deliver %3 --prompt-file prompt.md --server work --json\n\nFlags:\n      --json                 Emit structured JSON output on verified delivery\n      --prompt-file string   type the pointer line naming this prompt file (Read <path> and execute it.)\n      --text string          type this text literally\n\nGlobal Flags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n",
-            "commands": []
-          },
-          {
-            "name": "kill",
-            "path": "fab pane kill",
-            "short": "Kill a tmux pane",
-            "usage": "fab pane kill <pane>",
-            "text": "Usage:\n  fab pane kill <pane> [flags]\n\nExamples:\n  fab pane kill %12\n  fab pane kill %3 --server work\n\nGlobal Flags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n",
-            "commands": []
-          },
           {
             "name": "map",
             "path": "fab pane map",
@@ -420,22 +396,6 @@
             "short": "Spawn a CLI's interactive command in a tmux pane (no dispatch record)",
             "usage": "fab pane open --cli <name> [flags]",
             "text": "Usage:\n  fab pane open --cli <name> [flags]\n\nExamples:\n  fab pane open --cli kimi\n  fab pane open --cli claude --role fast -c /path/to/repo\n  fab pane open --cli kimi --server work --json\n\nFlags:\n      --cli string    CLI whose gig start command is spawned (required)\n  -c, --cwd string    working directory for the new pane (default: current directory)\n      --json          Emit structured JSON output\n      --role string   role whose model/effort gig fills in (a pipeline stage or one of gig's roles: session, worker, review, fast) (default \"session\")\n\nGlobal Flags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n",
-            "commands": []
-          },
-          {
-            "name": "process",
-            "path": "fab pane process",
-            "short": "Detect the process tree running in a tmux pane",
-            "usage": "fab pane process <pane> [flags]",
-            "text": "Usage:\n  fab pane process <pane> [flags]\n\nFlags:\n      --json   Output as JSON\n\nGlobal Flags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n",
-            "commands": []
-          },
-          {
-            "name": "ready",
-            "path": "fab pane ready",
-            "short": "Probe whether a tmux pane can accept typed input (ready / booting / parked)",
-            "usage": "fab pane ready <pane> [flags]",
-            "text": "Usage:\n  fab pane ready <pane> [flags]\n\nExamples:\n  fab pane ready %12\n  fab pane ready %3 --server work --json\n\nFlags:\n      --json   Emit structured JSON output\n\nGlobal Flags:\n  -L, --server string   Target tmux socket label (passed as 'tmux -L <name>'). Defaults to $TMUX / tmux default socket.\n",
             "commands": []
           }
         ]
