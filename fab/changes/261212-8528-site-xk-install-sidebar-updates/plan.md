@@ -66,26 +66,30 @@
 
 ### Functional Completeness
 
-- [ ] A-001 R1: `InstallOneLiner.astro` emits the whole-toolkit curl command for every tool (`exec $SHELL` appended only for `shll`) and `toolkit/install.md` has no `## Per-tool install` section
-- [ ] A-002 R2: `src/content/docs/desktop.md` covers macOS and Linux, uses `xk desktop`, and links `/docs/install/#desktop-app`
-- [ ] A-003 R3: `tools/{hexokit,gig,tu,hop}/overview.mdx`, `toolkit/{daily-flow,new-change,philosophy}.md`, and `fab/project/context.md` reflect `xk`, 8 `gig` CLIs, 12 `tu` sources, `exec $SHELL`, and transparent opt-out telemetry
-- [ ] A-004 R4: `sidebar-map.mjs` maps `skill/conductor`, `gig/clis`, and `shll/standards/pr-evidence`, and `pnpm build` emits zero `::warning::sidebar-map:` lines
-- [ ] A-005 R5: `content/hexokit/README.md` and `content/hexokit/site/**` are refreshed with the `xk` documentation sweep
+- [x] A-001 R1: `InstallOneLiner.astro` emits the whole-toolkit curl command for every tool (`exec $SHELL` appended only for `shll`) and `toolkit/install.md` has no `## Per-tool install` section
+- [x] A-002 R2: `src/content/docs/desktop.md` covers macOS and Linux, uses `xk desktop`, and links `/docs/install/#desktop-app`
+- [x] A-003 R3: `tools/{hexokit,gig,tu,hop}/overview.mdx`, `toolkit/{daily-flow,new-change,philosophy}.md`, and `fab/project/context.md` reflect `xk`, 8 `gig` CLIs, 12 `tu` sources, `exec $SHELL`, and transparent opt-out telemetry
+- [x] A-004 R4: `sidebar-map.mjs` maps `skill/conductor`, `gig/clis`, and `shll/standards/pr-evidence`, and `pnpm build` emits zero `::warning::sidebar-map:` lines
+- [x] A-005 R5: `content/hexokit/README.md` and `content/hexokit/site/**` are refreshed with the `xk` documentation sweep
 
 ### Scenario Coverage
 
-- [ ] A-006 R4: `just verify` (`validate-help.mjs`, `node --test scripts/*.test.mjs`, and `pnpm build`) passes with zero errors and zero `sidebar-map` warnings
+- [x] A-006 R4: `just verify` (`validate-help.mjs`, `node --test scripts/*.test.mjs`, and `pnpm build`) passes with zero errors and zero `sidebar-map` warnings
 
 ### Code Quality
 
-- [ ] A-007 Pattern consistency: Changes follow the existing conventions of `InstallOneLiner.astro`, `sidebar-map.mjs`, and the MDX/Markdown docs
-- [ ] A-008 No unnecessary duplication: Shared constants and helpers reused cleanly
+- [x] A-007 Pattern consistency: Changes follow the existing conventions of `InstallOneLiner.astro`, `sidebar-map.mjs`, and the MDX/Markdown docs
+- [x] A-008 No unnecessary duplication: Shared constants and helpers reused cleanly
 
 ## Notes
 
 - Check items as you review: `- [x]`
 - All acceptance items must pass before `/fab-continue` (hydrate)
 - If an item is not applicable, mark checked and prefix with **N/A**: `- [x] A-NNN **N/A**: {reason}`
+
+## Deletion Candidates
+
+- None — this change adds new functionality without making existing code redundant
 
 ## Assumptions
 
