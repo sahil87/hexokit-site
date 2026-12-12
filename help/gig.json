@@ -1,7 +1,7 @@
 {
   "tool": "gig",
-  "version": "v0.5.11",
-  "captured_at": "2026-12-12T00:27:16Z",
+  "version": "v0.5.14",
+  "captured_at": "2026-12-12T23:03:47Z",
   "schema_version": 1,
   "root": {
     "name": "gig",
@@ -48,7 +48,7 @@
         "path": "gig chat",
         "short": "Locate the conversations an agent CLI keeps",
         "usage": "gig chat [flags]",
-        "text": "Locate an agent CLI's conversations (chats). gig only locates chats and\nnever prints their content (Principle X): chat path names a path, and chat ls\nlists paths and directories, never what the conversation says.\n\nA chat reference is <cli>:<id>, for example\nclaude:6f1c2a9e-0000-4000-8000-000000000001.\n\nExit codes: 0 success, 1 a chat or CLI cannot be located, 2 usage error.\n\nUsage:\n  gig chat [flags]\n  gig chat [command]\n\nAvailable Commands:\n  ls          List the recent chats across the agent CLIs\n  path        Print where an agent CLI keeps one chat\n\nFlags:\n  -h, --help   help for chat\n\nExamples:\n  gig chat path claude:6f1c2a9e-0000-4000-8000-000000000001\n  gig chat ls\n  gig chat ls --cwd . --json\n\nUse \"gig chat [command] --help\" for more information about a command.",
+        "text": "Locate an agent CLI's conversations (chats). gig only locates chats and\nnever prints their content (Principle X): chat path names a path, chat ls\nlists paths and directories, and chat stats reports the latest turn's token\ncounts, never what the conversation says.\n\nA chat reference is <cli>:<id>, for example\nclaude:6f1c2a9e-0000-4000-8000-000000000001.\n\nExit codes: 0 success, 1 a chat or CLI cannot be located, 2 usage error.\n\nUsage:\n  gig chat [flags]\n  gig chat [command]\n\nAvailable Commands:\n  ls          List the recent chats across the agent CLIs\n  path        Print where an agent CLI keeps one chat\n  stats       Print how full an agent CLI's chat context is\n\nFlags:\n  -h, --help   help for chat\n\nExamples:\n  gig chat path claude:6f1c2a9e-0000-4000-8000-000000000001\n  gig chat ls\n  gig chat ls --cwd . --json\n  gig chat stats claude:6f1c2a9e-0000-4000-8000-000000000001\n\nUse \"gig chat [command] --help\" for more information about a command.",
         "commands": [
           {
             "name": "ls",
@@ -64,6 +64,14 @@
             "short": "Print where an agent CLI keeps one chat",
             "usage": "gig chat path <cli>:<id> [flags]",
             "text": "Print the path of one chat. The reference is <cli>:<id>.\n\nChecks run in this order: the reference's shape (colon, non-empty sides,\nCLI-name syntax, the hard id floor) is a usage error (2) before any\nfilesystem access; then gig's\nown configuration is read, and an unusable $HOME is exit 1; then the CLI\ndefinitions are loaded, and an unknown CLI or an id failing the CLI's chat.id\ngrammar is a usage error (2) before any chat store is touched; then a CLI\nwithout a chat locator is exit 1. An OpenCode chat has no per-chat file, so\ngig runs OpenCode's own sanitizing export into a private file under its state\nhome and prints that path (kind export; valid for an hour).\n\nExit codes: 0 success, 1 the chat was not found, the CLI cannot locate chats or\ngig's configuration cannot be read, 2 a malformed reference, unknown CLI or\ninvalid id.\n\nUsage:\n  gig chat path <cli>:<id> [flags]\n\nFlags:\n  -h, --help   help for path\n      --json   print the path as a schema-1 JSON envelope\n\nExamples:\n  gig chat path claude:6f1c2a9e-0000-4000-8000-000000000001\n  gig chat path opencode:ses_000000000000AAAAAAAAAAAAAA --json",
+            "commands": []
+          },
+          {
+            "name": "stats",
+            "path": "gig chat stats",
+            "short": "Print how full an agent CLI's chat context is",
+            "usage": "gig chat stats <cli>:<id> [flags]",
+            "text": "Print the context window the latest turn of one chat occupied: tokens used,\nthe window's capacity when known, the output tokens of that turn, its model and\neffort when known, its generation speed (tps) when the CLI records timing, and\nwhen it was observed. The reference is <cli>:<id>, checked in the order chat\npath checks it.\n\nOnly a bounded tail of the chat is read, and only its token, model, effort and\ntiming fields: gig never prints, copies or caches what the conversation says\n(Principle X). used is the latest request's window, not a session total. The\ncapacity comes from the transcript when it names one, else from gig's model\nmetadata for that model (gig models), else it is null. A chat with no assistant\nturn yet, or whose last event was a compaction, rollback or model change, has no\ncurrent measurement.\n\nExit codes: 0 a measurement was found, 1 the chat was not found, the CLI cannot\nlocate chats or the chat has no current measurement, 2 a malformed reference,\nunknown CLI or invalid id.\n\nUsage:\n  gig chat stats <cli>:<id> [flags]\n\nFlags:\n  -h, --help   help for stats\n      --json   print the statistics as a schema-1 JSON envelope\n\nExamples:\n  gig chat stats claude:6f1c2a9e-0000-4000-8000-000000000001\n  gig chat stats pi:01a268a0-bbfd-77ea-ad8a-ce211267067f --json",
             "commands": []
           }
         ]
