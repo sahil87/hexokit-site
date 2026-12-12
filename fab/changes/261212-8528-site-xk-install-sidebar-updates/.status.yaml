@@ -9,7 +9,7 @@ progress:
     apply: done
     review: done
     hydrate: done
-    ship: active
+    ship: done
     review-pr: pending
 plan:
     generated: true
@@ -33,20 +33,21 @@ stage_metrics:
     apply: {started_at: "2026-12-12T09:53:07Z", driver: fab-fff, iterations: 1, completed_at: "2026-12-12T09:55:56Z", first_started_at: "2026-12-12T09:53:07Z", active_s: 169}
     review: {started_at: "2026-12-12T09:55:56Z", driver: fab-fff, iterations: 1, completed_at: "2026-12-12T10:00:23Z", first_started_at: "2026-12-12T09:55:56Z", active_s: 267}
     hydrate: {started_at: "2026-12-12T10:00:23Z", driver: fab-fff, iterations: 1, completed_at: "2026-12-12T10:01:47Z", first_started_at: "2026-12-12T10:00:23Z", active_s: 84}
-    ship: {started_at: "2026-12-12T10:01:47Z", driver: fab-fff, iterations: 1, first_started_at: "2026-12-12T10:01:47Z"}
-prs: []
+    ship: {started_at: "2026-12-12T10:01:47Z", driver: fab-fff, iterations: 1, completed_at: "2026-12-12T10:02:25Z", first_started_at: "2026-12-12T10:01:47Z", active_s: 38}
+prs:
+    - https://github.com/sahil87/hexokit-site/pull/26
 change_type_source: explicit
 true_impact:
-    added: 937
-    deleted: 694
-    net: 243
+    added: 955
+    deleted: 710
+    net: 245
     excluding:
-        added: 665
-        deleted: 693
-        net: -28
-    computed_at: "2026-12-12T10:01:48Z"
-    computed_at_stage: hydrate
+        added: 671
+        deleted: 700
+        net: -29
+    computed_at: "2026-12-12T10:02:26Z"
+    computed_at_stage: ship
 summary: Unify InstallOneLiner on whole-toolkit bootstrap, update toolkit/install and desktop.md for macOS/Linux + xk, refresh tool overviews, map three docs/site sidebar pages, and refresh content/hexokit/**
 # base_branch: written by /git-branch or /fab-new when the change's branch is created (no placeholder here).
 # true_impact: lazily created on first stage-finish that computes it (no placeholder here).
-last_updated: 2026-12-12T10:01:48Z
+last_updated: 2026-12-12T10:02:26Z
