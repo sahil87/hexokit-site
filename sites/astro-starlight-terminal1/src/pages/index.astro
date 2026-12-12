@@ -19,7 +19,7 @@
  * `og:image` belong to a sibling change.
  *
  * CONTENT: every string, link and image lives in `src/lib/landing-data.ts`, so
- * copy edits are data edits and the `rk <verb>` tokens can be tested against
+ * copy edits are data edits and the `xk <verb>` tokens can be tested against
  * `help/hexokit.json` (`scripts/landing-data.test.mjs`). This file lays that
  * data out and authors no copy of its own beyond section labels.
  *
@@ -70,7 +70,7 @@ const productVersion = readProductVersion();
 
 /**
  * Render the ONE piece of markup the data file is allowed to carry: backtick
- * spans become `<code>`. Feature titles and copy name commands (`rk riff`,
+ * spans become `<code>`. Feature titles and copy name commands (`xk riff`,
  * `-N 3`), and those must render as code chips rather than literal backticks.
  *
  * Everything outside the backticks is HTML-escaped FIRST, so a copy string can
@@ -158,11 +158,11 @@ const pageDescription =
         {INSTALL_LINES.map((line) => <Code code={line} lang="bash" />)}
       </div>
       <p class="landing-note">
-        The <code>curl</code> line installs the whole <a href="/toolkit/install/">toolkit</a>.
-        The <code>brew</code> line installs HexoKit alone.
+        Installs HexoKit and the whole <a href="/toolkit/install/">toolkit</a>, and wires your
+        shell and agent hooks.
       </p>
       <p class="landing-note">
-        Needs tmux 3.4 or newer. Run <code>rk doctor</code> if anything looks wrong.
+        Needs tmux 3.4 or newer. Run <code>xk doctor</code> if anything looks wrong.
       </p>
     </section>
 
@@ -236,13 +236,14 @@ const pageDescription =
         <div class="landing-desktop-copy">
           <p>
             The dashboard in a window of its own, with the same keyboard shortcuts you are used to
-            in a terminal — none of them swallowed by a browser tab. It connects to this Mac, to
+            in a terminal — none of them swallowed by a browser tab. It connects to this machine, to
             another over SSH, or to any URL, and it starts and stops nothing on its own. Your tmux
             sessions outlive it.
           </p>
           <Code code={DESKTOP_COMMANDS.join('\n')} lang="bash" />
           <p class="landing-note">
-            Install from the CLI. A downloaded DMG trips Gatekeeper; this one does not.
+            For macOS and Linux. Install from the CLI. On macOS, a downloaded DMG trips Gatekeeper;
+            this one does not.
           </p>
           <p>
             <a class="landing-card-link" href="/docs/install/">→ Install guide</a>

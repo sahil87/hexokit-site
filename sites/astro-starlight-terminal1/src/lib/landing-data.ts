@@ -6,7 +6,7 @@
  * WHY THE COPY LIVES HERE AND NOT IN THE TEMPLATE:
  *   1. A copy edit becomes a data edit — no markup surgery to change a sentence.
  *   2. It is TESTABLE. `scripts/landing-data.test.mjs` mechanizes the `vn39`
- *      hard rule for hand-written prose: every backticked `rk <verb>` token in
+ *      hard rule for hand-written prose: every backticked `xk <verb>` token in
  *      this file must name a real command in the repo-root `help/hexokit.json`.
  *      Prose embedded in an `.astro` template could not be asserted on.
  *   3. The hexagon's tool links are derived from the shared roster
@@ -43,7 +43,7 @@ export interface LandingImage {
 export interface FeatureCard {
   /** Card heading. */
   title: string;
-  /** One or two sentences. Backticked `rk <verb>` tokens are vn39-checked. */
+  /** One or two sentences. Backticked `xk <verb>` tokens are vn39-checked. */
   copy: string;
   image: LandingImage;
   /** Where the card's "→ docs" link goes — always under `/docs/`. */
@@ -120,15 +120,14 @@ export const HERO = {
 };
 
 /**
- * Line 1 bootstraps the whole toolkit; line 2 installs HexoKit alone.
+ * Bootstraps HexoKit and the whole toolkit.
  */
 export const INSTALL_LINES = [
   'curl -fsSL hexokit.com/install | sh',
-  'brew install sahil87/tap/hexokit',
 ] as const;
 
-/** The `rk desktop` commands on the desktop card, rendered as one EC block. */
-export const DESKTOP_COMMANDS = ['rk desktop install', 'rk desktop update'] as const;
+/** The `xk desktop` commands on the desktop card, rendered as one EC block. */
+export const DESKTOP_COMMANDS = ['xk desktop install', 'xk desktop update'] as const;
 
 /** The feature cards, in render order (the last one is the full-width card). */
 export const FEATURES: readonly FeatureCard[] = [
@@ -145,7 +144,7 @@ export const FEATURES: readonly FeatureCard[] = [
   },
   {
     title: 'Waiting, working, idle — at a glance',
-    copy: 'Every window running an agent says which. Claude Code, Codex, Gemini CLI and Copilot CLI report in after a one-time setup.',
+    copy: 'Every window running an agent says which. Claude Code, Codex, Gemini, Copilot, Pi, Kimi and OpenCode report in out of the box.',
     image: {
       src: '/screenshots/hexokit-agent-state.webp',
       alt: 'The lower session sidebar with per-window status dots beside an agent pane; the status bar reads agt idle 43s.',
@@ -156,7 +155,7 @@ export const FEATURES: readonly FeatureCard[] = [
   },
   {
     title: 'One command per parallel agent',
-    copy: '`rk riff` gives an agent its own git worktree and tmux window. `rk riff -N 3` starts three.',
+    copy: '`xk riff` gives an agent its own git worktree and tmux window. `xk riff -N 3` starts three.',
     image: {
       src: '/screenshots/hexokit-fleet.webp',
       alt: 'The fleet view: the server grid and a sidebar list of riff worktree windows, each with its status dot.',
@@ -178,7 +177,7 @@ export const FEATURES: readonly FeatureCard[] = [
   },
   {
     title: 'Work that starts without you',
-    copy: '`rk cron` wakes an agent on a schedule. `rk operator` keeps watch and pings your phone.',
+    copy: '`xk cron` wakes an agent on a schedule. `xk operator` keeps watch and pings your phone.',
     image: {
       src: '/screenshots/hexokit-operator.webp',
       alt: 'The operator popover reporting on tracked changes and asking whether to start the next wave of work.',
@@ -189,7 +188,7 @@ export const FEATURES: readonly FeatureCard[] = [
   },
   {
     title: 'A window is not only a terminal',
-    copy: 'Open an editor with `rk code`, a web page your agent writes with `rk present`, or the machine’s own screen.',
+    copy: 'Open an editor with `xk code`, a web page your agent writes with `xk present`, or the machine’s own screen.',
     image: {
       src: '/screenshots/hexokit-web-tile.webp',
       alt: 'A HexoKit window split between a terminal pane and a web tile rendering a formatted change plan.',
@@ -207,7 +206,7 @@ export const FEATURES: readonly FeatureCard[] = [
       width: 1600,
       height: 726,
     },
-    href: '/docs/cron-schedule-kinds/',
+    href: '/docs/skill/operator/',
     wide: true,
   },
 ];

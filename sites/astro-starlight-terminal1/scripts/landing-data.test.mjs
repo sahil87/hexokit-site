@@ -10,13 +10,13 @@
  *
  *   1. The `vn39` HARD RULE, mechanized. Hand-written site prose MUST NOT name
  *      a command absent from the tool's help envelope. The landing's copy names
- *      several (`rk riff`, `rk cron`, `rk operator`, `rk doctor`, …), so every
- *      backticked `rk <verb>` across ALL copy strings is checked against
- *      `help/hexokit.json` `root.commands[].name`. This is the one assertion
- *      that catches a drift a human reviewer reliably misses: a command renamed
- *      upstream leaves the site advertising a verb that no longer exists.
- *      "boards" is deliberately prose, never a backticked command — a copy edit
- *      introducing `rk boards` fails here.
+ *      several (`xk riff`, `xk cron`, `xk operator`, `xk doctor`, …), so every
+ *      backticked `xk <verb>` (or `rk <verb>`) across ALL copy strings is
+ *      checked against `help/hexokit.json` `root.commands[].name`. This is the
+ *      one assertion that catches a drift a human reviewer reliably misses: a
+ *      command renamed upstream leaves the site advertising a verb that no
+ *      longer exists. "boards" is deliberately prose, never a backticked
+ *      command — a copy edit introducing `xk boards` fails here.
  *
  *   2. Roster-derived links. Every hexagon edge that names a tool must be a
  *      real roster slug and must link that tool's MOUNT, not its slug. HexoKit
@@ -54,12 +54,12 @@ function helpCommandNames() {
 }
 
 /**
- * Every backticked `rk <verb>` token in a string. Sub-verbs like
- * `rk desktop install` validate on their FIRST word — `desktop` is the entry in
+ * Every backticked `xk <verb>` or `rk <verb>` token in a string. Sub-verbs like
+ * `xk desktop install` validate on their FIRST word — `desktop` is the entry in
  * `root.commands`; its own subcommands live a level deeper in the envelope.
  */
-function rkVerbsIn(text) {
-  return [...text.matchAll(/`rk ([a-z][\w-]*)/g)].map((m) => m[1]);
+function cliVerbsIn(text) {
+  return [...text.matchAll(/`(?:xk|rk) ([a-z][\w-]*)/g)].map((m) => m[1]);
 }
 
 /** Every copy string on the page that a `vn39` violation could hide in. */
@@ -75,20 +75,20 @@ function allCopyStrings() {
   ];
 }
 
-test('every backticked `rk <verb>` in landing copy is a real command (vn39)', () => {
+test('every backticked `xk <verb>` in landing copy is a real command (vn39)', () => {
   const commands = helpCommandNames();
   assert.ok(commands.size > 0, 'help/hexokit.json listed no commands');
 
   const offenders = [];
   for (const text of allCopyStrings()) {
-    for (const verb of rkVerbsIn(text)) {
+    for (const verb of cliVerbsIn(text)) {
       if (!commands.has(verb)) offenders.push({ verb, text });
     }
   }
   assert.deepEqual(
     offenders,
     [],
-    `landing copy names rk verb(s) absent from help/hexokit.json: ${offenders
+    `landing copy names cli verb(s) absent from help/hexokit.json: ${offenders
       .map((o) => o.verb)
       .join(', ')}`,
   );
@@ -97,15 +97,15 @@ test('every backticked `rk <verb>` in landing copy is a real command (vn39)', ()
 test('the copy actually exercises the vn39 check (it is not vacuously true)', () => {
   // A guard on the guard: if a refactor ever stops the regex from matching,
   // the assertion above would pass on an empty set and stop protecting anything.
-  const found = allCopyStrings().flatMap(rkVerbsIn);
-  assert.ok(found.length >= 3, `expected several rk verbs in copy, found ${found.length}`);
+  const found = allCopyStrings().flatMap(cliVerbsIn);
+  assert.ok(found.length >= 3, `expected several xk verbs in copy, found ${found.length}`);
 });
 
-test('a copy string naming a non-command rk verb is rejected', () => {
-  // The negative case, stated directly: `boards` is a UI concept, not a command.
+test('a copy string naming a non-command xk verb is rejected', () => {
+  // The negative case, stated directly: `boards` (plural) is a UI concept, not a command.
   const commands = helpCommandNames();
   assert.equal(commands.has('boards'), false, '`boards` should not be a command');
-  assert.deepEqual(rkVerbsIn('Pin panes into a `rk boards` view'), ['boards']);
+  assert.deepEqual(cliVerbsIn('Pin panes into a `xk boards` view'), ['boards']);
 });
 
 test('desktop card commands name a real command', () => {
@@ -146,10 +146,10 @@ test('toolkit edges are the six expected tools, in clockwise order', () => {
   }
 });
 
-test('install lines are exactly the two specified commands, in order', () => {
+test('install line is the single whole-toolkit bootstrap command', () => {
   assert.deepEqual(
     [...INSTALL_LINES],
-    ['curl -fsSL hexokit.com/install | sh', 'brew install sahil87/tap/hexokit'],
+    ['curl -fsSL hexokit.com/install | sh'],
   );
 });
 
