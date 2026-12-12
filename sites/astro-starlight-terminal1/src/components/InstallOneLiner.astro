@@ -30,13 +30,12 @@
  * install block and toolkit/install.md describe the same whole-toolkit default
  * and are single-sourced separately.
  *
- * WHY AN .astro COMPONENT (not inline MDX): the command contains both `--` and
- * a bare URL. MDX runs remark plugins over JSX text — smartypants turns `--`
- * into an em-dash and bare URLs get auto-linked — so an inline MDX block would
- * mangle the copied command (see the remark-hazard note in index.mdx). Here the
- * command is built as a plain JS string and handed to `<Code>` as a prop, so
- * the literal `sh -s -- <tool>` and the URL survive verbatim — in the render
- * AND in what the copy button copies.
+ * WHY AN .astro COMPONENT (not inline MDX): the command contains a bare URL.
+ * MDX runs remark plugins over JSX text — bare URLs get auto-linked — so an
+ * inline MDX block would mangle the copied command (see the remark-hazard note
+ * in index.mdx). Here the command is built as a plain JS string and handed to
+ * `<Code>` as a prop, so the URL survives verbatim — in the render AND in what
+ * the copy button copies.
  *
  * The note's colors come from the site's --c-* tokens (src/styles/terminal.css),
  * and the EC frame colors are token-driven via astro.config.mjs, so dark-mode
