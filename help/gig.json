@@ -1,7 +1,7 @@
 {
   "tool": "gig",
-  "version": "v0.5.14",
-  "captured_at": "2026-12-12T23:03:47Z",
+  "version": "v0.5.15",
+  "captured_at": "2026-12-13T22:49:30Z",
   "schema_version": 1,
   "root": {
     "name": "gig",
@@ -71,7 +71,7 @@
             "path": "gig chat stats",
             "short": "Print how full an agent CLI's chat context is",
             "usage": "gig chat stats <cli>:<id> [flags]",
-            "text": "Print the context window the latest turn of one chat occupied: tokens used,\nthe window's capacity when known, the output tokens of that turn, its model and\neffort when known, its generation speed (tps) when the CLI records timing, and\nwhen it was observed. The reference is <cli>:<id>, checked in the order chat\npath checks it.\n\nOnly a bounded tail of the chat is read, and only its token, model, effort and\ntiming fields: gig never prints, copies or caches what the conversation says\n(Principle X). used is the latest request's window, not a session total. The\ncapacity comes from the transcript when it names one, else from gig's model\nmetadata for that model (gig models), else it is null. A chat with no assistant\nturn yet, or whose last event was a compaction, rollback or model change, has no\ncurrent measurement.\n\nExit codes: 0 a measurement was found, 1 the chat was not found, the CLI cannot\nlocate chats or the chat has no current measurement, 2 a malformed reference,\nunknown CLI or invalid id.\n\nUsage:\n  gig chat stats <cli>:<id> [flags]\n\nFlags:\n  -h, --help   help for stats\n      --json   print the statistics as a schema-1 JSON envelope\n\nExamples:\n  gig chat stats claude:6f1c2a9e-0000-4000-8000-000000000001\n  gig chat stats pi:01a268a0-bbfd-77ea-ad8a-ce211267067f --json",
+            "text": "Print the context window the latest turn of one chat occupied: tokens used,\nthe window's capacity when known, the output tokens of that turn, its model and\neffort when known, its generation speed (tps) when the CLI records timing, and\nwhen it was observed. The reference is <cli>:<id>, checked in the order chat\npath checks it.\n\nOnly a bounded tail of the chat is read, and only its token, model, effort and\ntiming fields: gig never prints, copies or caches what the conversation says\n(Principle X). used is the latest request's window, not a session total. The\nJSON capacity_source is reported for the session's own window, catalog for an\nexact model capacity, or inferred for a predecessor or line default. Both\ncapacity fields are null when the window is unknown. A chat with no assistant\nturn yet, or whose last event was a compaction, rollback or model change, has no\ncurrent measurement.\n\nExit codes: 0 a measurement was found, 1 the chat was not found, the CLI cannot\nlocate chats or the chat has no current measurement, 2 a malformed reference,\nunknown CLI or invalid id.\n\nUsage:\n  gig chat stats <cli>:<id> [flags]\n\nFlags:\n  -h, --help   help for stats\n      --json   print the statistics as a schema-1 JSON envelope\n\nExamples:\n  gig chat stats claude:6f1c2a9e-0000-4000-8000-000000000001\n  gig chat stats pi:01a268a0-bbfd-77ea-ad8a-ce211267067f --json",
             "commands": []
           }
         ]
