@@ -45,6 +45,14 @@ With no arguments, the upstream script runs `shll install` with no arguments, in
 ### Requirement: A frozen fixture pins the upstream; CI stays offline
 `scripts/check-install.test.mjs` (native `node --test`, no network, discovered by CI's existing `node --test scripts/*.test.mjs` glob) uses `scripts/fixtures/install-upstream.sh` — a byte-for-byte copy of `sahil87/shll/scripts/install.sh` at shll commit `a8f11e2` (2026-09-29). The suite covers the fixture passing validation, POSIX parsing with `sh -n` (`t.skip()` when `sh` is absent), a changed anchor, HTML and empty bodies, all three CLI exit codes, and byte-identical files after CLI checks. No test fetches the live upstream: the deploy fetch and validator are the drift gates (d11j).
 
+### Requirement: Static `/link` host-link bootstrap endpoint
+`sites/astro-starlight-terminal1/public/link` is a committed static POSIX `sh` script served verbatim at `https://hexokit.com/link` (backing HexoKit's short Link New Host one-liner: `curl -fsSL https://hexokit.com/link | sh -s -- <peer> [flags...]`). All logic runs inside `main()` with `main "$@"` as the final line (same truncated-download safety posture as `/install`):
+- Exits `2` with a usage line on stderr when invoked with no arguments (before running any installer).
+- Appends standard Homebrew prefixes (`/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin`, overridable via `HEXOKIT_EXTRA_PATH` for offline test isolation) to `PATH` before checking `command -v xk`.
+- Fetches `https://hexokit.com/install` via `curl -fsSL` into a shell variable (preserving `curl`'s non-zero exit status without POSIX `pipefail`) and pipes it to `sh -s -- hexokit` only when `xk` is absent.
+- Exits `1` with a `hexokit-link:` message if `xk` is still not found after installation; otherwise `exec xk hosts link "$@"` forwards the peer target and any extra flags verbatim.
+- Covered offline by `scripts/link-endpoint.test.mjs` (native `node --test`, stubbed `curl` and `xk`).
+
 ## The two-domain window and downstream consumers
 
 The two-domain window is closed at the source: `shll.ai/install` and `hexokit.com/install` serve the same bytes because hexokit.com applies no override to the upstream default. X2's shll.ai byte-copy stub serves the identical file without needing a convergence rewrite.
