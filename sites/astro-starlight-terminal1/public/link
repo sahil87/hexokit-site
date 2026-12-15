@@ -1,0 +1,38 @@
+#!/bin/sh
+# HexoKit host-link bootstrap — served at https://hexokit.com/link
+#
+# Usage:
+#   curl -fsSL https://hexokit.com/link | sh -s -- <peer-url-or-fqdn> [flags...]
+#
+# Installs HexoKit via https://hexokit.com/install when `xk` is not yet on
+# PATH (including standard Homebrew prefixes), then hands off to
+# `xk hosts link "$@"`. All work runs inside main() so a truncated download
+# never executes partial commands.
+set -eu
+
+main() {
+    if [ "$#" -eq 0 ]; then
+        echo "usage: curl -fsSL https://hexokit.com/link | sh -s -- <peer-url> [flags...]" >&2
+        exit 2
+    fi
+
+    extra_path="${HEXOKIT_EXTRA_PATH-/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin}"
+    if [ -n "$extra_path" ]; then
+        PATH="$PATH:$extra_path"
+        export PATH
+    fi
+
+    if ! command -v xk >/dev/null 2>&1; then
+        installer=$(curl -fsSL https://hexokit.com/install)
+        printf '%s\n' "$installer" | sh -s -- hexokit
+    fi
+
+    if ! command -v xk >/dev/null 2>&1; then
+        echo "hexokit-link: installation finished, but 'xk' was not found on PATH" >&2
+        exit 1
+    fi
+
+    exec xk hosts link "$@"
+}
+
+main "$@"
