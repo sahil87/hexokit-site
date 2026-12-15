@@ -250,3 +250,31 @@ test('default suffix is split out of desc into default', async () => {
   assert.equal(sort.default, '"date"');
   assert.ok(!/\(default/.test(sort.desc), 'default suffix stripped from desc');
 });
+
+test('attached optional-value placeholders like --json[=true|false] parse cleanly', () => {
+  const sample = [
+    'Flags:',
+    '      --json[=true|false]   Emit machine-readable status',
+    '  -y, --yes[=true|false]    Write without prompting',
+  ].join('\n');
+  const { flags } = parseHelp(sample);
+  assert.equal(flags.length, 2);
+  assert.deepEqual(flags[0], {
+    short: null,
+    long: 'json',
+    placeholder: '[=true|false]',
+    argtype: null,
+    default: null,
+    required: false,
+    desc: 'Emit machine-readable status',
+  });
+  assert.deepEqual(flags[1], {
+    short: 'y',
+    long: 'yes',
+    placeholder: '[=true|false]',
+    argtype: null,
+    default: null,
+    required: false,
+    desc: 'Write without prompting',
+  });
+});

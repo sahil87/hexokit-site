@@ -86,20 +86,21 @@ const UNKNOWN_HEADER_RE = /^[A-Z][A-Za-z]*(?: [A-Za-z]+){0,3}:\s*$/;
  * Flag-line grammar (the validated prototype regex, translated to JS named groups):
  *
  *   ^\s*
- *   (?:-(?<short>[A-Za-z]),\s+)?      optional "-x, "
+ *   (?:-(?<short>[A-Za-z]),\s+)?            optional "-x, "
  *   --(?<long>[A-Za-z0-9][A-Za-z0-9-]*)
- *   (?:[ \t](?<placeholder>\S.*?))??  optional placeholder (lazy; MAY contain spaces)
- *   \s{2,}                            the 2+-space gap before the description
+ *   (?:(?:[ \t]|(?=\[))(?<placeholder>\S.*?))?? optional placeholder (space-separated or attached "[=…]")
+ *   \s{2,}                                  the 2+-space gap before the description
  *   (?<desc>\S.*?)
  *   \s*$
  *
  * The placeholder is lazy + optional so the 2+-space gap is what actually
  * delimits the description; whatever sits between `--long` and that gap is the
  * placeholder (single-token types like `string`, multi-word like `brew update`,
- * or bracketed like `cmd[=__rk_riff_pane_bare__]`).
+ * space-separated bracketed like `cmd[=__rk_riff_pane_bare__]`, or attached
+ * optional-value forms like `[=true|false]` on bool flags).
  */
 const FLAG_RE =
-  /^\s*(?:-(?<short>[A-Za-z]),\s+)?--(?<long>[A-Za-z0-9][A-Za-z0-9-]*)(?:[ \t](?<placeholder>\S.*?))??\s{2,}(?<desc>\S.*?)\s*$/;
+  /^\s*(?:-(?<short>[A-Za-z]),\s+)?--(?<long>[A-Za-z0-9][A-Za-z0-9-]*)(?:(?:[ \t]|(?=\[))(?<placeholder>\S.*?))??\s{2,}(?<desc>\S.*?)\s*$/;
 
 /** A simple single-token type placeholder (e.g. "string", "int", "duration"). */
 const SIMPLE_TYPE_RE = /^[A-Za-z][A-Za-z0-9_-]*$/;
