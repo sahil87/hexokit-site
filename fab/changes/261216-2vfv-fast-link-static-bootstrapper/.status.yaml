@@ -8,8 +8,8 @@ progress:
     intake: done
     apply: done
     review: done
-    hydrate: active
-    ship: pending
+    hydrate: done
+    ship: active
     review-pr: pending
 plan:
     generated: true
@@ -32,20 +32,22 @@ stage_metrics:
     intake: {started_at: "2026-12-16T13:10:17Z", driver: fab-new, iterations: 1, completed_at: "2026-12-16T13:17:43Z", first_started_at: "2026-12-16T13:10:17Z", active_s: 117}
     apply: {started_at: "2026-12-16T13:17:43Z", driver: fab-fff, iterations: 1, completed_at: "2026-12-16T13:22:22Z", first_started_at: "2026-12-16T13:17:43Z", active_s: 279}
     review: {started_at: "2026-12-16T13:22:22Z", driver: fab-fff, iterations: 1, completed_at: "2026-12-16T13:28:07Z", first_started_at: "2026-12-16T13:22:22Z", active_s: 345}
-    hydrate: {started_at: "2026-12-16T13:28:07Z", driver: fab-fff, iterations: 1, first_started_at: "2026-12-16T13:28:07Z"}
+    hydrate: {started_at: "2026-12-16T13:28:07Z", driver: fab-fff, iterations: 1, completed_at: "2026-12-16T13:29:11Z", first_started_at: "2026-12-16T13:28:07Z", active_s: 64}
+    ship: {started_at: "2026-12-16T13:29:11Z", driver: fab-fff, iterations: 1, first_started_at: "2026-12-16T13:29:11Z"}
 prs: []
 change_type_source: explicit
 base_branch: main
 true_impact:
-    added: 0
-    deleted: 0
-    net: 0
+    added: 902
+    deleted: 74
+    net: 828
     excluding:
-        added: 0
-        deleted: 0
-        net: 0
-    computed_at: "2026-12-16T13:22:22Z"
-    computed_at_stage: apply
+        added: 577
+        deleted: 74
+        net: 503
+    computed_at: "2026-12-16T13:29:11Z"
+    computed_at_stage: hydrate
+summary: Switch /link to thin SHA256-verified static hexokit bootstrapper calling xk hosts link --bootstrap
 # base_branch: written by /git-branch or /fab-new when the change's branch is created (no placeholder here).
 # true_impact: lazily created on first stage-finish that computes it (no placeholder here).
-last_updated: 2026-12-16T13:28:07Z
+last_updated: 2026-12-16T13:29:11Z
