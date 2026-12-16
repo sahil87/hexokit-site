@@ -87,43 +87,47 @@ After SHA256 verification succeeds, `public/link` MUST extract `hexokit` into th
 
 ### Functional Completeness
 
-- [ ] A-001 R1: `sites/astro-starlight-terminal1/public/link` starts with `#!/bin/sh`, uses `set -eu`, passes `sh -n`, ends with `main "$@"`, and exits `2` with usage on stderr when given no arguments
-- [ ] A-002 R2: `public/link` prepends `$HOME/.local/share/shll/bin:$HOME/.local/bin` and appends `HEXOKIT_EXTRA_PATH` (default `/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin`), and immediately runs `exec xk hosts link "$@"` (no `--bootstrap`, no `curl`) when `xk` is found
-- [ ] A-003 R3: `public/link` maps `Darwin`/`Linux` and `x86_64|amd64`/`arm64|aarch64` to release asset names and exits `1` with a `hexokit-link:` error on unsupported OS or architecture before calling `curl`
-- [ ] A-004 R4: `public/link` downloads `hexokit-${os}-${arch}.tar.gz` and `checksums.txt` from `https://github.com/sahil87/hexokit/releases/latest/download/` into a trapped `mktemp -d` directory without referencing `hexokit.com/install`, `brew`, or `shll`
-- [ ] A-005 R5: `public/link` verifies SHA256 via `sha256sum` or `shasum -a 256` and fails closed on mismatch, missing checksum entry, or missing hash tool without extracting or executing `hexokit`
-- [ ] A-006 R6: `public/link` extracts `hexokit` into `$tmp`, exports `HEXOKIT_BOOTSTRAP_TMP="$tmp"`, and executes `exec "$tmp/hexokit" hosts link --bootstrap "$@"` with all arguments preserved verbatim
+- [x] A-001 R1: `sites/astro-starlight-terminal1/public/link` starts with `#!/bin/sh`, uses `set -eu`, passes `sh -n`, ends with `main "$@"`, and exits `2` with usage on stderr when given no arguments
+- [x] A-002 R2: `public/link` prepends `$HOME/.local/share/shll/bin:$HOME/.local/bin` and appends `HEXOKIT_EXTRA_PATH` (default `/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin`), and immediately runs `exec xk hosts link "$@"` (no `--bootstrap`, no `curl`) when `xk` is found
+- [x] A-003 R3: `public/link` maps `Darwin`/`Linux` and `x86_64|amd64`/`arm64|aarch64` to release asset names and exits `1` with a `hexokit-link:` error on unsupported OS or architecture before calling `curl`
+- [x] A-004 R4: `public/link` downloads `hexokit-${os}-${arch}.tar.gz` and `checksums.txt` from `https://github.com/sahil87/hexokit/releases/latest/download/` into a trapped `mktemp -d` directory without referencing `hexokit.com/install`, `brew`, or `shll`
+- [x] A-005 R5: `public/link` verifies SHA256 via `sha256sum` or `shasum -a 256` and fails closed on mismatch, missing checksum entry, or missing hash tool without extracting or executing `hexokit`
+- [x] A-006 R6: `public/link` extracts `hexokit` into `$tmp`, exports `HEXOKIT_BOOTSTRAP_TMP="$tmp"`, and executes `exec "$tmp/hexokit" hosts link --bootstrap "$@"` with all arguments preserved verbatim
 
 ### Behavioral Correctness
 
-- [ ] A-007 R4, R6: When `xk` is absent, `/link` no longer executes `https://hexokit.com/install`; it executes `"$tmp/hexokit" hosts link --bootstrap "$@"` with `HEXOKIT_BOOTSTRAP_TMP` set
+- [x] A-007 R4, R6: When `xk` is absent, `/link` no longer executes `https://hexokit.com/install`; it executes `"$tmp/hexokit" hosts link --bootstrap "$@"` with `HEXOKIT_BOOTSTRAP_TMP` set
 
 ### Removal Verification
 
-- [ ] A-008 R4: Old install-first code (`curl -fsSL https://hexokit.com/install` and `sh -s -- hexokit`) is completely removed from `sites/astro-starlight-terminal1/public/link`
+- [x] A-008 R4: Old install-first code (`curl -fsSL https://hexokit.com/install` and `sh -s -- hexokit`) is completely removed from `sites/astro-starlight-terminal1/public/link`
 
 ### Scenario Coverage
 
-- [ ] A-009 R1, R2, R3, R4, R5, R6: Offline unit test suite in `sites/astro-starlight-terminal1/scripts/link-endpoint.test.mjs` covers all R1–R6 scenarios and passes under `node --test scripts/link-endpoint.test.mjs` and `just test`
+- [x] A-009 R1, R2, R3, R4, R5, R6: Offline unit test suite in `sites/astro-starlight-terminal1/scripts/link-endpoint.test.mjs` covers all R1–R6 scenarios and passes under `node --test scripts/link-endpoint.test.mjs` and `just test`
 
 ### Edge Cases & Error Handling
 
-- [ ] A-010 R4, R5: Failing `curl`, checksum mismatch, missing checksum entry, missing hash tool, and missing extracted `hexokit` binary all exit non-zero, print actionable `hexokit-link:` errors, and leave no leaked temp directory behind
+- [x] A-010 R4, R5: Failing `curl`, checksum mismatch, missing checksum entry, missing hash tool, and missing extracted `hexokit` binary all exit non-zero, print actionable `hexokit-link:` errors, and leave no leaked temp directory behind
 
 ### Security
 
-- [ ] A-011 R5: Archive extraction (`tar`) and execution (`exec`) are strictly gated behind a verified SHA256 equality check against `checksums.txt` (fail closed; no unverified execution path)
+- [x] A-011 R5: Archive extraction (`tar`) and execution (`exec`) are strictly gated behind a verified SHA256 equality check against `checksums.txt` (fail closed; no unverified execution path)
 
 ### Code Quality
 
-- [ ] A-012 Pattern consistency: Shell script and Node test file match the repo's POSIX `sh` style and native `node:test` / `node:assert/strict` offline-stubbing conventions
-- [ ] A-013 No unnecessary duplication: Helper functions in `public/link` and `link-endpoint.test.mjs` are concise, focused (<50 lines per function), and avoid duplicated setup or verification logic
+- [x] A-012 Pattern consistency: Shell script and Node test file match the repo's POSIX `sh` style and native `node:test` / `node:assert/strict` offline-stubbing conventions
+- [x] A-013 No unnecessary duplication: Helper functions in `public/link` and `link-endpoint.test.mjs` are concise, focused (<50 lines per function), and avoid duplicated setup or verification logic
 
 ## Notes
 
 - Check items as you review: `- [x]`
 - All acceptance items must pass before `/fab-continue` (hydrate)
 - If an item is not applicable, mark checked and prefix with **N/A**: `- [x] A-NNN **N/A**: {reason}`
+
+## Deletion Candidates
+
+- None — this change replaces the `/link` bootstrapper in place without making other existing code redundant
 
 ## Assumptions
 
