@@ -1,7 +1,7 @@
 {
   "tool": "hexokit",
-  "version": "v3.43.0",
-  "captured_at": "2026-12-16T02:55:46Z",
+  "version": "v3.44.0",
+  "captured_at": "2026-12-16T17:56:26Z",
   "schema_version": 1,
   "root": {
     "name": "hexokit",
@@ -366,7 +366,7 @@
             "path": "hexokit desktop install",
             "short": "Download and install the HexoKit desktop app",
             "usage": "hexokit desktop install [flags]",
-            "text": "Usage:\n  hexokit desktop install [flags]\n\nFlags:\n      --force[=true|false]   reinstall even when the requested version is already installed\n      --path string          install directory (default: /Applications on macOS, ~/.local/state/hexokit/desktop on Linux)\n      --version string       install a specific release tag instead of the latest (e.g. v3.13.0)\n\nGlobal Flags:\n      --host string          Run on another machine over MCP by host name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n  -q, --quiet[=true|false]   Suppress progress/decoration/chatter (data and errors still print)\n",
+            "text": "Usage:\n  hexokit desktop install [flags]\n\nFlags:\n      --force[=true|false]   reinstall even when already installed, and bypass the headless Linux display check\n      --path string          install directory (default: /Applications on macOS, ~/.local/state/hexokit/desktop on Linux)\n      --version string       install a specific release tag instead of the latest (e.g. v3.13.0)\n\nGlobal Flags:\n      --host string          Run on another machine over MCP by host name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n  -q, --quiet[=true|false]   Suppress progress/decoration/chatter (data and errors still print)\n",
             "commands": []
           },
           {
@@ -593,7 +593,7 @@
         "path": "hexokit hosts",
         "short": "Manage direct and tailnet HexoKit hosts (~/.config/hexokit/hosts.yaml)",
         "usage": "hexokit hosts",
-        "text": "Usage:\n  hexokit hosts [command]\n\nExamples:\n  hexokit hosts add https://hk-loom2.tail1234.ts.net\n  hexokit hosts bootstrap user@freshbox\n  hexokit hosts link hk-loom2.tail1234.ts.net\n  hexokit hosts list\n  hexokit hosts check\n  hexokit hosts remove loom2\n\nAvailable Commands:\n  add         Register a direct or tailnet HexoKit host URL\n  bootstrap   Onboard an SSH-reachable machine onto built-in Tailscale and register it\n  check       Probe hosts for reachability, version, and canonicalUrl drift\n  link        Enable built-in Tailscale if needed and link this host to a peer\n  list        List all registered direct and tailnet hosts\n  remove      Remove a host from ~/.config/hexokit/hosts.yaml\n\nGlobal Flags:\n      --host string          Run on another machine over MCP by host name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n  -q, --quiet[=true|false]   Suppress progress/decoration/chatter (data and errors still print)\n\nUse \"hexokit hosts [command] --help\" for more information about a command.\n",
+        "text": "Usage:\n  hexokit hosts [flags]\n  hexokit hosts [command]\n\nExamples:\n  hexokit hosts add https://hk-loom2.tail1234.ts.net\n  hexokit hosts link hk-loom2.tail1234.ts.net\n  hexokit hosts list\n  hexokit hosts check\n  hexokit hosts remove loom2\n\nAvailable Commands:\n  add         Register a direct or tailnet HexoKit host URL\n  check       Probe hosts for reachability, version, and canonicalUrl drift\n  link        Enable built-in Tailscale if needed and link this host to a peer\n  list        List all registered direct and tailnet hosts\n  remove      Remove a host from ~/.config/hexokit/hosts.yaml\n\nGlobal Flags:\n      --host string          Run on another machine over MCP by host name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n  -q, --quiet[=true|false]   Suppress progress/decoration/chatter (data and errors still print)\n\nUse \"hexokit hosts [command] --help\" for more information about a command.\n",
         "commands": [
           {
             "name": "add",
@@ -601,14 +601,6 @@
             "short": "Register a direct or tailnet HexoKit host URL",
             "usage": "hexokit hosts add <url> [flags]",
             "text": "Usage:\n  hexokit hosts add <url> [flags]\n\nExamples:\n  hexokit hosts add https://hk-loom2.tail1234.ts.net\n  hexokit hosts add http://10.0.0.12:6123 --name lab --no-probe\n  hexokit hosts add https://hk-loom2.tail1234.ts.net --json\n\nFlags:\n      --json[=true|false]       Emit the machine-readable JSON envelope\n      --name string             host name (default: derived from /api/health instanceName or hostname)\n      --no-probe[=true|false]   skip probing /api/health (requires --name)\n\nGlobal Flags:\n      --host string          Run on another machine over MCP by host name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n  -q, --quiet[=true|false]   Suppress progress/decoration/chatter (data and errors still print)\n",
-            "commands": []
-          },
-          {
-            "name": "bootstrap",
-            "path": "hexokit hosts bootstrap",
-            "short": "Onboard an SSH-reachable machine onto built-in Tailscale and register it",
-            "usage": "hexokit hosts bootstrap <ssh-target> [flags]",
-            "text": "Usage:\n  hexokit hosts bootstrap <ssh-target> [flags]\n\nExamples:\n  hexokit hosts bootstrap user@freshbox\n  hexokit hosts bootstrap user@freshbox --name buildbox\n  hexokit hosts bootstrap user@freshbox --json\n  url=$(hexokit hosts bootstrap user@freshbox -q)\n\nFlags:\n      --json[=true|false]   Emit the machine-readable JSON envelope\n      --name string         host name (default: derived from /api/health, whoami, or SSH target)\n\nGlobal Flags:\n      --host string          Run on another machine over MCP by host name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n  -q, --quiet[=true|false]   Suppress progress/decoration/chatter (data and errors still print)\n",
             "commands": []
           },
           {
@@ -624,7 +616,7 @@
             "path": "hexokit hosts link",
             "short": "Enable built-in Tailscale if needed and link this host to a peer",
             "usage": "hexokit hosts link <peer> [flags]",
-            "text": "Usage:\n  hexokit hosts link <peer> [flags]\n\nExamples:\n  hexokit hosts link hk-loom2.tail1234.ts.net\n  hexokit hosts link https://hk-loom2.tail1234.ts.net\n  hexokit hosts link hk-loom2.tail1234.ts.net --name buildbox\n  hexokit hosts link hk-loom2.tail1234.ts.net --one-way\n  hexokit hosts link hk-loom2.tail1234.ts.net --json\n  url=$(hexokit hosts link hk-loom2.tail1234.ts.net -q)\n\nFlags:\n      --json[=true|false]      Emit the machine-readable JSON envelope\n      --name string            name for this host on the peer (default: derived from /api/health)\n      --one-way[=true|false]   register only on <peer> without adding <peer> locally\n      --timeout duration       Maximum time to wait for Tailscale login and HTTPS certificate (default 5m0s)\n\nGlobal Flags:\n      --host string          Run on another machine over MCP by host name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n  -q, --quiet[=true|false]   Suppress progress/decoration/chatter (data and errors still print)\n",
+            "text": "Usage:\n  hexokit hosts link <peer> [flags]\n\nExamples:\n  hexokit hosts link hk-loom2.tail1234.ts.net\n  hexokit hosts link https://hk-loom2.tail1234.ts.net\n  hexokit hosts link hk-loom2.tail1234.ts.net --name buildbox\n  hexokit hosts link hk-loom2.tail1234.ts.net --one-way\n  hexokit hosts link hk-loom2.tail1234.ts.net --json\n  url=$(hexokit hosts link hk-loom2.tail1234.ts.net -q)\n\nFlags:\n      --bootstrap[=true|false]   Enroll Tailscale in parallel with background toolkit installation, then start the daemon and link\n      --json[=true|false]        Emit the machine-readable JSON envelope\n      --name string              name for this host on the peer (default: derived from /api/health)\n      --one-way[=true|false]     register only on <peer> without adding <peer> locally\n      --timeout duration         Maximum time to wait for Tailscale login and HTTPS certificate (default 5m0s)\n\nGlobal Flags:\n      --host string          Run on another machine over MCP by host name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n  -q, --quiet[=true|false]   Suppress progress/decoration/chatter (data and errors still print)\n",
             "commands": []
           },
           {
