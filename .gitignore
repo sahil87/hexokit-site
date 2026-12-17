@@ -2,8 +2,6 @@
 dist/
 # generated types
 .astro/
-# fetched, validated, and served verbatim at deploy time from sahil87/shll scripts/install.sh (hexokit.com/install)
-sites/*/public/install
 
 # dependencies
 node_modules/

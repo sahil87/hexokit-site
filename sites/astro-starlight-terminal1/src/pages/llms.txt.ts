@@ -92,7 +92,7 @@ export const GET: APIRoute = async ({ site }) => {
   // ── Toolkit section (the family pages + one bullet per companion) ────────
   const toolkitSection: LinkItem[] = [
     { label: 'Overview', pathname: '/toolkit/', desc: 'HexoKit and the tools around it' },
-    { label: 'Install', pathname: '/toolkit/install/', desc: 'install the whole toolkit with one brew tap' },
+    { label: 'Install', pathname: '/toolkit/install/', desc: 'install the whole toolkit with one command' },
     { label: 'Philosophy', pathname: '/toolkit/philosophy/', desc: 'the design principles behind the toolkit' },
     { label: 'Daily flow', pathname: '/toolkit/daily-flow/', desc: 'a typical day with the toolkit' },
     { label: 'Start a new change', pathname: '/toolkit/new-change/', desc: 'from backlog item to active worktree with an agent' },

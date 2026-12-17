@@ -33,12 +33,12 @@ In render order:
 | Section | Source of copy |
 |---|---|
 | `#top` hero | `HERO` (tagline and sub-line are verbatim brand strings; the lead is a three-sentence, 31-word version of the README's opening framing — copy study 2). Three CTAs: Install → `#install`, Read the docs → `/docs/`, GitHub → `GITHUB_URL` built from `repoFor('hexokit')`. Two eager `<img>`s with explicit dimensions. |
-| `#install` | `INSTALL_LINES` — a single Expressive Code `<Code>` block (`curl -fsSL hexokit.com/install \| sh`), then two note lines authored in the template. `InstallOneLiner.astro` is not used: the landing renders its own command list and note prose (`hexokit.com/install`, `xk doctor`). |
+| `#install` | `INSTALL_LINES` — a single Expressive Code `<Code>` block (`curl -fsSL https://shll.ai/install \| sh`), then two note lines authored in the template. `InstallOneLiner.astro` is not used: the landing renders its own command list and note prose (`xk doctor`). |
 | `#features` | `FEATURES` — seven cards, each an image + title + copy + a `/docs/…` link; the last carries `wide: true` and spans the grid with its screenshot beside the copy (the operator console's Quake-style drawer, linking `/docs/skill/operator/`). |
 | `#agnostic` | The differentiator paragraph and the *It is / It isn't* rows, authored in the template from the product README's agent-agnostic passage. |
 | `#toolkit` | `ToolkitHexagon.astro`, reading `TOOLKIT_EDGES`. |
 | `#desktop` | The card copy is authored in the template from the README's desktop-app section (for macOS and Linux, connecting to `this machine`, over SSH, or any URL); `DESKTOP_COMMANDS` supplies the `xk desktop install` / `xk desktop update` block. Links `/docs/install/` (the page, not its `#desktop-app` anchor, so an upstream heading rename cannot break it). |
-| `footer.landing-footer` | `FOOTER_LINKS` — Docs, Toolkit, GitHub, Discord, versions.json, llms.txt. Starlight's own `Footer.astro` copyright row still renders below it. |
+| `footer.landing-footer` | `FOOTER_LINKS` — Docs, Toolkit, GitHub, Discord, versions.json (`https://shll.ai/versions.json`), llms.txt. Starlight's own `Footer.astro` copyright row still renders below it. |
 
 The section `id`s are in-page anchor targets: the hero CTA targets `#install`, and `#desktop` is the marketing card. The hexagon has no `desktop` edge since change `9noz`; the desktop app lives in the Docs section (`/desktop/`) and this card.
 

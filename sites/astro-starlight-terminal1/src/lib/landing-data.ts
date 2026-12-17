@@ -123,7 +123,7 @@ export const HERO = {
  * Bootstraps HexoKit and the whole toolkit.
  */
 export const INSTALL_LINES = [
-  'curl -fsSL hexokit.com/install | sh',
+  'curl -fsSL https://shll.ai/install | sh',
 ] as const;
 
 /** The `xk desktop` commands on the desktop card, rendered as one EC block. */
@@ -275,6 +275,6 @@ export const FOOTER_LINKS: readonly FooterLink[] = [
   { label: 'Toolkit', href: '/toolkit/' },
   { label: 'GitHub', href: GITHUB_URL },
   { label: 'Discord', href: 'https://discord.gg/32XHh5mJYn' },
-  { label: 'versions.json', href: '/versions.json' },
+  { label: 'versions.json', href: 'https://shll.ai/versions.json' },
   { label: 'llms.txt', href: '/llms.txt' },
 ];

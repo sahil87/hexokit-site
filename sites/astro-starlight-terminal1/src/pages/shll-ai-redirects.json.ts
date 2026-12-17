@@ -2,9 +2,9 @@
  * /shll-ai-redirects.json — the machine-readable shll.ai → hexokit.com
  * redirect map (change 260912-1u4q-hexokit-site-cutover-prep), emitted as a
  * build-time static `application/json` endpoint (Constitution I — no SSR, no
- * runtime fetch; Constitution VI — zero new deps). The same idiom as
- * `/versions.json`: a thin page that resolves the repo root and delegates all
- * logic to a lib module (`src/lib/shll-ai-redirects.ts`).
+ * runtime fetch; Constitution VI — zero new deps). Thin page that resolves
+ * the repo root and delegates all logic to a lib module
+ * (`src/lib/shll-ai-redirects.ts`).
  *
  * Served at `https://hexokit.com/shll-ai-redirects.json`, it enumerates every
  * URL shll.ai ever served (the live page set ∪ the in-site redirect table ∪
@@ -21,7 +21,7 @@
  * the single in-site table (`siteRedirects()` — the same object Astro's
  * `redirects:` config builds from, so the map cannot drift from the in-site
  * stubs). A dangling in-site target THROWS here and fails the build — the
- * site-authored build-stop posture (versions-policy.json precedent).
+ * site-authored build-stop posture.
  */
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';

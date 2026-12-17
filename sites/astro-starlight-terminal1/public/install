@@ -1,0 +1,5 @@
+#!/bin/sh
+# Legacy compatibility forwarder — canonical installer now lives at https://shll.ai/install
+set -eu
+main() { s=$(curl -fsSL https://shll.ai/install); printf '%s\n' "$s" | sh -s -- "$@"; }
+main "$@"
