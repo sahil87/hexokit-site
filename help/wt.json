@@ -1,7 +1,7 @@
 {
   "tool": "wt",
-  "version": "v0.1.11",
-  "captured_at": "2026-12-17T07:31:37Z",
+  "version": "v0.1.12",
+  "captured_at": "2026-12-17T14:18:36Z",
   "schema_version": 1,
   "root": {
     "name": "wt",

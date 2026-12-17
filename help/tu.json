@@ -1,7 +1,7 @@
 {
   "tool": "tu",
-  "version": "0.12.11",
-  "captured_at": "2026-12-17T07:31:37Z",
+  "version": "0.12.12",
+  "captured_at": "2026-12-17T14:18:36Z",
   "schema_version": 1,
   "root": {
     "name": "tu",
