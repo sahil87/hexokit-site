@@ -23,7 +23,7 @@ Tools that own post-swap side effects (daemon restarts, companion legs) MUST exp
 
 - **Example (`hexokit`):** `hexokit update --post-swap` runs post-swap side effects (launcher symlink check, daemon restart if running, desktop/code-server legs) without re-downloading the CLI binary.
 - **Backward-compatible fallback:** `shll update` probes `<tool> update --help` for `--post-swap`; older `hexokit` binaries fall back to `hexokit daemon restart --if-running`.
-- **Major-version & live `< 3.8` `tmux` session-cycling guard (`--allow-major`):** when `shll update` would upgrade `hexokit` across a major version boundary (`major(latest) > major(installed)`) or install managed `tmux >= 3.8` while live `< 3.8` tmux servers are running, `shll update` refuses prompt-free on stderr unless `--allow-major` is passed (never prompting interactively on stdin). With `--allow-major`, `shll` runs a best-effort pre-cycle mux snapshot, atomically swaps binaries, and spawns a detached (`Setsid: true`) helper (`shll _cycle-tmux`) that kills non-`rk-daemon` `< 3.8` tmux servers before stopping `rk-daemon` and restarting `hexokit daemon start --if-not-running` on managed `tmux >= 3.8`.
+- **Major-version & live `< 3.8` `tmux` session-cycling guard (`--allow-major`):** when `shll update` would upgrade `hexokit` across a major version boundary (`major(latest) > major(installed)`) or install managed `tmux >= 3.8` while live `< 3.8` tmux servers are running, `shll update` refuses prompt-free on stderr unless `--allow-major` is passed (never prompting interactively on stdin). With `--allow-major`, `shll` runs a best-effort pre-cycle mux snapshot, atomically swaps binaries, and spawns a detached (`Setsid: true`) helper (`shll _cycle-tmux`) that stops the HexoKit daemon (`hexokit daemon stop`) before killing `< 3.8` tmux servers, waits bounded for killed sockets to exit, and then restarts `hexokit daemon start --if-not-running` on managed `tmux >= 3.8`.
 
 ## Prompt-free, unconditionally
 
@@ -57,7 +57,7 @@ When running the `/Cellar/` Homebrew fallback:
 Direct installation verifies every download fail-closed before extracting or swapping:
 
 - **Consistent naming & `v{semver}` tags.** Releases MUST be tagged `v{semver}` (e.g. `v1.4.2`) and publish `.tar.gz` archives for `darwin/amd64`, `darwin/arm64`, `linux/amd64`, and `linux/arm64` matching the tool's declared tarball pattern in `shll`'s roster.
-- **MUST upload `checksums.txt`.** Each GitHub Release MUST include a `checksums.txt` asset generated with `LC_ALL=C sha256sum *.tar.gz > checksums.txt` alongside the platform tarballs. `shll` checks the GitHub Release API asset `digest` field first and falls back to `checksums.txt` (or `SHA256SUMS`) whenever API metadata is unavailable or rate-limited (`versions.json` fallback). Missing digests fail closed.
+- **MUST upload `checksums.txt`.** Each GitHub Release MUST include a `checksums.txt` asset generated with `LC_ALL=C sha256sum *.tar.gz > checksums.txt` alongside the platform tarballs. `shll` resolves the latest release via GitHub's `/releases/latest` redirect and verifies every download fail-closed against `checksums.txt` (falling back to `SHA256SUMS`). Missing digests fail closed.
 
 ## Verifying conformance
 

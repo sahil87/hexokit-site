@@ -7,10 +7,10 @@ How to install HexoKit, keep it up to date, check your runtime, set up a develop
 Install via the [shll toolkit](https://shll.ai) bootstrap:
 
 ```bash
-curl -fsSL https://hexokit.com/install | sh
+curl -fsSL https://shll.ai/install | sh
 ```
 
-This installs the whole toolkit — HexoKit, its sibling tools (`wt` for the riff worktree flow, fab-kit, and the rest), and the shll meta-CLI — via Homebrew, handling tap trust automatically, then wires shell completion and agent hooks. It puts the `hexokit` binary on your `PATH`; the formula also installs `xk` as a fully interchangeable short alias (`rk` and `run-kit` are aliases too), so every command below works the same whether you type `hexokit`, `xk`, or `rk`. To install only HexoKit and shll, run `curl -fsSL https://hexokit.com/install | sh -s -- hexokit` instead (add siblings later with `shll install <tool>`).
+This installs the whole toolkit — HexoKit, its sibling tools (`wt` for the riff worktree flow, fab-kit, and the rest), and the shll meta-CLI — via Homebrew, handling tap trust automatically, then wires shell completion and agent hooks. It puts the `hexokit` binary on your `PATH`; the formula also installs `xk` as a fully interchangeable short alias (`rk` and `run-kit` are aliases too), so every command below works the same whether you type `hexokit`, `xk`, or `rk`. To install only HexoKit and shll, run `curl -fsSL https://shll.ai/install | sh -s -- hexokit` instead (add siblings later with `shll install <tool>`).
 
 Install your agent CLI (Claude Code, Codex, …) before HexoKit, or run `xk agent setup` after installing one — the install wires dashboard hooks only for agent CLIs already on your `PATH`.
 
@@ -65,7 +65,7 @@ xk daemon autostart off         # remove the registration; the running daemon an
 
 - **Started once, never supervised.** The OS starts the daemon once and never restarts it. A daemon that crashes stays down until `xk daemon start`, the same as without autostart.
 - **Off by default.** Nothing is registered until you run `autostart on`. Every verb is idempotent and takes `--json`.
-- **Linux** — a systemd user unit, `~/.config/systemd/user/hexokit-daemon.service`, plus lingering for your user. `autostart on` first runs your login shell with a clean, service-like environment and fails before installing anything if `tmux` does not resolve there. After installing and enabling the unit it tries `loginctl enable-linger <user>` unprivileged, then `sudo loginctl enable-linger <user>` with a password prompt on a TTY or `sudo -n` without one. It verifies `Linger=yes` after each attempt. If lingering cannot be enabled, it disables and removes the unit and exits non-zero with the reason and this manual fix:
+- **Linux** — a systemd user unit, `~/.config/systemd/user/hexokit-daemon.service`, plus lingering for your user. `autostart on` first checks that the daemon will find `tmux`: the one shll installs, or else one that resolves in your login shell under a clean, service-like environment. It fails before installing anything if there is neither. After installing and enabling the unit it tries `loginctl enable-linger <user>` unprivileged, then `sudo loginctl enable-linger <user>` with a password prompt on a TTY or `sudo -n` without one. It verifies `Linger=yes` after each attempt. If lingering cannot be enabled, it disables and removes the unit and exits non-zero with the reason and this manual fix:
 
   ```bash
   sudo loginctl enable-linger "$USER"
@@ -103,7 +103,7 @@ The CLI path is the primary one for a reason. On macOS the DMGs are ad-hoc signe
 On Linux the recommended path is the toolkit installer followed by the CLI:
 
 ```bash
-curl -fsSL https://hexokit.com/install | sh   # installs the toolkit, including the CLI
+curl -fsSL https://shll.ai/install | sh   # installs the toolkit, including the CLI
 xk desktop install                            # installs the app
 ```
 
