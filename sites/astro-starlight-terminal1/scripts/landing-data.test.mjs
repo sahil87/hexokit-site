@@ -149,7 +149,7 @@ test('toolkit edges are the six expected tools, in clockwise order', () => {
 test('install line is the single whole-toolkit bootstrap command', () => {
   assert.deepEqual(
     [...INSTALL_LINES],
-    ['curl -fsSL hexokit.com/install | sh'],
+    ['curl -fsSL https://shll.ai/install | sh'],
   );
 });
 
@@ -161,7 +161,7 @@ test('footer links are exactly the six specified, in order', () => {
       ['Toolkit', '/toolkit/'],
       ['GitHub', GITHUB_URL],
       ['Discord', 'https://discord.gg/32XHh5mJYn'],
-      ['versions.json', '/versions.json'],
+      ['versions.json', 'https://shll.ai/versions.json'],
       ['llms.txt', '/llms.txt'],
     ],
   );

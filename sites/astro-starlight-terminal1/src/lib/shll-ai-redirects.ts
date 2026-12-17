@@ -3,8 +3,7 @@
  * endpoint (change 260912-1u4q-hexokit-site-cutover-prep). Single-sources
  * everything the thin `src/pages/shll-ai-redirects.json.ts` page needs so the
  * map logic is unit-testable with `node --test` (a page cannot be imported by
- * a plain node script) — the same lib-extraction precedent as
- * `versions-manifest.ts` / `llms.ts`.
+ * a plain node script) — the same lib-extraction precedent as `llms.ts`.
  *
  * The map is the machine-readable answer to "where does every URL shll.ai ever
  * served land on hexokit.com?" — consumed by the X2 cutover, which replaces the
@@ -15,8 +14,8 @@
  * (`siteRedirects()` — the same object Astro's `redirects:` builds from), plus
  * the two agent endpoints. Every value is collapsed to a FINAL live page — no
  * double hop through an in-site stub — and a chain that ends anywhere else
- * THROWS (site-authored input, build-stop posture, the `versions-policy.json`
- * rule: a value in this map must be a page that exists).
+ * THROWS (site-authored input, build-stop posture: a value in this map must
+ * be a page that exists).
  *
  * Pure and dependency-free (Constitution I/VI): no Astro imports, no disk —
  * the page set and redirect table are passed in. Only the roster and the

@@ -7,8 +7,8 @@
  *   cd sites/astro-starlight-terminal1
  *   node --test scripts/shll-ai-redirects.test.mjs
  *
- * The lib has no Astro or disk imports, so — unlike versions-manifest.test.mjs
- * — no `astro-content-alias.mjs` resolve hook is needed.
+ * The lib has no Astro or disk imports, so — unlike `llms.test.mjs` —
+ * no `astro-content-alias.mjs` resolve hook is needed.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

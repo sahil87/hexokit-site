@@ -2,10 +2,10 @@
 /**
  * InstallOneLiner — the per-tool install one-liner for tool overviews.
  *
- * The bare command installs the whole toolkit through the canonical upstream
- * script, which hexokit.com serves unmodified at deploy time:
+ * The bare command installs the whole toolkit through the canonical installer
+ * served at shll.ai:
  *
- *     curl -fsSL https://hexokit.com/install | sh
+ *     curl -fsSL https://shll.ai/install | sh
  *
  * TWO TOOL CLASSES:
  *
@@ -75,7 +75,7 @@ const isShll = tool === 'shll';
 
 // The one-liner is built here (not in markdown) so the URL never passes
 // through any markdown/remark transform.
-const BOOTSTRAP_ONE_LINER = 'curl -fsSL https://hexokit.com/install | sh'; // installs the whole toolkit
+const BOOTSTRAP_ONE_LINER = 'curl -fsSL https://shll.ai/install | sh'; // installs the whole toolkit
 
 let codeBlock = BOOTSTRAP_ONE_LINER;
 if (isShll) {
@@ -90,8 +90,8 @@ if (isShll) {
 <div class="install-one-liner not-content">
   <Code code={codeBlock} lang="bash" />
   <p class="install-one-liner-note">
-    Installs the whole <code>shll</code> toolkit via Homebrew and wires your
-    shell and agent hooks. See the <a href="/toolkit/install/">full install guide</a>.
+    Installs the whole <code>shll</code> toolkit and wires your shell and agent
+    hooks. See the <a href="/toolkit/install/">full install guide</a>.
   </p>
 </div>
 

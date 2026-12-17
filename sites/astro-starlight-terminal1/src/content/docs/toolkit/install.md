@@ -4,10 +4,10 @@ description: One command, the whole toolkit.
 ---
 
 ```bash
-curl -fsSL https://hexokit.com/install | sh
+curl -fsSL https://shll.ai/install | sh
 ```
 
-The one-liner bootstraps `shll` (trusts + brew-installs its formula), installs every roster tool, and wires your shell and agent setup. Requires [Homebrew](https://brew.sh) — the script bootstraps it headlessly when it's absent.
+The one-liner bootstraps `shll`, downloads SHA256-verified release binaries for every roster tool (plus managed `tmux >= 3.8` when needed) into `~/.local/share/shll/` with no Homebrew or `sudo` required, and wires your shell and agent setup.
 
 The install runs the equivalent of `shll setup shell` and `shll setup agent --yes` itself. If you manage your dotfiles or agent configuration separately, opt out with `--no-shell-setup` or `--no-agent-setup`. Then reload your shell:
 
@@ -17,20 +17,14 @@ exec $SHELL
 
 ## What the one-liner runs
 
-The script is [a few dozen auditable lines](https://github.com/sahil87/shll/blob/main/scripts/install.sh); hexokit.com serves [an unmodified copy](https://hexokit.com/install) at deploy time. Together they are equivalent to:
+The script is [a few dozen auditable lines](https://github.com/sahil87/shll/blob/main/scripts/install.sh), published directly from `sahil87/shll` at [shll.ai/install](https://shll.ai/install). Once `shll` is bootstrapped, it runs:
 
 ```bash
-brew trust --formula sahil87/tap/shll   # bootstrap: trust shll's formula
-brew install sahil87/tap/shll           # bootstrap: install shll itself
 shll install                            # install the whole toolkit
 shll update                             # bring it current
 ```
 
-The first two lines are a one-time **bootstrap**: shll can't trust its own formula before it exists, so you trust-and-install `shll` directly with brew. From there, `shll install` owns trust for the other tools — it runs `brew trust --formula sahil87/tap/<formula>` before each install (drop it with `--no-trust` if you manage trust yourself).
-
-That's it. `shll install` is idempotent and safe to re-run: it installs only the roster tools you're missing and does **not** upgrade what's already there. To upgrade installed tools, use `shll update`.
-
-> **Why `brew trust` first?** Homebrew 6.0 made tap-trust a hard install requirement (it defaults `HOMEBREW_REQUIRE_TAP_TRUST=1`). shll's formulae download a binary and run a sandboxed install that re-checks trust against a persisted record, so naming the formula on the CLI isn't enough — you must trust it first. Requires Homebrew ≥ 6.0.4; on 6.0.0–6.0.3, run `brew update` first.
+`shll install` is idempotent and safe to re-run: it installs only the roster tools you're missing and does **not** upgrade what's already there. To upgrade installed tools, use `shll update`. Pass tool names after `sh -s --` (for example `curl -fsSL https://shll.ai/install | sh -s -- hop wt`) to install a subset.
 
 ## Verify
 
@@ -50,7 +44,7 @@ Agent setup runs by default. It places the `shll-toolkit` Agent Skill into your 
 shll update
 ```
 
-Installs any missing roster tools, upgrades every installed tool to the latest tap version, and refreshes placed agent skills. Pass tool names (e.g. `shll update hop wt`) to update only those tools.
+Installs any missing roster tools, upgrades every installed tool to the latest GitHub Release, and refreshes placed agent skills. Pass tool names (e.g. `shll update hop wt`) to update only those tools.
 
 ---
 

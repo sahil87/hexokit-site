@@ -19,10 +19,11 @@
  *       a real final page, not a double hop;
  *   (c) no value's path is itself a `redirects` key with a different value —
  *       no chains survived the collapse;
- *   (d) every `keep` path exists in `dist/` (a missing `/install` is a
- *       WARNING, not a failure, when `public/install` is absent — deploy.yml
- *       fetches the installer before building, a plain `pnpm build` and CI
- *       never have it);
+ *   (d) every `keep` path is excluded from `map.redirects`, and
+ *       `dist/versions.json` is NOT emitted (shll.ai owns `/install`, `/link`,
+ *       and `/versions.json` locally in `sahil87/shll`, and
+ *       `hexokit.com/versions.json` must 404 so deployed `shll` clients fall
+ *       back to `https://shll.ai/versions.json`);
  *   (e) `applyRules(rules, key)` reproduces `redirects[key]` for every key —
  *       the rules generalization and the enumeration cannot disagree.
  *
@@ -61,9 +62,7 @@ const fixturePaths = fs
   .filter((line) => line !== '' && !line.startsWith('#'));
 
 const violations = [];
-const warnings = [];
 const fail = (clause, p, detail) => violations.push(`(${clause}) ${p}: ${detail}`);
-const warn = (clause, p, detail) => warnings.push(`(${clause}) ${p}: ${detail}`);
 
 const redirectKeys = new Set(Object.keys(map.redirects));
 const keepSet = new Set(
@@ -115,23 +114,19 @@ for (const [key, value] of Object.entries(map.redirects)) {
   }
 }
 
-// (d) keep files exist (the deploy-time-fetched /install is warn-only).
-let keepPresent = 0;
+// (d) keep paths are excluded from redirects (shll.ai owns them locally) and
+// hexokit-site no longer emits dist/versions.json (so hexokit.com/versions.json
+// returns 404 and deployed shll binaries fall back to shll.ai/versions.json).
 for (const keepPath of map.keep ?? []) {
-  const file = path.join(distDir, keepPath);
-  if (fs.existsSync(file)) {
-    keepPresent += 1;
-  } else if (
-    keepPath === '/install' &&
-    !fs.existsSync(path.join(siteDir, 'public', 'install'))
-  ) {
-    warn('d', keepPath, 'missing in dist/ (deploy.yml fetches it before building)');
-  } else {
-    fail('d', keepPath, 'keep file missing in dist/');
+  const canonical = canonicalPath(keepPath);
+  if (redirectKeys.has(keepPath) || redirectKeys.has(canonical)) {
+    fail('d', keepPath, 'keep path must not appear as a redirects key');
   }
 }
+if (fs.existsSync(path.join(distDir, 'versions.json'))) {
+  fail('d', '/versions.json', 'dist/versions.json must not be emitted by hexokit-site');
+}
 
-for (const w of warnings) console.warn(`WARN ${w}`);
 if (violations.length > 0) {
   for (const v of violations) console.error(`FAIL ${v}`);
   console.error(`\n${violations.length} violation(s) — the shll.ai redirect map is incomplete.`);
@@ -139,5 +134,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `${fixturePaths.length} fixture paths covered, ${redirectKeys.size} map entries verified, ${keepPresent} keep files present`,
+  `${fixturePaths.length} fixture paths covered, ${redirectKeys.size} map entries verified, ${(map.keep ?? []).length} keep paths excluded`,
 );

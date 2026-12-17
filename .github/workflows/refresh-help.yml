@@ -2,26 +2,24 @@ name: 'Refresh: Help'
 
 # The PULL side of the help-collection contract (see
 # docs/memory/conventions/help-collection.md and the forward contract at
-# docs/specs/help-dump-contract.md). Replaces the retired push model
-# (help-automerge.yml). On a daily schedule (and on demand), this workflow
-# brew-installs each HexoKit toolkit CLI, runs `<tool> help-dump`,
-# stamps the hexokit.com-owned captured_at field, validates every help/*.json
-# against the Zod contract, and DIRECT-COMMITS the result to main — gated on
-# validation passing.
+# docs/specs/help-dump-contract.md). On a daily schedule (and on demand), this
+# workflow installs the HexoKit toolkit directly from GitHub Releases via
+# https://shll.ai/install (no Homebrew), runs `<binary> help-dump` for each
+# tool, stamps the hexokit.com-owned captured_at field, validates every
+# help/*.json against the Zod contract, and DIRECT-COMMITS the result to main —
+# gated on validation passing.
 #
 # DESIGN (see Design Decisions in help-collection.md):
 #   - Direct commit to main is sound here because the committer is a SINGLE
-#     trusted cron, not N external repos. That dissolves the PR-race and the
-#     three-guard hazard that justified PR + auto-merge under push. No PR, no
-#     auto-merge, no SHLLAI_TOKEN — just the default GITHUB_TOKEN with
-#     contents:write.
+#     trusted cron, not N external repos. No PR, no auto-merge, no extra PAT —
+#     just the default GITHUB_TOKEN with contents:write.
 #   - GATED ON VALIDATION: the commit step only runs after validate-help.mjs
 #     passes, so a malformed capture never reaches main (never-commit-a-regression).
 #   - PER-TOOL FAILURE ISOLATION: each tool is captured into a temp file; the
-#     committed help/<slug>.json is only overwritten if that tool's help-dump
-#     exits 0 AND emits parseable JSON. A failing tool keeps its last-good
-#     committed file. A MISSING help/tu.json is the expected interim state
-#     (tu's help-dump is in progress), not a failure.
+#     committed help/<slug>.json is only overwritten if that tool's binary is
+#     present, its help-dump exits 0, AND it emits parseable JSON. A failing
+#     tool keeps its last-good committed file. A MISSING help/tu.json is the
+#     expected interim state (tu's help-dump is in progress), not a failure.
 #   - STALENESS GATE (counterweight to the isolation above): a tool that fails
 #     EVERY run silently serves aging last-good help while runs stay green. The
 #     final step fails the run loudly when any committed help/*.json has a
@@ -35,16 +33,12 @@ name: 'Refresh: Help'
 #     workflow_dispatch is exempt from the recursion guard, so no extra secret is
 #     needed (still just the default GITHUB_TOKEN, now with actions:write to
 #     dispatch). The dispatch fires ONLY when the commit step pushed a change — a
-#     no-op refresh deploys nothing. A flaky brew tap or a broken tool release
-#     therefore breaks the REFRESH, not the deploy: the site keeps shipping
-#     last-good committed help.
+#     no-op refresh deploys nothing. A broken tool release therefore breaks the
+#     REFRESH, not the deploy: the site keeps shipping last-good committed help.
 #
-# RUNNER: ubuntu-latest with Linuxbrew. The sahil87/tap is confirmed Linux-capable
-# (ships Linux bottles / source-buildable Linux formulae for every toolkit CLI, including
-# the Node-based tu), so the cheaper/faster Linux runner is used over macos-latest
-# (~10x the CI minutes). Homebrew is preinstalled on ubuntu-latest at
-# /home/linuxbrew/.linuxbrew but is not on PATH by default — the "Set up Homebrew"
-# step below loads `brew shellenv` into $GITHUB_PATH/$GITHUB_ENV for later steps.
+# RUNNER: ubuntu-latest. All toolkit CLIs publish static Linux binaries on
+# GitHub Releases and are installed into $HOME/.local/share/shll/bin by
+# https://shll.ai/install with zero Homebrew dependency.
 
 on:
   # Daily off-peak refresh. 07:13 UTC is a quiet hour and an odd minute to avoid
@@ -78,72 +72,46 @@ jobs:
         with:
           ref: main
 
-      # Homebrew ships preinstalled on ubuntu-latest but not on PATH. Load its
-      # environment so `brew` (and brew-installed binaries) resolve in every
-      # subsequent step.
-      - name: Set up Homebrew
+      # Install the entire toolkit directly from GitHub Releases (no Homebrew,
+      # non-interactive, skipping shell rc-file and agent-harness wiring).
+      # Step-scoped GITHUB_TOKEN raises GitHub Releases API rate limits on
+      # shared Actions runners with zero secret management.
+      - name: Install toolkit via shll.ai
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
-          echo "/home/linuxbrew/.linuxbrew/sbin" >> "$GITHUB_PATH"
-          echo "HOMEBREW_PREFIX=$HOMEBREW_PREFIX" >> "$GITHUB_ENV"
-          echo "HOMEBREW_CELLAR=$HOMEBREW_CELLAR" >> "$GITHUB_ENV"
-          echo "HOMEBREW_REPOSITORY=$HOMEBREW_REPOSITORY" >> "$GITHUB_ENV"
-          # Homebrew's tap-trust gate: `brew install sahil87/tap/<formula>`
-          # auto-trusts the REQUESTED formula, but refuses to load a DEPENDENCY
-          # formula from an untrusted tap. hop and fab-kit both depend on
-          # sahil87/tap/wt, so their installs failed ("Refusing to load formula
-          # sahil87/tap/wt from untrusted tap") from 2026-06-18 until this fix —
-          # silently pinning their last-good help files (see the staleness gate
-          # below). Tap + trust once up front so dependency resolution works
-          # for every tool.
-          brew tap sahil87/tap
-          brew trust sahil87/tap
+          curl -fsSL https://shll.ai/install | sh -s -- --no-shell-setup --no-agent-setup
+          echo "$HOME/.local/share/shll/bin" >> "$GITHUB_PATH"
 
-      # Capture each tool independently. FOUR distinct names per tool, which are
-      # NOT always equal — conflating them is a real bug (fab-kit's formula/slug
-      # is `fab-kit` but its binary is `fab`; hexokit's repo/formula/binary are
-      # all `hexokit` since the R1 formula and R2 repo renames):
-      #   - file slug     → names the output file help/<slug>.json
-      #   - formula name  → the Homebrew formula to `brew install sahil87/tap/<formula>`
-      #   - binary name   → the executable to invoke `<binary> help-dump`
-      #                     (also carried inside the JSON's `tool` field)
-      #   - repo name     → github.com/sahil87/<repo> (README/docs-site source in
-      #                     refresh-readme.yml; same table in src/lib/tool-roster.mjs)
-      # Mapping (verified against the committed help/*.json `tool` fields and the
-      # `sahil87/tap` formula names):
-      #   slug       formula   binary
-      #   hexokit -> hexokit-> hexokit (the site's product slug)
-      #   idea    -> idea   -> idea
-      #   hop     -> hop    -> hop
-      #   gig     -> gig    -> gig
-      #   fab-kit -> fab-kit-> fab     (binary is `fab`, NOT `fab-kit`)
-      #   wt      -> wt     -> wt
-      #   tu      -> tu     -> tu     (help-dump in progress; may be absent — not a failure)
-      #   shll    -> shll   -> shll
+      # Capture each tool independently. File slug and binary name are NOT
+      # always equal — conflating them is a real bug (`fab-kit`'s slug is
+      # `fab-kit` while its binary is `fab`; see src/lib/tool-roster.mjs):
+      #   - file slug   → names the output file help/<slug>.json
+      #   - binary name → the executable to invoke `<binary> help-dump`
+      #                   (also carried inside the JSON's `tool` field)
       #
-      # Per-tool isolation: brew-install + run help-dump into a TEMP file; only on
-      # exit 0 AND parseable non-empty JSON do we stamp captured_at and overwrite
+      # Per-tool isolation: run help-dump into a TEMP file; only on exit 0 AND
+      # parseable non-empty JSON do we stamp captured_at and overwrite
       # help/<slug>.json. Any failure leaves the last-good committed file intact
       # and is logged as a warning (the run continues for the other tools).
       - name: Capture help-dump for each tool
         run: |
           set -uo pipefail
+          export PATH="$HOME/.local/share/shll/bin:$PATH"
 
-          # slug:formula:binary triples
-          #   slug    → output file help/<slug>.json
-          #   formula → `brew install sahil87/tap/<formula>`
-          #   binary  → `<binary> help-dump`
+          # slug:binary pairs
+          #   slug   → output file help/<slug>.json
+          #   binary → `<binary> help-dump`
           tools=(
-            "idea:idea:idea"
-            "hop:hop:hop"
-            "gig:gig:gig"
-            "fab-kit:fab-kit:fab"
-            "wt:wt:wt"
-            "hexokit:hexokit:hexokit"
-            "tu:tu:tu"
-            "shll:shll:shll"
+            "idea:idea"
+            "hop:hop"
+            "gig:gig"
+            "fab-kit:fab"
+            "wt:wt"
+            "hexokit:hexokit"
+            "tu:tu"
+            "shll:shll"
           )
 
           # Single capture timestamp for the whole run (hexokit.com-owned field —
@@ -154,13 +122,12 @@ jobs:
           tmpdir="$(mktemp -d)"
           failed=()
 
-          for triple in "${tools[@]}"; do
-            IFS=: read -r slug formula binary <<<"$triple"
-            echo "::group::$slug (formula: $formula, binary: $binary)"
+          for pair in "${tools[@]}"; do
+            IFS=: read -r slug binary <<<"$pair"
+            echo "::group::$slug (binary: $binary)"
 
-            # Install the tool by FORMULA name. A failed install is isolated to this tool.
-            if ! brew install "sahil87/tap/$formula"; then
-              echo "::warning::brew install sahil87/tap/$formula failed — keeping last-good help/$slug.json"
+            if ! command -v "$binary" >/dev/null 2>&1; then
+              echo "::warning::$binary not found on PATH — keeping last-good help/$slug.json"
               failed+=("$slug")
               echo "::endgroup::"
               continue
@@ -196,8 +163,8 @@ jobs:
             # Stamp captured_at (the hexokit.com-owned field) into the tool-emitted
             # envelope. Insert it in its CONTRACT position (after `version`,
             # before `schema_version` — see §3 of help-dump-contract.md and the
-            # committed help/*.json key order) so the first refresh does not churn
-            # the whole file with a reordered key. Build the object explicitly:
+            # committed help/*.json key order) so refreshes do not churn the file
+            # with a reordered key. Build the object explicitly:
             # {tool, version} + {captured_at} + (everything else, original order
             # preserved) — this keeps schema_version/root after captured_at AND
             # carries through any future optional fields the tool may add.
@@ -251,11 +218,11 @@ jobs:
         run: node scripts/validate-help.mjs
 
       # DIRECT COMMIT to main, reached ONLY when validation passed. Commits the
-      # refreshed help/*.json with the default GITHUB_TOKEN (no PR, no auto-merge,
-      # no SHLLAI_TOKEN). Commits only when there is an actual change. On a real
-      # commit it sets the `committed` step output so the Trigger-deploy step below
-      # fires; on a no-op refresh it exits 0 WITHOUT setting it (a no-op is success,
-      # and must not deploy byte-identical output).
+      # refreshed help/*.json with the default GITHUB_TOKEN (no PR, no auto-merge).
+      # Commits only when there is an actual change. On a real commit it sets the
+      # `committed` step output so the Trigger-deploy step below fires; on a no-op
+      # refresh it exits 0 WITHOUT setting it (a no-op is success, and must not
+      # deploy byte-identical output).
       - name: Commit refreshed help files
         id: commit
         run: |
@@ -289,12 +256,11 @@ jobs:
 
       # STALENESS GATE. Per-tool failure isolation (above) means a tool whose
       # install/dump keeps failing quietly pins its last-good file forever —
-      # every run stays green while the site serves aging help (exactly how the
-      # brew tap-trust regression kept hop/fab-kit frozen for 18 days in June
-      # 2026, unnoticed). Fail the run loudly when any committed help/*.json has
-      # a captured_at older than MAX_AGE_DAYS. captured_at is re-stamped on
-      # every SUCCESSFUL capture (even when the help text is unchanged), so its
-      # age is precisely "days since this tool last captured cleanly".
+      # every run stays green while the site serves aging help. Fail the run
+      # loudly when any committed help/*.json has a captured_at older than
+      # MAX_AGE_DAYS. captured_at is re-stamped on every SUCCESSFUL capture (even
+      # when the help text is unchanged), so its age is precisely "days since this
+      # tool last captured cleanly".
       #
       # Deliberately the LAST step — after commit + deploy — so one stale tool
       # never blocks fresh captures from landing or deploying; the red run is
