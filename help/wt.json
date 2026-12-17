@@ -1,14 +1,14 @@
 {
   "tool": "wt",
-  "version": "v0.1.10",
-  "captured_at": "2026-12-16T17:56:26Z",
+  "version": "v0.1.11",
+  "captured_at": "2026-12-17T07:31:37Z",
   "schema_version": 1,
   "root": {
     "name": "wt",
     "path": "wt",
     "short": "Git worktree management — create, list, open, delete worktrees",
     "usage": "wt [flags]",
-    "text": "Git worktree management — create, list, open, delete worktrees.\n\nShell wrapper (recommended):\n  To enable the \"Open here\" menu option (cd into a worktree in the current\n  shell), add this to your shell profile:\n\n    eval \"$(wt shell-init zsh)\"     # in ~/.zshrc\n    eval \"$(wt shell-init bash)\"    # in ~/.bashrc\n\nUsage:\n  wt [command]\n\nAvailable Commands:\n  create      Create a git worktree\n  delete      Delete a git worktree\n  go          Select a worktree of the current repo and navigate there\n  init        Run the init script in the current worktree\n  list        List all git worktrees\n  open        Open a directory or worktree in an application\n  shell-init  Output shell wrapper function for eval\n  skill       Print the agent usage bundle (static markdown)\n  update      Self-update the wt binary via Homebrew\n\nFlags:\n  -h, --help      help for wt\n  -v, --version   version for wt\n\nUse \"wt [command] --help\" for more information about a command.",
+    "text": "Git worktree management — create, list, open, delete worktrees.\n\nShell wrapper (recommended):\n  To enable the \"Open here\" menu option (cd into a worktree in the current\n  shell), add this to your shell profile:\n\n    eval \"$(wt shell-init zsh)\"     # in ~/.zshrc\n    eval \"$(wt shell-init bash)\"    # in ~/.bashrc\n\nUsage:\n  wt [command]\n\nAvailable Commands:\n  create      Create a git worktree\n  delete      Delete a git worktree\n  go          Select a worktree of the current repo and navigate there\n  init        Run the init script in the current worktree\n  list        List all git worktrees\n  open        Open a directory or worktree in an application\n  shell-init  Output shell wrapper function for eval\n  skill       Print the agent usage bundle (static markdown)\n  update      Self-update the wt binary\n\nFlags:\n  -h, --help      help for wt\n  -v, --version   version for wt\n\nUse \"wt [command] --help\" for more information about a command.",
     "commands": [
       {
         "name": "create",
@@ -86,9 +86,9 @@
       {
         "name": "update",
         "path": "wt update",
-        "short": "Self-update the wt binary via Homebrew",
+        "short": "Self-update the wt binary",
         "usage": "wt update [flags]",
-        "text": "Self-update the wt binary via Homebrew\n\nUsage:\n  wt update [flags]\n\nFlags:\n  -h, --help                           help for update\n      --no-brew-update                 alias for --skip-brew-update\n      --skip-brew-update brew update   skip the internal brew update tap-metadata refresh (toolkit contract flag; version check and upgrade still run)",
+        "text": "Self-update the wt binary\n\nUsage:\n  wt update [flags]\n\nFlags:\n  -h, --help                           help for update\n      --no-brew-update                 alias for --skip-brew-update\n      --skip-brew-update brew update   skip internal brew update tap-metadata refresh (Homebrew fallback only; no-op when delegating to shll)",
         "commands": []
       }
     ]
