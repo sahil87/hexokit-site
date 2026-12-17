@@ -121,44 +121,53 @@ Site-authored install and footer surfaces MUST reference `https://shll.ai/instal
 
 ### Functional Completeness
 
-- [ ] A-001 R1: `versions-policy.json`, `src/pages/versions.json.ts`, `src/lib/versions-manifest.ts`, and `scripts/versions-manifest.test.mjs` are deleted and `dist/versions.json` is not emitted by `pnpm build`
-- [ ] A-002 R2: `node scripts/check-shll-ai-redirects.mjs` exits 0 after `pnpm build`, asserts `dist/versions.json` is absent and `map.keep` entries are excluded from `map.redirects`, and emits no `public/install` missing warning
-- [ ] A-003 R3: `public/install` and `public/link` are committed static 4-line POSIX shims forwarding to `https://shll.ai/{install,link}`, `.gitignore` no longer ignores `sites/*/public/install`, `deploy.yml` has no fetch/check steps, and `dist/install` + `dist/link` match the shims verbatim
-- [ ] A-004 R4: `node --test scripts/link-endpoint.test.mjs` passes offline for both `public/install` and `public/link`
-- [ ] A-005 R5: `landing-data.ts`, `landing-data.test.mjs`, `InstallOneLiner.astro`, `toolkit/install.md`, `llms.txt.ts`, and `docs/memory/site/landing-page.md` reference `https://shll.ai/install` and `https://shll.ai/versions.json` with accurate direct-download prose and zero `vn39` violations
-- [ ] A-006 R6: `.github/workflows/refresh-help.yml` installs via `curl -fsSL https://shll.ai/install | sh -s -- --no-shell-setup --no-agent-setup` with step-scoped `GITHUB_TOKEN`, puts `$HOME/.local/share/shll/bin` on `PATH`, loops over all 8 `slug:binary` pairs, and retains validation, direct commit, deploy dispatch, and staleness gate
+- [x] A-001 R1: `versions-policy.json`, `src/pages/versions.json.ts`, `src/lib/versions-manifest.ts`, and `scripts/versions-manifest.test.mjs` are deleted and `dist/versions.json` is not emitted by `pnpm build`
+- [x] A-002 R2: `node scripts/check-shll-ai-redirects.mjs` exits 0 after `pnpm build`, asserts `dist/versions.json` is absent and `map.keep` entries are excluded from `map.redirects`, and emits no `public/install` missing warning
+- [x] A-003 R3: `public/install` and `public/link` are committed static 4-line POSIX shims forwarding to `https://shll.ai/{install,link}`, `.gitignore` no longer ignores `sites/*/public/install`, `deploy.yml` has no fetch/check steps, and `dist/install` + `dist/link` match the shims verbatim
+- [x] A-004 R4: `node --test scripts/link-endpoint.test.mjs` passes offline for both `public/install` and `public/link`
+- [x] A-005 R5: `landing-data.ts`, `landing-data.test.mjs`, `InstallOneLiner.astro`, `toolkit/install.md`, `llms.txt.ts`, and `docs/memory/site/landing-page.md` reference `https://shll.ai/install` and `https://shll.ai/versions.json` with accurate direct-download prose and zero `vn39` violations
+- [x] A-006 R6: `.github/workflows/refresh-help.yml` installs via `curl -fsSL https://shll.ai/install | sh -s -- --no-shell-setup --no-agent-setup` with step-scoped `GITHUB_TOKEN`, puts `$HOME/.local/share/shll/bin` on `PATH`, loops over all 8 `slug:binary` pairs, and retains validation, direct commit, deploy dispatch, and staleness gate
 
 ### Behavioral Correctness
 
-- [ ] A-007 R3: Both `public/install` and `public/link` forward all positional arguments (including flags and arguments containing spaces) verbatim to the fetched script via `sh -s -- "$@"`
-- [ ] A-008 R5: `content/**` and `help/**` remain untouched (no hand-edits to mechanically-synced upstream trees)
+- [x] A-007 R3: Both `public/install` and `public/link` forward all positional arguments (including flags and arguments containing spaces) verbatim to the fetched script via `sh -s -- "$@"`
+- [x] A-008 R5: `content/**` and `help/**` remain untouched (no hand-edits to mechanically-synced upstream trees)
 
 ### Removal Verification
 
-- [ ] A-009 R1: No active source, test, or workflow file references `versions-policy.json` or `versions-manifest`
-- [ ] A-010 R3: `scripts/check-install.mjs`, `scripts/check-install.test.mjs`, and `scripts/fixtures/install-upstream.sh` are deleted and no active file references `check-install`
-- [ ] A-011 R6: `.github/workflows/refresh-help.yml` contains zero `brew` commands or `sahil87/tap` references
+- [x] A-009 R1: No active source, test, or workflow file references `versions-policy.json` or `versions-manifest`
+- [x] A-010 R3: `scripts/check-install.mjs`, `scripts/check-install.test.mjs`, and `scripts/fixtures/install-upstream.sh` are deleted and no active file references `check-install`
+- [x] A-011 R6: `.github/workflows/refresh-help.yml` contains zero `brew` commands or `sahil87/tap` references
 
 ### Scenario Coverage
 
-- [ ] A-012 R1, R2, R4, R5: Full verification suite (`node scripts/validate-help.mjs`, `node --test scripts/*.test.mjs`, `pnpm build`, `node scripts/check-shll-ai-redirects.mjs`) exits 0
+- [x] A-012 R1, R2, R4, R5: Full verification suite (`node scripts/validate-help.mjs`, `node --test scripts/*.test.mjs`, `pnpm build`, `node scripts/check-shll-ai-redirects.mjs`) exits 0
 
 ### Edge Cases & Error Handling
 
-- [ ] A-013 R4: Failing `curl` (non-2xx / exit 22) in either `public/install` or `public/link` exits non-zero without executing any shell payload
-- [ ] A-014 R6: Missing binary or failing `<binary> help-dump` in `refresh-help.yml` preserves that tool's last-good `help/<slug>.json` without aborting capture for the remaining tools
+- [x] A-013 R4: Failing `curl` (non-2xx / exit 22) in either `public/install` or `public/link` exits non-zero without executing any shell payload
+- [x] A-014 R6: Missing binary or failing `<binary> help-dump` in `refresh-help.yml` preserves that tool's last-good `help/<slug>.json` without aborting capture for the remaining tools
 
 ### Code Quality
 
-- [ ] A-015 Pattern consistency: Edited scripts, tests, Astro files, and workflows follow surrounding project naming, formatting, and comment conventions
-- [ ] A-016 No unnecessary duplication: Forwarding-shim tests share helper logic cleanly across `public/install` and `public/link` without duplicating boilerplate
-- [ ] A-017 Readability and maintainability: All modified functions stay focused (<=50 lines) with clear error messages and no magic constants
+- [x] A-015 Pattern consistency: Edited scripts, tests, Astro files, and workflows follow surrounding project naming, formatting, and comment conventions
+- [x] A-016 No unnecessary duplication: Forwarding-shim tests share helper logic cleanly across `public/install` and `public/link` without duplicating boilerplate
+- [x] A-017 Readability and maintainability: All modified functions stay focused (<=50 lines) with clear error messages and no magic constants
 
 ## Notes
 
 - Check items as you review: `- [x]`
 - All acceptance items must pass before `/fab-continue` (hydrate)
 - If an item is not applicable, mark checked and prefix with **N/A**: `- [x] A-NNN **N/A**: {reason}`
+
+## Deletion Candidates
+
+- `sites/astro-starlight-terminal1/src/lib/tool-roster.mjs:46-60` (`ToolRecord.formula`), `sites/astro-starlight-terminal1/src/lib/tool-slugs.ts:40-41`, and `sites/astro-starlight-terminal1/scripts/tool-roster.test.mjs:38,44,48` — `refresh-help.yml` was the sole consumer of Homebrew formula names and now loops over `slug:binary` pairs via `https://shll.ai/install`; `formula` has zero runtime or build callers (deliberately kept out of scope for W1).
+- `sites/astro-starlight-terminal1/public/install` and `sites/astro-starlight-terminal1/public/link` — frozen legacy compatibility forwarders retained for the transition window and scheduled for removal in Plan step C1 (~1 month post-cutover).
+
+## Deferred Findings
+
+- scope — `sites/astro-starlight-terminal1/src/content/docs/toolkit/index.mdx:8` — site-authored `/toolkit/` overview prose still describes the toolkit as "independent, brew-installable tools" after switching off Homebrew (outside R5's file list).
 
 ## Assumptions
 
