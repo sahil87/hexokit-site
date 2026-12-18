@@ -28,7 +28,7 @@ curl -fsSL https://shll.ai/install | sh
 Manual (requires Go and `just`):
 
 ```bash
-git clone https://github.com/sahil87/wt
+git clone https://github.com/shllai/wt
 cd wt
 just local-install   # builds bin/wt and copies to ~/.local/bin/wt
 ```
@@ -41,7 +41,7 @@ eval "$(wt shell-init zsh)"     # in ~/.zshrc
 eval "$(wt shell-init bash)"    # in ~/.bashrc
 ```
 
-> 💡 Have other shll tools? [`shll shell-install`](https://github.com/sahil87/shll#shll-shell-install--wire-the-rc-file-recommended) handles all of their shell integrations and autocompletions at once.
+> 💡 Have other shll tools? [`shll shell-install`](https://github.com/shllai/shll-cli#shll-shell-install--wire-the-rc-file-recommended) handles all of their shell integrations and autocompletions at once.
 
 For the full install guide — every path, the shell wrapper, and cross-tool setup — see the [install guide](docs/site/install.md).
 
@@ -181,4 +181,4 @@ Turn it off with `shll telemetry disable`, or set `DO_NOT_TRACK=1`.
 
 The numbers are public at [telemetry.hexokit.com](https://telemetry.hexokit.com),
 and every field a ping carries is in the
-[telemetry contract](https://github.com/sahil87/shll/blob/main/src/telemetry/contract-v1.md).
+[telemetry contract](https://github.com/shllai/shll-cli/blob/main/src/telemetry/contract-v1.md).
