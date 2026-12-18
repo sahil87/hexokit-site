@@ -8,7 +8,7 @@ description: "The `/install` and `/link` shell endpoints: frozen 4-line static P
 
 ## Overview
 
-`https://hexokit.com/install` and `https://hexokit.com/link` serve frozen 4-line static POSIX `sh` forwarding shims committed at `sites/astro-starlight-terminal1/public/install` and `sites/astro-starlight-terminal1/public/link`. Canonical distribution scripts (`scripts/install.sh` and `scripts/link.sh`) live in `sahil87/shll` and publish directly to `https://shll.ai/{install,link}`. `hexokit-site` carries no deploy-time fetch or validation workflow for either endpoint.
+`https://hexokit.com/install` and `https://hexokit.com/link` serve frozen 4-line static POSIX `sh` forwarding shims committed at `sites/astro-starlight-terminal1/public/install` and `sites/astro-starlight-terminal1/public/link`. Canonical distribution scripts (`scripts/install.sh` and `scripts/link.sh`) live in `shllai/shll-cli` and publish directly to `https://shll.ai/{install,link}`. `hexokit-website` carries no deploy-time fetch or validation workflow for either endpoint.
 
 ## Requirements
 
@@ -36,6 +36,6 @@ The site's hand-authored install surfaces (`src/lib/landing-data.ts`, `src/compo
 
 ### Freeze `/install` and `/link` as static 4-line forwarding shims
 **Decision**: Commit static 4-line POSIX forwarding shims at `public/install` and `public/link` pointing to `https://shll.ai/{install,link}` and remove deploy-time upstream fetching and validation (`check-install.mjs`) from `deploy.yml`.
-**Why**: Keeps every legacy binary, README, and bookmark referencing `hexokit.com/{install,link}` working indefinitely while eliminating all cross-repo distribution CI plumbing from `hexokit-site` (59n6).
+**Why**: Keeps every legacy binary, README, and bookmark referencing `hexokit.com/{install,link}` working indefinitely while eliminating all cross-repo distribution CI plumbing from `hexokit-website` (59n6).
 **Rejected**: Deleting `/install` and `/link` immediately (breaks legacy callers before client URL updates rotate out); keeping deploy-time upstream fetching (retains cross-repo CI coupling in a website-only repo).
 *Introduced by*: 261217-59n6-hexokit-site-website-only

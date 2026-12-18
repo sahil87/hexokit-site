@@ -84,7 +84,7 @@ Imports `extract-readme.ts` (dependency-free; runs under plain `node` via native
 
 The docs/site tree is fetched by a **sibling step** in the existing daily `.github/workflows/refresh-readme.yml` (the README behavior is unchanged; per-tool fetch-failure isolation preserved). Because `docs/site/` is a directory of unknown shape (not a single fixed path like the README), the README's `raw.githubusercontent.com` per-file curl does not fit. Instead, per tool:
 
-- `curl` the repo **TARBALL** once from `https://codeload.github.com/sahil87/<repo>/tar.gz/<branch>` (main→master fallback, mirroring the README curl), piped to `tar -xz` filtered with `--strip-components=1 --wildcards '*/docs/site/*'` — untarring **only** the `docs/site/` subtree.
+- `curl` the repo **TARBALL** once from `https://codeload.github.com/shllai/<repo>/tar.gz/<branch>` (main→master fallback, mirroring the README curl, with `shll` resolving to repo `shll-cli`), piped to `tar -xz` filtered with `--strip-components=1 --wildcards '*/docs/site/*'` — untarring **only** the `docs/site/` subtree.
 - Run `extract-docs-site-cli.mjs` (clear-then-mirror + closure + reserved-slug lint, report-only; writes to `content/<slug>/site/**`).
 - `git add -A content/`, then a single commit covering both the README slice and the docs/site tree for every fetchable tool. The `-A` stages a deletion **because the CLI already removed the stale page from the working tree** (step 2's clear) — `-A` alone could *not* stage a deletion the CLI never made, which is exactly why the old additive mount stranded ghost pages despite this `-A` (change `e52v` fixed the cause in the CLI, not here).
 
