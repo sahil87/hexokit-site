@@ -11,19 +11,19 @@
  *                 headings, directory listings)
  *   mount         the URL segment — /<mount>/, /<mount>/readme/, … (`docs` for
  *                 HexoKit: the product's pages live under /docs/)
- *   repo          the GitHub repo under sahil87/ — README/tarball pull source,
+ *   repo          the GitHub repo under shllai/ — README/tarball pull source,
  *                 GithubButton, star count, JSON-LD url
- *   formula/binary  brew install sahil87/tap/<formula>, then <binary> help-dump
- *                 (used by refresh-help.yml; carried here for the
- *                 one-table-of-truth reading — see that workflow's header)
+ *   formula/binary  legacy brew formula (`sahil87/tap/<formula>`) / binary for
+ *                 `<binary> help-dump` (used by refresh-help.yml; carried here
+ *                 for the one-table-of-truth reading — see that workflow's header)
  *   legacyMounts  former URL segments that now redirect to `mount`
  *                 (HexoKit: `run-kit` — the pre-rebrand mount)
  *
  * HexoKit's source-side names (repo, formula, binary) all read `hexokit` —
- * the GitHub repo `sahil87/run-kit` was renamed to `sahil87/hexokit` (R2), the
- * formula/binary in the R1 formula rename — so only its mount (`docs`) differs
- * from its slug. Substrate identifiers (`rk`, `RK_*`, …) are never part of
- * this table.
+ * the GitHub repo moved to `shllai/hexokit` (formerly `sahil87/run-kit` →
+ * `sahil87/hexokit`) — so only its mount (`docs`) differs from its slug.
+ * `shll` is the slug≠repo case (`slug: 'shll'`, `repo: 'shll-cli'`).
+ * Substrate identifiers (`rk`, `RK_*`, …) are never part of this table.
  *
  * Plain ESM (`.mjs`, no TS types) so astro.config.mjs and docs-site-sidebar.mjs
  * can import it at config-evaluation time (the docs-site-sidebar precedent: the
@@ -57,7 +57,7 @@ export const TOOL_ROSTER = [
   { slug: 'tu',      label: 'tu',      mount: 'tu',      repo: 'tu',      formula: 'tu',      binary: 'tu' },
   { slug: 'hop',     label: 'hop',     mount: 'hop',     repo: 'hop',     formula: 'hop',     binary: 'hop' },
   { slug: 'gig',     label: 'gig',     mount: 'gig',     repo: 'gig',     formula: 'gig',     binary: 'gig' },
-  { slug: 'shll',    label: 'shll',    mount: 'shll',    repo: 'shll',    formula: 'shll',    binary: 'shll' },
+  { slug: 'shll',    label: 'shll',    mount: 'shll',    repo: 'shll-cli', formula: 'shll',    binary: 'shll' },
 ];
 
 /** The canonical tool slugs, in display order (derived — never a second list). */
@@ -77,7 +77,7 @@ export function slugForMount(segment) {
   return BY_MOUNT.get(segment)?.slug ?? null;
 }
 
-/** The GitHub repo name under sahil87/ for `slug`, or null. */
+/** The GitHub repo name under shllai/ for `slug`, or null. */
 export function repoFor(slug) {
   return BY_SLUG.get(slug)?.repo ?? null;
 }

@@ -4,7 +4,7 @@
  * fetch; Constitution VI — zero new deps). Sibling of the /llms.txt endpoint.
  *
  * The file points security researchers at the canonical reporting flow — GitHub's
- * private vulnerability reporting on the toolkit repos (and the @sahil87/.github
+ * private vulnerability reporting on the toolkit repos (and the shllai/.github
  * org-default SECURITY.md) — NOT at a parallel channel like Discord, so the domain
  * front-door and the per-repo policies reinforce a single reporting path.
  *
@@ -26,8 +26,8 @@ import type { APIRoute } from 'astro';
 const EXPIRY_MONTHS = 6;
 
 /** Canonical reporting entry points (absolute, GitHub advisory flow). */
-const SECURITY_POLICY_URL = 'https://github.com/sahil87/.github/blob/main/SECURITY.md';
-const ADVISORY_URL = 'https://github.com/sahil87/.github/security/advisories/new';
+const SECURITY_POLICY_URL = 'https://github.com/shllai/.github/blob/main/SECURITY.md';
+const ADVISORY_URL = 'https://github.com/shllai/.github/security/advisories/new';
 
 export const GET: APIRoute = ({ site }) => {
   // `site` is guaranteed present — astro.config.mjs sets `site: 'https://hexokit.com'`.

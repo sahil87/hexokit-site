@@ -64,7 +64,18 @@ test('200 with numeric stargazers_count resolves the number', async () => {
   );
   assert.equal(result, 142);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, 'https://api.github.com/repos/sahil87/d9qb-success');
+  assert.equal(calls[0].url, 'https://api.github.com/repos/shllai/d9qb-success');
+  assert.equal(warnings.length, 0);
+});
+
+test('rostered slug with distinct repo (shll → shll-cli) resolves repoFor', async () => {
+  const { result, calls, warnings } = await withStubbedFetch(
+    () => okResponse({ stargazers_count: 88 }),
+    () => getStarCount('shll'),
+  );
+  assert.equal(result, 88);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://api.github.com/repos/shllai/shll-cli');
   assert.equal(warnings.length, 0);
 });
 
@@ -110,7 +121,7 @@ test('network error (fetch throws) resolves null, never propagates', async () =>
 
 test('missing stargazers_count resolves null', async () => {
   const { result, warnings } = await withStubbedFetch(
-    () => okResponse({ full_name: 'sahil87/x' }),
+    () => okResponse({ full_name: 'shllai/x' }),
     () => getStarCount('d9qb-nofield'),
   );
   assert.equal(result, null);

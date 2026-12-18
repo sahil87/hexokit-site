@@ -2,7 +2,7 @@
  * github-stars — build-time per-repo star-count fetch for GithubButton
  * (change d9qb).
  *
- * `getStarCount(tool)` GETs `https://api.github.com/repos/sahil87/<repo>` at
+ * `getStarCount(tool)` GETs `https://api.github.com/repos/shllai/<repo>` at
  * BUILD TIME with native fetch (no new dependency — Constitution VI) and
  * resolves to `stargazers_count`; the count renders statically (Constitution
  * I — no client-side fetch). The repo name comes from the shared roster
@@ -31,7 +31,7 @@
  */
 import { repoFor } from './tool-slugs.ts';
 
-const GITHUB_API_REPOS = 'https://api.github.com/repos/sahil87';
+const GITHUB_API_REPOS = 'https://api.github.com/repos/shllai';
 
 // Module-level per-build cache, keyed by tool slug. The in-flight PROMISE is
 // cached (not the resolved value), so concurrent calls during parallel page
@@ -41,7 +41,7 @@ const GITHUB_API_REPOS = 'https://api.github.com/repos/sahil87';
 const cache = new Map<string, Promise<number | null>>();
 
 /**
- * Resolve the star count of `github.com/sahil87/<tool>`, or null on any
+ * Resolve the star count of `github.com/shllai/<repo>`, or null on any
  * failure (never throws — see the fail-soft contract above).
  */
 export function getStarCount(tool: string): Promise<number | null> {

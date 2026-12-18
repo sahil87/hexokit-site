@@ -1,4 +1,4 @@
-# hexokit-site task runner
+# hexokit-website task runner
 # Usage: just <recipe>    List all: just --list
 #
 # The repo hosts several site variants under sites/; `site` is the LIVE one

@@ -103,12 +103,13 @@ jobs:
       #   - file slug → names help/<slug>.json (the gate's truth) AND the output
       #                 content/<slug>/README.md
       #   - repo      → the GitHub repo whose README.md is fetched
-      #                 (all tools live at github.com/sahil87/<repo>)
+      #                 (all tools live at github.com/shllai/<repo>)
       # (Unlike the help job there is no formula/binary mapping here — we fetch a
       # file from the repo, we don't install + run a binary. Slug and repo match
-      # for every tool — hexokit's source repo is `sahil87/hexokit`, renamed from
-      # `sahil87/run-kit`; fab-kit is the slug≠binary case — repo/formula
-      # `fab-kit`, binary `fab` — which doesn't matter here.)
+      # for most tools — hexokit's source repo is `shllai/hexokit`; `shll` is the
+      # slug≠repo case — file slug `shll`, repo `shll-cli`; fab-kit is the
+      # slug≠binary case — repo/formula `fab-kit`, binary `fab` — which doesn't
+      # matter here.)
       #
       # Per-tool flow: fetch the raw README to a TEMP file, run the extract CLI
       # (deduction + NON-FATAL vn39 divergence reporter) writing to a TEMP slice,
@@ -126,7 +127,7 @@ jobs:
 
           # slug:repo pairs
           #   slug → output content/<slug>/README.md + help/<slug>.json (divergence-reporter truth)
-          #   repo → github.com/sahil87/<repo>/README.md
+          #   repo → github.com/shllai/<repo>/README.md
           tools=(
             "idea:idea"
             "hop:hop"
@@ -135,7 +136,7 @@ jobs:
             "wt:wt"
             "hexokit:hexokit"
             "tu:tu"
-            "shll:shll"
+            "shll:shll-cli"
           )
 
           tmpdir="$(mktemp -d)"
@@ -143,14 +144,14 @@ jobs:
 
           for pair in "${tools[@]}"; do
             IFS=: read -r slug repo <<<"$pair"
-            echo "::group::$slug (repo: sahil87/$repo)"
+            echo "::group::$slug (repo: shllai/$repo)"
 
             # Fetch the raw README from the repo's default branch. A failed fetch
             # is isolated to this tool. Try main, then master.
             raw="$tmpdir/$slug.README.md"
             ok=0
             for branch in main master; do
-              url="https://raw.githubusercontent.com/sahil87/$repo/$branch/README.md"
+              url="https://raw.githubusercontent.com/shllai/$repo/$branch/README.md"
               if curl -fsSL "$url" -o "$raw" && [ -s "$raw" ]; then
                 echo "fetched $url"
                 ok=1
@@ -209,7 +210,7 @@ jobs:
 
           # Same slug:repo pairs as the README step above (kept in lockstep).
           #   slug → output content/<slug>/site/** + sidebar/route mount
-          #   repo → github.com/sahil87/<repo> (tarball source)
+          #   repo → github.com/shllai/<repo> (tarball source)
           tools=(
             "idea:idea"
             "hop:hop"
@@ -218,7 +219,7 @@ jobs:
             "wt:wt"
             "hexokit:hexokit"
             "tu:tu"
-            "shll:shll"
+            "shll:shll-cli"
           )
 
           tmpdir="$(mktemp -d)"
@@ -226,7 +227,7 @@ jobs:
 
           for pair in "${tools[@]}"; do
             IFS=: read -r slug repo <<<"$pair"
-            echo "::group::$slug docs/site (repo: sahil87/$repo)"
+            echo "::group::$slug docs/site (repo: shllai/$repo)"
 
             # Fetch the repo tarball and extract ONLY the docs/site subtree. Try
             # main, then master. codeload serves a top-level dir `<repo>-<branch>/`,
@@ -236,7 +237,7 @@ jobs:
             mkdir -p "$extract_root"
             ok=0
             for branch in main master; do
-              url="https://codeload.github.com/sahil87/$repo/tar.gz/$branch"
+              url="https://codeload.github.com/shllai/$repo/tar.gz/$branch"
               # --strip-components=1 drops the `<repo>-<branch>/` top dir, so the
               # extracted tree is rooted at `docs/site/...` under $extract_root.
               if curl -fsSL "$url" \

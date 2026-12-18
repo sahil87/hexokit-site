@@ -93,7 +93,7 @@ let githubUrl = '';
 if (!node) {
   // Top-level mode requires a `tool` slug. A missing slug is a page author
   // error (the prop was forgotten) — fail the build loudly rather than silently
-  // rendering the placeholder against a broken GitHub URL (`sahil87/`).
+  // rendering the placeholder against a broken GitHub URL (`shllai/`).
   if (!tool) {
     throw new Error(
       'CommandReference: a `tool` slug is required in top-level mode (no `node` prop was given).',
@@ -101,12 +101,12 @@ if (!node) {
   }
   const slug = tool;
   // The repo name comes from the roster (`repoFor`). An unknown slug fails the
-  // build loudly (GithubButton's guard), never a `sahil87/null` link.
+  // build loudly (GithubButton's guard), never a `shllai/null` link.
   const repo = repoFor(slug);
   if (!repo) {
     throw new Error(`CommandReference: unknown tool slug \`${slug}\` — not in the roster.`);
   }
-  githubUrl = `https://github.com/sahil87/${repo}`;
+  githubUrl = `https://github.com/shllai/${repo}`;
   const repoRoot = repoRootFromModuleUrl(import.meta.url);
   const helpPath = path.join(repoRoot, 'help', `${slug}.json`);
 

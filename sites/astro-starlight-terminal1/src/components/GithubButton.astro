@@ -2,7 +2,7 @@
 /**
  * GithubButton — a small, labeled "go to the repo" affordance for tool pages.
  *
- * Renders a build-time anchor to `https://github.com/sahil87/<repo>` (no
+ * Renders a build-time anchor to `https://github.com/shllai/<repo>` (no
  * client-side JS — Constitution I). The repo name comes from the shared roster
  * (`repoFor(tool)`).
  * Colors come from the site's --c-* tokens
@@ -25,14 +25,14 @@ import { getStarCount, formatStarCount } from '../lib/github-stars.ts';
 import { repoFor } from '../lib/tool-slugs.ts';
 
 interface Props {
-  /** Tool slug — the roster resolves its repo at `github.com/sahil87/<repo>`. */
+  /** Tool slug — the roster resolves its repo at `github.com/shllai/<repo>`. */
   tool: string;
 }
 
 const { tool } = Astro.props as Props;
 
 // A missing slug is a page-author error (the prop was forgotten) — fail the
-// build loudly rather than silently linking to a broken `sahil87/` URL,
+// build loudly rather than silently linking to a broken `shllai/` URL,
 // mirroring CommandReference's top-level guard.
 if (!tool) {
   throw new Error('GithubButton: a `tool` slug prop is required.');
@@ -43,14 +43,14 @@ if (!repo) {
   throw new Error(`GithubButton: unknown tool slug \`${tool}\` — not in the roster.`);
 }
 
-const href = `https://github.com/sahil87/${repo}`;
+const href = `https://github.com/shllai/${repo}`;
 const stars = await getStarCount(tool);
 ---
 
 <div class="gh-button not-content">
   <a class="gh-link" href={href}>
     <span class="gh-label">View on GitHub</span>
-    <span class="gh-slug">github.com/sahil87/{repo}</span>
+    <span class="gh-slug">github.com/shllai/{repo}</span>
     {
       /* Rendered ONLY with a real count — null omits the span entirely (no
          placeholder), keeping the no-count markup identical to pre-d9qb. The

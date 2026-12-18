@@ -11,4 +11,4 @@ xk desktop update     # same, but a no-op when already current
 xk desktop status     # report the installed app and its version
 ```
 
-Builds land on [GitHub Releases](https://github.com/sahil87/hexokit/releases); prerequisites and troubleshooting live in the [install guide](/docs/install/#desktop-app).
+Builds land on [GitHub Releases](https://github.com/shllai/hexokit/releases); prerequisites and troubleshooting live in the [install guide](/docs/install/#desktop-app).

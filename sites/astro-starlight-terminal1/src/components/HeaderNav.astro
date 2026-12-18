@@ -13,7 +13,7 @@
  * The four links (change lrsq): the two site sections from SITE_SECTIONS —
  * Docs (/docs/) and Toolkit (/toolkit/), each a sidebar of its own — then
  * Install (the whole-toolkit install page, /toolkit/install/) and GitHub (the
- * product repo — sahil87/hexokit via the roster's repoFor('hexokit')). The
+ * product repo — shllai/hexokit via the roster's repoFor('hexokit')). The
  * current page's section is marked `aria-current="true"`; on the install page
  * itself Install is marked `aria-current="page"` instead. Splash pages (the
  * product landing and 404) have no section sidebar and mark nothing. Desktop
@@ -46,7 +46,7 @@ const links = [
     current: !onInstall && s.label === section ? 'true' : undefined,
   })),
   { label: 'Install', href: INSTALL_HREF, current: onInstall ? 'page' : undefined },
-  { label: 'GitHub', href: `https://github.com/sahil87/${hexokitRepo}`, current: undefined },
+  { label: 'GitHub', href: `https://github.com/shllai/${hexokitRepo}`, current: undefined },
 ];
 ---
 

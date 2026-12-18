@@ -131,7 +131,7 @@ Every backticked `` `xk <verb>` `` (or `` `rk <verb>` ``) token in `src/lib/land
 - **THEN** it fails, naming the offending token
 
 ### Requirement: Tool links resolve through the roster
-The hexagon's tool edges and the GitHub CTA MUST derive their targets from `src/lib/tool-slugs.ts` (`mountFor`, `repoFor`), never from a hardcoded `/<slug>/` or `sahil87/<slug>`.
+The hexagon's tool edges and the GitHub CTA MUST derive their targets from `src/lib/tool-slugs.ts` (`mountFor`, `repoFor`), never from a hardcoded `/<slug>/` or `shllai/<slug>`.
 
 #### Scenario: An unrostered slug reaches the data module
 - **GIVEN** a `TOOLKIT_EDGES` entry naming a slug absent from the roster
