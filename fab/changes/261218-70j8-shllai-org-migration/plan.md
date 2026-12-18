@@ -84,34 +84,38 @@ The change MUST NOT modify:
 
 ### Functional Completeness
 
-- [ ] A-001 R1: `.github/workflows/refresh-readme.yml` fetches raw READMEs from `https://raw.githubusercontent.com/shllai/$repo/$branch/README.md` and tarballs from `https://codeload.github.com/shllai/$repo/tar.gz/$branch`, and both `tools=(...)` arrays contain `"shll:shll-cli"`
-- [ ] A-002 R2: `src/lib/tool-roster.mjs` sets `shll`'s `repo` to `'shll-cli'`, `src/lib/github-stars.ts` sets `GITHUB_API_REPOS = 'https://api.github.com/repos/shllai'`, and `src/lib/landing-data.ts` exports `GITHUB_URL = 'https://github.com/shllai/hexokit'`
-- [ ] A-003 R3: All seven Astro components (`GithubButton`, `HeaderNav`, `Head`, `CommandReference`, `VersionTable`, `ReadmeSlice`, `Footer`) and `src/pages/.well-known/security.txt.ts` emit `https://github.com/shllai/...` URLs (with `shllai/hexokit-website/blob/main/LICENSE` in `Footer.astro` and `shllai/.github/...` in `security.txt.ts`)
-- [ ] A-004 R4: `src/content/docs/desktop.md`, `src/content/docs/toolkit/install.md`, and repo metadata docs (`README.md`, `justfile`, `src/assets/logo.svg`, `fab/project/constitution.md`, `fab/project/context.md`, `sites/astro-starlight-terminal1/docs/memory/site/landing-page.md`) reference `shllai/*` and `hexokit-website` with `https://shll.ai/install`
+- [x] A-001 R1: `.github/workflows/refresh-readme.yml` fetches raw READMEs from `https://raw.githubusercontent.com/shllai/$repo/$branch/README.md` and tarballs from `https://codeload.github.com/shllai/$repo/tar.gz/$branch`, and both `tools=(...)` arrays contain `"shll:shll-cli"` *(verified at `.github/workflows/refresh-readme.yml:139,154,222,240`)*
+- [x] A-002 R2: `src/lib/tool-roster.mjs` sets `shll`'s `repo` to `'shll-cli'`, `src/lib/github-stars.ts` sets `GITHUB_API_REPOS = 'https://api.github.com/repos/shllai'`, and `src/lib/landing-data.ts` exports `GITHUB_URL = 'https://github.com/shllai/hexokit'` *(verified at `tool-roster.mjs:60`, `github-stars.ts:34`, `landing-data.ts:94`)*
+- [x] A-003 R3: All seven Astro components (`GithubButton`, `HeaderNav`, `Head`, `CommandReference`, `VersionTable`, `ReadmeSlice`, `Footer`) and `src/pages/.well-known/security.txt.ts` emit `https://github.com/shllai/...` URLs (with `shllai/hexokit-website/blob/main/LICENSE` in `Footer.astro` and `shllai/.github/...` in `security.txt.ts`) *(verified in source and built `dist/`)*
+- [x] A-004 R4: `src/content/docs/desktop.md`, `src/content/docs/toolkit/install.md`, and repo metadata docs (`README.md`, `justfile`, `src/assets/logo.svg`, `fab/project/constitution.md`, `fab/project/context.md`, `sites/astro-starlight-terminal1/docs/memory/site/landing-page.md`) reference `shllai/*` and `hexokit-website` with `https://shll.ai/install` *(verified via diff and repo-wide grep)*
 
 ### Behavioral Correctness
 
-- [ ] A-005 R2: `just test` passes with updated assertions in `github-stars.test.mjs`, `landing-data.test.mjs`, and `tool-roster.test.mjs`, including a test confirming `getStarCount('shll')` requests `https://api.github.com/repos/shllai/shll-cli`
-- [ ] A-006 R3: `just build` and `node scripts/check-shll-ai-redirects.mjs` succeed cleanly, and built output (`dist/.well-known/security.txt`, `dist/index.html`, `dist/shll/index.html`) emits the migrated `shllai/*` URLs
+- [x] A-005 R2: `just test` passes with updated assertions in `github-stars.test.mjs`, `landing-data.test.mjs`, and `tool-roster.test.mjs`, including a test confirming `getStarCount('shll')` requests `https://api.github.com/repos/shllai/shll-cli` *(verified via `just verify`: 332/332 tests pass)*
+- [x] A-006 R3: `just build` and `node scripts/check-shll-ai-redirects.mjs` succeed cleanly, and built output (`dist/.well-known/security.txt`, `dist/index.html`, `dist/shll/index.html`) emits the migrated `shllai/*` URLs *(verified: 90 pages built, 149 fixture paths / 242 map entries checked, `dist/` URLs inspected)*
 
 ### Scenario Coverage
 
-- [ ] A-007 R5: `git diff --name-only` confirms `public/install`, `public/link`, `scripts/link-endpoint.test.mjs`, `TerminalPrompt.astro`, `content/**`, and `help/**` are untouched, personal `https://github.com/sahil87` author links remain intact, and zero occurrences of `shllai/tap` or `shllai/homebrew-tap` exist
+- [x] A-007 R5: `git diff --name-only` confirms `public/install`, `public/link`, `scripts/link-endpoint.test.mjs`, `TerminalPrompt.astro`, `content/**`, and `help/**` are untouched, personal `https://github.com/sahil87` author links remain intact, and zero occurrences of `shllai/tap` or `shllai/homebrew-tap` exist *(verified via `git diff --name-only` and `rg`)*
 
 ### Edge Cases & Error Handling
 
-- [ ] A-008 R1: `refresh-readme.yml` preserves `shll`'s local output slug (`content/shll/README.md` and `content/shll/site/`) while pulling from upstream repo `shllai/shll-cli`, matching `tool-roster.mjs` (`slug: 'shll'`, `repo: 'shll-cli'`)
+- [x] A-008 R1: `refresh-readme.yml` preserves `shll`'s local output slug (`content/shll/README.md` and `content/shll/site/`) while pulling from upstream repo `shllai/shll-cli`, matching `tool-roster.mjs` (`slug: 'shll'`, `repo: 'shll-cli'`) *(verified in both workflow pull steps)*
 
 ### Code Quality
 
-- [ ] A-009 Pattern consistency: Edits follow existing project conventions (comments, formatting, roster-derived URLs via `repoFor` / `TOOL_ROSTER`, zero new dependencies)
-- [ ] A-010 No unnecessary duplication: Existing roster helpers (`repoFor`, `TOOL_ROSTER`) continue to single-source repo slugs without introducing redundant constants or parallel lists
+- [x] A-009 Pattern consistency: Edits follow existing project conventions (comments, formatting, roster-derived URLs via `repoFor` / `TOOL_ROSTER`, zero new dependencies) *(verified across all 25 non-change-artifact files)*
+- [x] A-010 No unnecessary duplication: Existing roster helpers (`repoFor`, `TOOL_ROSTER`) continue to single-source repo slugs without introducing redundant constants or parallel lists *(verified)*
 
 ## Notes
 
 - Check items as you review: `- [x]`
 - All acceptance items must pass before `/fab-continue` (hydrate)
 - If an item is not applicable, mark checked and prefix with **N/A**: `- [x] A-NNN **N/A**: {reason}`
+
+## Deletion Candidates
+
+None — this change migrates existing org/repo URLs and roster metadata without making existing code redundant.
 
 ## Assumptions
 
