@@ -1,7 +1,7 @@
 {
   "tool": "hexokit",
-  "version": "v4.0.5",
-  "captured_at": "2026-12-17T14:18:36Z",
+  "version": "v4.0.9",
+  "captured_at": "2026-12-18T13:49:29Z",
   "schema_version": 1,
   "root": {
     "name": "hexokit",
@@ -667,7 +667,7 @@
         "path": "hexokit mux",
         "short": "Tmux substrate operations (server create, messaging, pane capture/kill/process, pane/session enumeration, janitor, recovery, config scaffold, tmux guard)",
         "usage": "hexokit mux",
-        "text": "Usage:\n  hexokit mux [command]\n\nMessaging:\n  await       Block until an agent pane reaches a state (or a file appears)\n  send        Deliver a message into an agent's pane, gated on its agent state\n\nPane mechanics:\n  capture     Capture a pane's scrollback with substrate context\n  inventory   Read a live session and pane inventory across tmux servers\n  kill        Kill a pane, gated on its agent state and server protection\n  panes       Enumerate every pane on the server with substrate facts\n  process     Show the process tree running in a pane\n  sessions    Enumerate the server's sessions with derived roles\n\nServer ops:\n  adopt       Adopt an external tmux server into run-kit management\n  guard       Front the real tmux binary, blocking bare kill-server\n  init-conf   Scaffold the rk-managed tmux.conf and tmux.d/ overrides under ~/.config/hexokit/\n  new         Create a detached tmux server on socket <name>\n  reap        Reap leaked test tmux servers and stale sockets by prefix\n  snapshot    Inspect and restore tmux server layout snapshots\n\nFlags:\n  -L, --server string   tmux server name (pane-scoped verbs: send/await/capture/kill/process, and panes/sessions/inventory; inventory defaults to all live servers, other queries default: the caller's own server from $TMUX, else the default server)\n\nGlobal Flags:\n      --host string          Run on another machine over MCP by host name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n  -q, --quiet[=true|false]   Suppress progress/decoration/chatter (data and errors still print)\n\nUse \"hexokit mux [command] --help\" for more information about a command.\n",
+        "text": "Usage:\n  hexokit mux [command]\n\nMessaging:\n  await        Block until an agent pane reaches a state (or a file appears)\n  send         Deliver a message into an agent's pane, gated on its agent state\n\nPane mechanics:\n  capture      Capture a pane's scrollback with substrate context\n  inventory    Read a live session and pane inventory across tmux servers\n  kill         Kill a pane, gated on its agent state and server protection\n  panes        Enumerate every pane on the server with substrate facts\n  process      Show the process tree running in a pane\n  sessions     Enumerate the server's sessions with derived roles\n\nServer ops:\n  adopt        Adopt an external tmux server into run-kit management\n  guard        Front the real tmux binary, blocking bare kill-server\n  init-conf    Scaffold the rk-managed tmux.conf and tmux.d/ overrides under ~/.config/hexokit/\n  new          Create a detached tmux server on socket <name>\n  reap         Reap leaked test tmux servers and stale sockets by prefix\n  snapshot     Inspect and restore tmux server layout snapshots\n  upgrade-tmux Safely upgrade running tmux servers to the installed tmux binary\n\nFlags:\n  -L, --server string   tmux server name (pane-scoped verbs: send/await/capture/kill/process, and panes/sessions/inventory; inventory defaults to all live servers, other queries default: the caller's own server from $TMUX, else the default server)\n\nGlobal Flags:\n      --host string          Run on another machine over MCP by host name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n  -q, --quiet[=true|false]   Suppress progress/decoration/chatter (data and errors still print)\n\nUse \"hexokit mux [command] --help\" for more information about a command.\n",
         "commands": [
           {
             "name": "adopt",
@@ -813,6 +813,14 @@
                 "commands": []
               }
             ]
+          },
+          {
+            "name": "upgrade-tmux",
+            "path": "hexokit mux upgrade-tmux",
+            "short": "Safely upgrade running tmux servers to the installed tmux binary",
+            "usage": "hexokit mux upgrade-tmux [<server> | --all] [flags]",
+            "text": "Usage:\n  hexokit mux upgrade-tmux [<server> | --all] [flags]\n\nFlags:\n      --all[=true|false]         Upgrade all running tmux servers older than the installed binary\n      --json[=true|false]        Emit the upgrade receipt as JSON to stdout\n      --no-resume[=true|false]   Restore layouts with fresh shells instead of resuming captured agent sessions\n  -y, --yes[=true|false]         Skip interactive confirmation (required when stdin is not a TTY)\n\nGlobal Flags:\n      --host string          Run on another machine over MCP by host name or HTTP(S) URL. Set RK_HOST for the daemon's bind address\n  -q, --quiet[=true|false]   Suppress progress/decoration/chatter (data and errors still print)\n  -L, --server string        tmux server name (pane-scoped verbs: send/await/capture/kill/process, and panes/sessions/inventory; inventory defaults to all live servers, other queries default: the caller's own server from $TMUX, else the default server)\n",
+            "commands": []
           }
         ]
       },
