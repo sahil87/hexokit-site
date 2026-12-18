@@ -91,7 +91,7 @@ const hexokitRepo = repoFor('hexokit');
 if (!hexokitRepo) {
   throw new Error('landing-data: `hexokit` is not in the tool roster.');
 }
-export const GITHUB_URL = `https://github.com/sahil87/${hexokitRepo}`;
+export const GITHUB_URL = `https://github.com/shllai/${hexokitRepo}`;
 
 /** Hero copy. The tagline and sub-line are verbatim brand strings — do not edit. */
 export const HERO = {

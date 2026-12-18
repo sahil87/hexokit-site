@@ -21,7 +21,7 @@
  *       no chains survived the collapse;
  *   (d) every `keep` path is excluded from `map.redirects`, and
  *       `dist/versions.json` is NOT emitted (shll.ai owns `/install`, `/link`,
- *       and `/versions.json` locally in `sahil87/shll`, and
+ *       and `/versions.json` locally in `shllai/shll-cli`, and
  *       `hexokit.com/versions.json` must 404 so deployed `shll` clients fall
  *       back to `https://shll.ai/versions.json`);
  *   (e) `applyRules(rules, key)` reproduces `redirects[key]` for every key —
@@ -115,7 +115,7 @@ for (const [key, value] of Object.entries(map.redirects)) {
 }
 
 // (d) keep paths are excluded from redirects (shll.ai owns them locally) and
-// hexokit-site no longer emits dist/versions.json (so hexokit.com/versions.json
+// hexokit-website no longer emits dist/versions.json (so hexokit.com/versions.json
 // returns 404 and deployed shll binaries fall back to shll.ai/versions.json).
 for (const keepPath of map.keep ?? []) {
   const canonical = canonicalPath(keepPath);
@@ -124,7 +124,7 @@ for (const keepPath of map.keep ?? []) {
   }
 }
 if (fs.existsSync(path.join(distDir, 'versions.json'))) {
-  fail('d', '/versions.json', 'dist/versions.json must not be emitted by hexokit-site');
+  fail('d', '/versions.json', 'dist/versions.json must not be emitted by hexokit-website');
 }
 
 if (violations.length > 0) {

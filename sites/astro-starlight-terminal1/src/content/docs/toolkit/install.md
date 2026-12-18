@@ -17,7 +17,7 @@ exec $SHELL
 
 ## What the one-liner runs
 
-The script is [a few dozen auditable lines](https://github.com/sahil87/shll/blob/main/scripts/install.sh), published directly from `sahil87/shll` at [shll.ai/install](https://shll.ai/install). Once `shll` is bootstrapped, it runs:
+The script is [a few dozen auditable lines](https://github.com/shllai/shll-cli/blob/main/scripts/install.sh), published directly from `shllai/shll-cli` at [shll.ai/install](https://shll.ai/install). Once `shll` is bootstrapped, it runs:
 
 ```bash
 shll install                            # install the whole toolkit

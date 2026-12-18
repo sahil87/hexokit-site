@@ -1,6 +1,6 @@
 ---
 type: memory
-description: "The single site-authored tool roster (`src/lib/tool-roster.mjs`, plain ESM for config-eval; `tool-slugs.ts` is its typed re-export): one record per tool with the four names — slug (pulled-data key), mount (URL segment), repo (GitHub), formula/binary — plus `legacyMounts` and the `mountFor`/`slugForMount`/`repoFor`/`labelFor`/`isToolSlug`/`isToolMount` helpers. HexoKit is the first slug≠mount tool (`hexokit`/`docs`; repo `hexokit` — `run-kit` survives only in `legacyMounts`); no consumer hardcodes `/<slug>/` or `sahil87/<slug>`."
+description: "Single site-authored tool roster (`src/lib/tool-roster.mjs`, plain ESM for config-eval; typed re-export `tool-slugs.ts`): four-name records (`slug`, `mount`, `repo` under `shllai/`, `formula`/`binary`) plus `legacyMounts` and lookup helpers (`mountFor`, `slugForMount`, `repoFor`, `labelFor`, `isToolSlug`, `isToolMount`). HexoKit mounts at `docs` (`run-kit` in `legacyMounts`) and `shll` maps to repo `shll-cli`; no consumer hardcodes `/<slug>/` or `shllai/<slug>`."
 ---
 # Tool Roster
 
@@ -8,7 +8,7 @@ description: "The single site-authored tool roster (`src/lib/tool-roster.mjs`, p
 
 ## Overview
 
-`src/lib/tool-roster.mjs` is the **one** site-authored roster of the toolkit's tools. Every consumer that needs a tool's URL, repo, or label resolves it through this module — no consumer hardcodes `/<slug>/`, `sahil87/<slug>`, or a private roster array. The roster is deliberately site-authored (the `VersionTable` precedent: the producer repos do not dictate the site's route map), fixed, and dependency-free — no disk read (Constitution VI).
+`src/lib/tool-roster.mjs` is the **one** site-authored roster of the toolkit's tools. Every consumer that needs a tool's URL, repo, or label resolves it through this module — no consumer hardcodes `/<slug>/`, `shllai/<slug>`, or a private roster array. The roster is deliberately site-authored (the `VersionTable` precedent: the producer repos do not dictate the site's route map), fixed, and dependency-free — no disk read (Constitution VI).
 
 It exists because "slug" previously did five jobs at once (help file, content collector, URL segment, brew formula, GitHub repo) and the roster was copied across ~8 places (`tool-slugs.ts`, a config-eval copy in `astro.config.mjs`, `llms.ts`, private `ROSTER` arrays in `ToolsIndex`/`VersionTable`, the bash tables in both cron workflows). HexoKit is the first tool whose slug ≠ URL mount ≠ repo, so the implicit equalities are now explicit fields on one shared record (it5d).
 
@@ -21,11 +21,11 @@ Each `ToolRecord` carries:
 | `slug` | `help/<slug>.json`, `content/<slug>/README.md`, `content/<slug>/site/**`, the `docs`-collection overview entry's owning tool | every consumer that reads pulled data |
 | `label` | the display name (`HexoKit`, `fab-kit`, …) | JSON-LD `SoftwareApplication.name`, sidebar/llms headings, directory listings |
 | `mount` | the URL segment: `/<mount>/`, `/<mount>/readme/`, `/<mount>/commands/`, `/<mount>/<docs-site-path>/` | routes, sidebar, redirects, breadcrumbs, llms bullets, route-id gates |
-| `repo` | `github.com/sahil87/<repo>` | README/tarball pull source, GithubButton, star count, JSON-LD `url` |
-| `formula` / `binary` | `brew install sahil87/tap/<formula>` then `<binary> help-dump` | `refresh-help.yml` (carried in the roster for the one-table-of-truth reading) |
+| `repo` | `github.com/shllai/<repo>` | README/tarball pull source, GithubButton, star count, JSON-LD `url` |
+| `formula` / `binary` | legacy `sahil87/tap/<formula>` / `<binary> help-dump` | `refresh-help.yml` (carried in the roster for the one-table-of-truth reading) |
 | `legacyMounts` | former URL segments that redirect to `mount` | the in-site redirect enumeration (`site-redirects.mjs`) and the cross-site map's `rules` (`run-kit` → `docs`; see [redirect-map](/conventions/redirect-map.md)) |
 
-HexoKit's record is `{ slug: 'hexokit', label: 'HexoKit', mount: 'docs', repo: 'hexokit', formula: 'hexokit', binary: 'hexokit', legacyMounts: ['run-kit'] }` — the product's pulled data is keyed `hexokit`, its source repo is `sahil87/hexokit`, its formula/binary are `hexokit`, and only its pages mount elsewhere (`/docs/`); `run-kit` survives only as the legacy mount. For the companions slug == mount == repo; `fab-kit`'s binary is `fab`. Substrate identifiers (`rk`, `RK_*`, …) are never part of this table.
+HexoKit's record is `{ slug: 'hexokit', label: 'HexoKit', mount: 'docs', repo: 'hexokit', formula: 'hexokit', binary: 'hexokit', legacyMounts: ['run-kit'] }` — the product's pulled data is keyed `hexokit`, its source repo is `shllai/hexokit`, its formula/binary are `hexokit`, and its pages mount at `/docs/`; `run-kit` survives only as the legacy mount. `shll`'s record is `{ slug: 'shll', label: 'shll', mount: 'shll', repo: 'shll-cli', formula: 'shll', binary: 'shll' }` (`slug` ≠ `repo`, resolving to `shllai/shll-cli`, 70j8). For the other companions `slug == mount == repo`; `fab-kit`'s binary is `fab`. Substrate identifiers (`rk`, `RK_*`, …) are never part of this table.
 
 ## Helpers and display order
 
@@ -41,7 +41,7 @@ Consumers routed through the roster include: `astro.config.mjs` (redirects + sid
 
 - **`mountFor(slug)`** builds all six tool hrefs on the toolkit hexagon (the HexoKit edge resolves to `/docs/`), wrapped in a `mountHref` helper that **throws naming the slug** when it is not in the roster, so an unrostered edge fails the build instead of emitting `/null/` (the `HeaderNav`/`GithubButton` guard idiom).
 - **`labelFor`**-shaped display: each edge carries its own visible `label` alongside the roster `slug`, so the mark's labels stay short without the roster owning presentation.
-- **`repoFor('hexokit')`** builds the hero's GitHub CTA and the footer's GitHub link as `https://github.com/sahil87/${repo}` — the same idiom `HeaderNav.astro` uses, so the URL follows the roster through any future repo rename.
+- **`repoFor('hexokit')`** builds the hero's GitHub CTA and the footer's GitHub link as `https://github.com/shllai/${repo}` — the same idiom `HeaderNav.astro` uses, so the URL follows the roster through any future repo rename.
 - **`isToolSlug`** gates the contract test (`scripts/landing-data.test.mjs`), which asserts every tool edge is a real roster slug and links `` `/${mountFor(slug)}/` ``. HexoKit's mount already differs from its slug, so a hardcoded `/<slug>/` is a live bug class on this page, not a hypothetical one — the test is what keeps it from reappearing.
 
 ## Design Decisions

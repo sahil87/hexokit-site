@@ -68,6 +68,8 @@ test('unknown names resolve to null (never a wrong-but-plausible answer)', () =>
 test('repoFor / labelFor', () => {
   assert.equal(repoFor('hexokit'), 'hexokit');
   assert.equal(repoFor('fab-kit'), 'fab-kit');
+  assert.equal(repoFor('shll'), 'shll-cli');
+  assert.equal(mountFor('shll'), 'shll');
   assert.equal(labelFor('hexokit'), 'HexoKit');
   assert.equal(labelFor('wt'), 'wt');
 });

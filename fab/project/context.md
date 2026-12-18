@@ -1,6 +1,6 @@
 # Project Context
 
-Product site for **HexoKit** at [hexokit.com](https://hexokit.com) — *your tmux, in the browser and on your phone*. The site presents the product (docs at `/docs/`) plus its toolkit of companion CLIs: `fab-kit`, `wt`, `idea`, `tu`, `hop`, `gig`, `shll` (each at its root slug). The product's source repo is [sahil87/hexokit](https://github.com/sahil87/hexokit) (renamed from `sahil87/run-kit`) — this repo (`sahil87/hexokit-site`) is the site only. (This site began as a copy of shll.ai, the toolkit's previous landing page.)
+Product site for **HexoKit** at [hexokit.com](https://hexokit.com) — *your tmux, in the browser and on your phone*. The site presents the product (docs at `/docs/`) plus its toolkit of companion CLIs: `fab-kit`, `wt`, `idea`, `tu`, `hop`, `gig`, `shll` (each at its root slug). The product's source repo is [shllai/hexokit](https://github.com/shllai/hexokit) (renamed from `sahil87/run-kit`) — this repo (`shllai/hexokit-website`) is the site only. (This site began as a copy of shll.ai, the toolkit's previous landing page.)
 
 ## Three content layers
 
@@ -8,7 +8,7 @@ Product site for **HexoKit** at [hexokit.com](https://hexokit.com) — *your tmu
 2. **Site-authored docs** (`sites/*/src/content/docs/`) — the `/docs/` product stubs, the `/toolkit/` family pages, `/desktop/`.
 3. **Site chrome & identity** — components, nav, JSON-LD/OG, llms.txt, versions.json.
 
-The roster wiring these together is **one module**: `sites/astro-starlight-terminal1/src/lib/tool-roster.mjs` — the four-name rule: `slug` (pulled-data key) vs `mount` (URL segment; HexoKit mounts at `docs`) vs `repo` vs `formula`/`binary`. HexoKit is the first tool where these differ (`hexokit` / `docs` / `hexokit` / `hexokit` — slug ≠ mount, with `run-kit` surviving only as a legacy mount); consumers never hardcode `/<slug>/` or `sahil87/<slug>`.
+The roster wiring these together is **one module**: `sites/astro-starlight-terminal1/src/lib/tool-roster.mjs` — the four-name rule: `slug` (pulled-data key) vs `mount` (URL segment; HexoKit mounts at `docs`) vs `repo` vs `formula`/`binary`. HexoKit is the first tool where these differ (`hexokit` / `docs` / `hexokit` / `hexokit` — slug ≠ mount, with `run-kit` surviving only as a legacy mount), and `shll` has slug `shll` ≠ repo `shll-cli`; consumers never hardcode `/<slug>/` or `shllai/<slug>`.
 
 ## Repo layout
 
@@ -37,7 +37,7 @@ GitHub Pages via `.github/workflows/deploy.yml` on push to `main`, serving `hexo
 
 ## What this project is NOT
 
-- Not the product's source — HexoKit's code lives in `sahil87/hexokit`; this repo hosts the site and the pulled documentation mirrors.
+- Not the product's source — HexoKit's code lives in `shllai/hexokit`; this repo hosts the site and the pulled documentation mirrors.
 - Not a monorepo with shared dependencies — each site under `sites/` owns its own `package.json` and stack. Sharing is opt-in, not the default.
 - Not server-rendered.
 

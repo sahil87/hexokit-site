@@ -170,8 +170,8 @@ test('footer links are exactly the six specified, in order', () => {
 test('the GitHub URL comes from the roster, not a hardcoded repo name', () => {
   // The value is DERIVED, so a source-side rename (run-kit → hexokit, R2) flows
   // through the roster rather than through this page.
-  assert.match(GITHUB_URL, /^https:\/\/github\.com\/sahil87\/[\w.-]+$/);
-  assert.equal(GITHUB_URL, 'https://github.com/sahil87/hexokit');
+  assert.match(GITHUB_URL, /^https:\/\/github\.com\/shllai\/[\w.-]+$/);
+  assert.equal(GITHUB_URL, 'https://github.com/shllai/hexokit');
 });
 
 test('every feature card is complete and links into the product docs', () => {

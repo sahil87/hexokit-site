@@ -26,7 +26,7 @@ New runtime or build dependencies — in any site — MUST be justified against 
 Interactive elements (links, toggles, form controls) MUST be keyboard-navigable and have visible focus states. Color contrast SHALL meet WCAG AA in both themes. Decorative diagrams SHOULD have a textual explanation adjacent.
 
 ### External Links
-Outbound links to other projects in the toolkit (`sahil87/*`, `noon.design`, Discord, etc.) MUST remain accurate. Broken or stale links MUST be fixed before any other landing-page work. Rationale: the site's value is as a directory into the rest of the toolkit — every dead link erodes that.
+Outbound links to other projects in the toolkit (`shllai/*`, `noon.design`, Discord, etc.) MUST remain accurate. Broken or stale links MUST be fixed before any other landing-page work. Rationale: the site's value is as a directory into the rest of the toolkit — every dead link erodes that.
 
 ### Tool-Page Depth
 Tool pages MAY host deep per-tool content — including substantial prose, referenced screenshots, and rendered diagrams — provided that content is **mechanically synced from a canonical source, never hand-copied**. The canonical source is the tool's own repo: its **`README.md` slice** is pulled on a schedule and rendered at build time, and (change `x0br`) its **`docs/site/**/*.md` documentation tree** is likewise pulled and rendered as separate per-page routes under `/tools/<tool>/<path>` (see `docs/specs/readme-extraction-contract.md` §9 — the **active** closed-set model — and `docs/specs/help-dump-contract.md`). Both are mechanically synced; nothing is hand-copied.

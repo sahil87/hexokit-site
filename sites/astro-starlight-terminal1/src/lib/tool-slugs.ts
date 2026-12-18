@@ -35,7 +35,7 @@ export interface ToolRecord {
   label: string;
   /** URL segment — /<mount>/, /<mount>/readme/, … (`docs` for hexokit). */
   mount: string;
-  /** GitHub repo under sahil87/ (README/tarball source, star count, links). */
+  /** GitHub repo under shllai/ (README/tarball source, star count, links). */
   repo: string;
   /** Homebrew formula (refresh-help.yml; documented here for one-table reading). */
   formula: string;
