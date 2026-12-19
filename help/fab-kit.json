@@ -1,7 +1,7 @@
 {
   "tool": "fab",
-  "version": "2.34.2",
-  "captured_at": "2026-12-18T13:49:29Z",
+  "version": "2.35.3",
+  "captured_at": "2026-12-19T13:12:58Z",
   "schema_version": 1,
   "root": {
     "name": "fab",
